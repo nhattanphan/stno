@@ -164,6 +164,18 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .edfl li{grid-template-columns:20px minmax(0,1fr) auto auto}
 .chelp{margin:0 0 14px}.chelp summary{cursor:pointer}.chelp ol{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
 .cfl a.cfn{color:var(--ink);text-decoration:none}.cfl a.cfn:hover{text-decoration:underline}
+/* pdf reader */
+#pv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#525866}
+#pv::backdrop{background:rgba(10,20,40,.6)}
+.pvbox{display:grid;grid-template-rows:auto auto 1fr;height:100%}
+.pvbox>header{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--navy);color:#fff}
+.pvbox>header .btn{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}.pvbox>header .btn.sm{min-height:34px}
+.pvbox>header .note{color:rgba(255,255,255,.8)}.pvbox .sp{flex:1}
+#pvT{margin:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+#pvN{white-space:nowrap}#pvSt{margin:0;padding:6px 14px;color:#fff}#pvSt:empty{display:none}
+#pvPages{overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px;-webkit-overflow-scrolling:touch}
+.pvpage{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);flex:none}.pvpage canvas{display:block;width:100%;height:100%}
+@media (max-width:600px){#pvT{max-width:30vw}#pvZ{display:none}}
 /* project pages */
 .phead{display:grid;gap:8px;margin-bottom:18px}.phead h2{margin:2px 0 0;font-size:26px;text-transform:none;letter-spacing:-.01em;color:var(--ink)}
 .pgrid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -355,6 +367,7 @@ footer.site{padding-block:0 32px;color:var(--muted);font-size:13.5px}
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="empty">Loading the hub…</div></div></main>
 
+<dialog id="pv" aria-labelledby="pvT"><div class="pvbox"><header><h3 id="pvT">PDF</h3><span id="pvN" class="note"></span><span class="sp"></span><button type="button" class="btn ghost sm" data-pvz="-" aria-label="Zoom out">−</button><span id="pvZ" class="note">100 %</span><button type="button" class="btn ghost sm" data-pvz="+" aria-label="Zoom in">+</button><button type="button" class="btn ghost sm" data-pvz="fit">Fit</button><button type="button" class="btn sm" data-pvdl aria-label="Download PDF">⬇</button><button type="button" class="btn ghost sm" data-pvclose aria-label="Close">✕</button></header><p id="pvSt" class="note"></p><div id="pvPages"></div></div></dialog>
 <dialog id="ed" aria-labelledby="edT"><form id="edF" novalidate>
   <header><h3 id="edT">Edit</h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></header>
   <div class="fgrid" id="edBody"></div>
@@ -777,6 +790,35 @@ function vCode(){const all=codeGroups(),f=S.cf||"all",q=(S.cq||"").toLowerCase()
    ${codeList(L)}`}
 function projCode(k){const l=drive("code");return `${l?`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><a class="btn primary" href="${esc(l)}" target="_blank" rel="noopener">📁 Open 05_Code ↗</a></div>`:""}${codeList(codeGroups().filter(g=>g.proj===k))}`}
 document.addEventListener("input",e=>{if(e.target.id==="cq"){S.cq=e.target.value;render();const n=$("#cq");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
+/* ---------- in-site PDF reader: pdf/<id>.bin = AES-GCM(iv‖ct) with the hub key, rendered by PDF.js ---------- */
+let PDFJS=null;const PCACHE={};const PV={doc:null,zoom:1,id:"",io:null,tok:0};
+function loadPdfjs(){return PDFJS||(PDFJS=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib)};s.onerror=()=>{PDFJS=null;rej(new Error("the PDF viewer could not load"))};document.head.appendChild(s)}))}
+async function getPdf(id,onp){if(PCACHE[id])return PCACHE[id];const r=await fetch("pdf/"+encodeURIComponent(id)+".bin");if(!r.ok)throw new Error("file not found ("+r.status+")");
+  const len=+r.headers.get("content-length")||0;let buf;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(onp)onp(n,len)}buf=new Uint8Array(n);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}}
+  else buf=new Uint8Array(await r.arrayBuffer());
+  const pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.subarray(0,12)},CR.k,buf.subarray(12)));return PCACHE[id]=pt}
+async function openPdf(id,title){const d=$("#pv");$("#pvT").textContent=title||"PDF";$("#pvPages").innerHTML="";$("#pvSt").textContent="Loading…";$("#pvN").textContent="";d.showModal();PV.id=id;PV.zoom=1;const tok=++PV.tok;
+  try{const [lib,data]=await Promise.all([loadPdfjs(),getPdf(id,(n,l)=>{if(tok===PV.tok)$("#pvSt").textContent=l?`Loading ${Math.round(n/l*100)} %…`:`Loading ${(n/1048576).toFixed(1)} MB…`})]);
+    if(tok!==PV.tok)return;PV.doc=await lib.getDocument({data:data.slice()}).promise;$("#pvSt").textContent="";layoutPdf()}
+  catch(e){$("#pvSt").textContent="Could not open the PDF: "+e.message}}
+async function layoutPdf(){const doc=PV.doc;if(!doc)return;const box=$("#pvPages"),tok=PV.tok;const keep=box.scrollTop/(box.scrollHeight||1);box.innerHTML="";if(PV.io)PV.io.disconnect();
+  const p1=await doc.getPage(1),v1=p1.getViewport({scale:1}),W=Math.min(box.clientWidth-24,980);const base=W/v1.width,sc=base*PV.zoom;
+  $("#pvZ").textContent=Math.round(PV.zoom*100)+" %";$("#pvN").textContent=`${doc.numPages} page${doc.numPages>1?"s":""}`;
+  PV.io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&!en.target.dataset.done){en.target.dataset.done=1;drawPage(en.target,+en.target.dataset.n,sc,tok)}}),{root:box,rootMargin:"600px 0px"});
+  for(let n=1;n<=doc.numPages;n++){const el=document.createElement("div");el.className="pvpage";el.dataset.n=n;el.style.width=Math.round(v1.width*sc)+"px";el.style.height=Math.round(v1.height*sc)+"px";el.setAttribute("aria-label","Page "+n);box.appendChild(el);PV.io.observe(el)}
+  box.scrollTop=keep*box.scrollHeight}
+async function drawPage(el,n,sc,tok){try{const pg=await PV.doc.getPage(n);if(tok!==PV.tok)return;const vp=pg.getViewport({scale:sc}),dpr=Math.min(window.devicePixelRatio||1,2);
+  el.style.width=Math.round(vp.width)+"px";el.style.height=Math.round(vp.height)+"px";const c=document.createElement("canvas");c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);
+  await pg.render({canvasContext:c.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok===PV.tok){el.innerHTML="";el.appendChild(c)}}catch(e){}}
+function pvPage(){const box=$("#pvPages");if(!box||!PV.doc)return;const t=box.scrollTop+box.clientHeight/3;let n=1;for(const el of box.children){if(el.offsetTop<=t)n=+el.dataset.n;else break}$("#pvN").textContent=`${n} / ${PV.doc.numPages}`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(b){e.preventDefault();openPdf(b.dataset.pdf,b.dataset.pdft);return}
+  if(e.target.closest("[data-pvz]")){const z=e.target.closest("[data-pvz]").dataset.pvz;PV.zoom=z==="fit"?1:Math.max(.5,Math.min(3,PV.zoom*(z==="+"?1.25:.8)));layoutPdf();return}
+  if(e.target.closest("[data-pvdl]")){const u8=PCACHE[PV.id];if(!u8)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));a.download=($("#pvT").textContent||PV.id).replace(/[\\/:*?"<>|]+/g," ").slice(0,120)+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return}
+  if(e.target.closest("[data-pvclose]")){$("#pv").close()}});
+document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="pvPages")pvPage()},true);
+window.addEventListener("resize",()=>{const d=$("#pv");if(d&&d.open&&PV.doc)layoutPdf()});
 /* ---------- arrange by project ---------- */
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const t=document.getElementById(j.dataset.jump);if(t&&j.getAttribute("href").startsWith("#learn-")){e.preventDefault();t.scrollIntoView({behavior:"smooth"})}else if(t){setTimeout(()=>{const u=document.getElementById(j.dataset.jump);if(u)u.scrollIntoView()},60)}else{const id=j.dataset.jump;setTimeout(()=>{const u=document.getElementById(id);if(u)u.scrollIntoView()},120)}});
 let MODE=(()=>{try{return localStorage.getItem("lafhub_mode")==="project"?"project":"type"}catch(e){return "type"}})();
