@@ -29,7 +29,7 @@ except Exception: sys.exit("HUB_PASSWORD does not open data.enc.json")
 # --- crawl
 S = requests.Session()
 if SPW: S.auth = ("anonymous", SPW)
-BODY = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/><d:resourcetype/><d:getlastmodified/></d:prop></d:propfind>'
+BODY = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/><d:resourcetype/><d:getlastmodified/><d:getcontentlength/></d:prop></d:propfind>'
 NS = {"d": "DAV:", "oc": "http://owncloud.org/ns"}
 def ls(path):
     r = S.request("PROPFIND", BASE + requests.utils.quote(path), data=BODY, headers={"Depth": "1", "Content-Type": "application/xml"}, timeout=60)
@@ -44,13 +44,14 @@ def ls(path):
         lm = resp.find(".//d:getlastmodified", NS)
         try: lmd = email.utils.parsedate_to_datetime(lm.text).date().isoformat() if lm is not None and lm.text else ""
         except Exception: lmd = ""
-        out.append({"p": rel, "id": int(fid.text) if fid is not None else 0, "dir": resp.find(".//d:collection", NS) is not None, "lm": lmd})
+        cl = resp.find(".//d:getcontentlength", NS)
+        out.append({"p": rel, "id": int(fid.text) if fid is not None else 0, "dir": resp.find(".//d:collection", NS) is not None, "lm": lmd, "size": int(cl.text) if cl is not None and cl.text else 0})
     return out
 # The share link may point at the hub root folder (Tan_STNO_LAF) or at 01_Samples / 02_Projects themselves.
 top = [x["p"] for x in ls("")]
-if any(t.rstrip("/") == "01_Samples" for t in top): roots = {"s": "01_Samples/", "p": "02_Projects/"}
-else: roots = {"s": "", "p": ""}
-tree, q = [], [roots["s"]] + ([roots["p"]] if roots["p"] else [])
+if any(t.rstrip("/") == "01_Samples" for t in top): roots = {"s": "01_Samples/", "p": "02_Projects/", "c": "05_Code/"}
+else: roots = {"s": "", "p": "", "c": ""}
+tree, q = [], [roots["s"]] + ([roots["p"], roots["c"]] if roots["p"] else [])
 seen = set()
 while q:
     p = q.pop(0)
@@ -60,7 +61,8 @@ while q:
         tree.append(x)
         if x["dir"]: q.append(x["p"])
 print("entries:", len(tree))
-samples = [dict(x, p=x["p"][len(roots["s"]):]) for x in tree if x["p"].startswith(roots["s"]) and (not roots["p"] or not x["p"].startswith(roots["p"]))]
+samples = [dict(x, p=x["p"][len(roots["s"]):]) for x in tree if x["p"].startswith(roots["s"]) and (not roots["p"] or not (x["p"].startswith(roots["p"]) or x["p"].startswith(roots["c"])))]
+codefiles = [{"p": x["p"][len(roots["c"]):], "id": x["id"], "d": x["lm"], "sz": x.get("size", 0)} for x in tree if roots["c"] and x["p"].startswith(roots["c"]) and not x["dir"]]
 proj = [dict(x, p=x["p"][len(roots["p"]):]) for x in tree if roots["p"] and x["p"].startswith(roots["p"])] or samples
 
 # --- device matching (same rules as the hub): 01_Samples/<die>/<device folder>/...
@@ -137,8 +139,8 @@ old = None
 if os.path.exists("scan.enc.json"):
     try: old = dec(json.load(open("scan.enc.json")))
     except Exception: pass
-if old and old.get("files") == files and old.get("days") == days and old.get("pdays") == pdays and old.get("proj") == projfiles:
+if old and old.get("files") == files and old.get("days") == days and old.get("pdays") == pdays and old.get("proj") == projfiles and old.get("code") == codefiles:
     print("no change"); sys.exit(0)
-out = {"files": files, "days": days, "pdays": pdays, "proj": projfiles, "scanned": datetime.date.today().isoformat(), "entries": len(tree)}
+out = {"files": files, "days": days, "pdays": pdays, "proj": projfiles, "code": codefiles, "scanned": datetime.date.today().isoformat(), "entries": len(tree)}
 json.dump(enc(out), open("scan.enc.json", "w"))
 print("updated:", sum(len(v) for v in files.values()), "devices with files")

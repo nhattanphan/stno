@@ -156,23 +156,14 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .lf{display:inline-flex;align-items:center;gap:6px;margin-left:6px}
 .fdot{width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:inline-block}
 /* code */
-#edF fieldset.fsf{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}#edF fieldset.fsf input[type=file]{font:inherit;padding:10px;border:1.5px dashed var(--line);border-radius:10px;background:var(--surface)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
 .ccard{display:grid;gap:8px;align-content:start}.ccard h3{margin:2px 0 0;font-size:18px}.ccard p{margin:0}
 .cfl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.cfl li{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;background:var(--surface)}
+.cfl li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;background:var(--surface)}
 .cfn{font:500 13px var(--mono,ui-monospace,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .edfl li{grid-template-columns:20px minmax(0,1fr) auto auto}
-#cv{width:min(1100px,calc(100vw - 24px));max-width:none;padding:0;border:1px solid var(--line);border-radius:14px}
-#cv::backdrop{background:rgba(10,20,40,.45)}
-.cvbox{display:grid;grid-template-rows:auto 1fr;max-height:calc(100dvh - 40px)}
-.cvbox>header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.cvbox h3{margin:0;font-size:16px;overflow-wrap:anywhere}
-#cvB{overflow:auto;padding:0 0 12px}
-.cvbar{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:8px 16px;background:var(--raised,#fff);border-bottom:1px solid var(--line)}.cvbar .sp{flex:1}
-.cvpre{margin:0;padding:10px 0;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;white-space:pre;overflow:visible}
-.cvpre .ln{display:inline-block;width:3.2em;padding-right:1em;text-align:right;color:#9aa3b5;user-select:none}
-.hk{color:#7b2fbf;font-weight:600}.hs{color:#0f7b3d}.hc{color:#8a8f9c;font-style:italic}.hn{color:#b45309}
+.chelp{margin:0 0 14px}.chelp summary{cursor:pointer}.chelp ol{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
+.cfl a.cfn{color:var(--ink);text-decoration:none}.cfl a.cfn:hover{text-decoration:underline}
 /* project pages */
 .phead{display:grid;gap:8px;margin-bottom:18px}.phead h2{margin:2px 0 0;font-size:26px;text-transform:none;letter-spacing:-.01em;color:var(--ink)}
 .pgrid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -364,7 +355,6 @@ footer.site{padding-block:0 32px;color:var(--muted);font-size:13.5px}
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="empty">Loading the hub…</div></div></main>
 
-<dialog id="cv" aria-labelledby="cvT"><div class="cvbox"><header><h3 id="cvT">File</h3><button type="button" class="btn ghost sm" data-cvclose aria-label="Close">✕</button></header><div id="cvB"></div></div></dialog>
 <dialog id="ed" aria-labelledby="edT"><form id="edF" novalidate>
   <header><h3 id="edT">Edit</h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></header>
   <div class="fgrid" id="edBody"></div>
@@ -379,8 +369,8 @@ const STC=[["alive","Alive","--ok"],["untested","Untested","--idle"],["suspect",
 const MT={group:["Group meeting","--navy"],spincom:["SPINCOM","--accent"],collab:["Collaborators","--vio"],other:["Other","--muted"]};
 const TK={oral:["Oral talk","--navy"],invited:["Invited talk","--accent"],poster:["Poster","--vio"],seminar:["Seminar","--ok"]};
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const COLLS=["projects","samples","runs","meetings","talks","refs","code"];
-const S={tlf:"all",tly:"",base:null,projects:[],samples:[],runs:[],meetings:[],talks:[],refs:[],code:[],cf:"all",cq:"",config:{},lf:"all",rf:"all",rq:"",pf:"all",q:"",sf:"all",mf:"all",my:"all",mq:"",tf:"all"};
+const COLLS=["projects","samples","runs","meetings","talks","refs"];
+const S={tlf:"all",tly:"",base:null,projects:[],samples:[],runs:[],meetings:[],talks:[],refs:[],cf:"all",cq:"",config:{},lf:"all",rf:"all",rq:"",pf:"all",q:"",sf:"all",mf:"all",my:"all",mq:"",tf:"all"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const link=(u,t)=>u&&/^https?:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:"";
@@ -413,7 +403,7 @@ function render(){
   let act=v==="die"?"samples":v==="talks"?"meetings":v==="learn"||v==="papers"?"library":v;if(v==="p")act="p-"+pkey();
   if(MODE==="project"&&v==="die"){const s=S.samples.find(x=>x._id===(location.hash.match(/^#die-(.+)$/)||[])[1]);if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
-  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",S.code.length);
+  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);
   const ch=$("#chatLink");if(drive("chat"))ch.href=drive("chat");const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;
   const el=$("#view");if(!S.base){el.innerHTML=`<div class="empty">Loading…</div>`;return}
   const keep={};["chatIn","chatName","dvNote","dvSt"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
@@ -466,7 +456,7 @@ let DEV=null;
 const STL={alive:"Alive",untested:"Untested",suspect:"Suspect",dead:"Dead",measdead:"Died in measurement",short:"Short",open:"Open",skip:"Not used (C-state)"};
 const STV={alive:"--ok",untested:"--idle",suspect:"--warn",dead:"--bad",measdead:"--bad2",short:"--vio",open:"--open",skip:"--skip"};
 async function loadDev(){try{const x=await fetch("devices.enc.json",{cache:"no-store"}).then(r=>r.json());DEV=await decB(CR.k,x);
-  try{const r=await fetch("scan.enc.json",{cache:"no-store"});if(r.ok){const sc=await decB(CR.k,await r.json());if(sc&&sc.files){DEV.files=sc.files;DEV.scanned=sc.scanned;if(sc.days)DEV.days=sc.days;if(sc.pdays)DEV.pdays=sc.pdays;if(sc.proj)DEV.proj=sc.proj}}}catch(e){}render()}catch(e){DEV={maps:{},files:{},err:1};render()}}
+  try{const r=await fetch("scan.enc.json",{cache:"no-store"});if(r.ok){const sc=await decB(CR.k,await r.json());if(sc&&sc.files){DEV.files=sc.files;DEV.scanned=sc.scanned;if(sc.days)DEV.days=sc.days;if(sc.pdays)DEV.pdays=sc.pdays;if(sc.proj)DEV.proj=sc.proj;if(sc.code)DEV.code=sc.code}}}catch(e){}render()}catch(e){DEV={maps:{},files:{},err:1};render()}}
 function devGet(sid,name){const m=DEV&&DEV.maps[sid];if(!m)return null;const b=m.dev[name];const it=LV.items["dev__"+sid+"__"+name];
   if(!it||it.del)return b;return {...(b||{}),...it.item,_by:it.by,_t:it.t}}
 function devNames(sid){const m=DEV&&DEV.maps[sid];if(!m)return [];const n=new Set(Object.keys(m.dev));for(const k of Object.keys(LV.items))if(k.startsWith("dev__"+sid+"__"))n.add(k.slice(7+sid.length));return [...n]}
@@ -753,56 +743,39 @@ function vTalks(){
   ${L.length?Object.keys(by).sort().reverse().map(y=>`<section><h2 class="yh">${y} <span class="cn">${by[y].length}</span></h2><div class="mlist">${by[y].map(talkCard).join("")}</div></section>`).join(""):`<div class="empty">No talks or posters yet.</div>`}`}
 
 function vFiles(){
-  const F=[["root","Tan_STNO_LAF","Everything below"],["samples","01 · Samples","One folder per die: _info (layout, stack) + one folder per device with its data and slides"],["meas","02 · Projects","EP, Floquet and PRB analyses, measurement log"],["gain","EP · Gain maps","02_Projects › EP › Gain-maps"],["eploop","EP · Loops","02_Projects › EP › EP-loops"],["ep","EP encirclement · PRB","Analyses for the PRB paper"],["stvo","STVO array","S1–S4 info and measurements"],["floq","Floquet","Drive sweeps"],["meet","03 · Meetings","Slides, one folder per meeting"],["papers","04 · Papers","Drafts and figures"],["prb","PRB · Multi-turn EP","Figures and draft"],["code","05 · Code","Pointer to the Git repositories"],["conf","06 · Conferences","Talk slides and posters"],["refs","04 · References","Reference papers (PDF)"]];
+  const F=[["root","Tan_STNO_LAF","Everything below"],["samples","01 · Samples","One folder per die: _info (layout, stack) + one folder per device with its data and slides"],["meas","02 · Projects","EP, Floquet and PRB analyses, measurement log"],["gain","EP · Gain maps","02_Projects › EP › Gain-maps"],["eploop","EP · Loops","02_Projects › EP › EP-loops"],["ep","EP encirclement · PRB","Analyses for the PRB paper"],["stvo","STVO array","S1–S4 info and measurements"],["floq","Floquet","Drive sweeps"],["meet","03 · Meetings","Slides, one folder per meeting"],["papers","04 · Papers","Drafts and figures"],["prb","PRB · Multi-turn EP","Figures and draft"],["code","05 · Code","Acquisition and analysis code: one folder per project, one sub-folder per script"],["conf","06 · Conferences","Talk slides and posters"],["refs","04 · References","Reference papers (PDF)"]];
   const OL=S.projects.filter(p=>p.overleaf);
   return `<section class="ptitle"><div><h2>Files</h2><p>Shortcuts to the shared sDrive folders (CNRS login) and the paper drafts.</p></div></section>
   ${OL.length?`<section><div class="shead"><h2>Paper writing</h2></div><div class="files">${OL.map(p=>`<a href="${esc(p.overleaf)}" target="_blank" rel="noopener"><b>Overleaf · ${esc(p.name)} ↗</b><span>${esc(p.title)}</span></a>`).join("")}</div></section>`:""}
   <section><div class="shead"><h2>sDrive folders</h2></div><div class="files">${F.filter(([k])=>drive(k)).map(([k,n,d])=>`<a href="${esc(drive(k))}" target="_blank" rel="noopener"><b>${esc(n)} ↗</b><span>${esc(d)}</span></a>`).join("")}</div>
   <p class="note">Where to put data: <span class="mono">01_Samples/&lt;die&gt;/&lt;device&gt;/</span> (e.g. <span class="mono">01_Samples/VB01-23-EN/G4J4/</span>), files named <span class="mono">YYYY-MM-DD_…</span> so the timeline picks up the date. A new device folder shows up on the die map after the next rescan.</p></section>`}
 
-/* ---------- Code: experiment scripts stored encrypted in Firestore ---------- */
-/* metadata = an "items" doc (coll "code"); file bytes = encrypted chunks in the "pdoc" collection (≤600 kB each) */
-const CHUNK=600000,MAXF=25e6;
-const TXT=/\.(py|pyw|ipynb|txt|md|json|ini|cfg|toml|ya?ml|m|c|h|cpp|hpp|cs|js|ts|sh|bat|ps1|r|jl|csv|tsv|log|xml|html|css|vi|lvproj|tex)$/i;
+/* ---------- Code: lives on sDrive › 05_Code/<project>/<script>/ ; the hub only lists it (from the rescan) ---------- */
 const fsz=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" kB":(n/1048576).toFixed(1)+" MB";
-const ficoC=n=>/\.ipynb$/i.test(n)?"📓":/\.py$/i.test(n)?"🐍":/\.(zip|7z|tar|gz)$/i.test(n)?"🗜":/\.(vi|lvproj)$/i.test(n)?"🧩":TXT.test(n)?"📄":"📦";
-async function encBytes(k,u8){const iv=crypto.getRandomValues(new Uint8Array(12));return {iv:eb(iv),ct:eb(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,u8))}}
-async function decBytes(k,b){return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(b.iv)},k,ub(b.ct)))}
-async function putFile(file,onp){const {setDoc,doc,serverTimestamp}=LV.fs;const buf=new Uint8Array(await file.arrayBuffer());const cid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);const nc=Math.max(1,Math.ceil(buf.length/CHUNK));
-  for(let i=0;i<nc;i++){await setDoc(doc(LV.db,"pdoc","code_"+cid+"_"+i),{t:serverTimestamp(),...(await encBytes(CR.k,buf.subarray(i*CHUNK,(i+1)*CHUNK)))});if(onp)onp(i+1,nc)}
-  return {n:file.name,size:buf.length,cid,nc,type:file.type||"",at:Date.now()}}
-const FCACHE={};
-async function getFile(f){if(FCACHE[f.cid])return FCACHE[f.cid];const {getDoc,doc}=LV.fs;const parts=[];
-  for(let i=0;i<f.nc;i++){const s=await getDoc(doc(LV.db,"pdoc","code_"+f.cid+"_"+i));if(!s.exists())throw new Error("missing part");parts.push(await decBytes(CR.k,s.data()))}
-  const out=new Uint8Array(parts.reduce((a,p)=>a+p.length,0));let o=0;for(const p of parts){out.set(p,o);o+=p.length}return FCACHE[f.cid]=out}
-async function wipeFile(f){try{const {setDoc,doc,serverTimestamp}=LV.fs;for(let i=0;i<f.nc;i++)await setDoc(doc(LV.db,"pdoc","code_"+f.cid+"_"+i),{t:serverTimestamp(),...(await encBytes(CR.k,new Uint8Array(0)))})}catch(e){}}
-function codeFiles(id){const c=S.code.find(x=>x._id===id);return c&&c.files||[]}
-function pyHL(l){const R=/(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|\b(def|class|import|from|as|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|lambda|yield|raise|pass|break|continue|global|nonlocal|assert|async|await|del|self)\b|\b(\d+(?:\.\d*)?(?:e[-+]?\d+)?)\b/g;
-  let o="",last=0,m;while((m=R.exec(l))){o+=esc(l.slice(last,m.index));const c=m[1]?"hc":m[2]?"hs":m[3]?"hk":"hn";o+=`<span class="${c}">${esc(m[0])}</span>`;last=R.lastIndex;if(m[0]==="")R.lastIndex++}
-  return o+esc(l.slice(last))}
-function codeText(f,u8){let t=new TextDecoder().decode(u8);if(/\.ipynb$/i.test(f.n)){try{const nb=JSON.parse(t);t=(nb.cells||[]).map((c,i)=>(c.cell_type==="markdown"?"# ── markdown ──\n# "+[].concat(c.source).join("").replace(/\n/g,"\n# "):"# ── In ["+(c.execution_count??" ")+"] ──\n"+[].concat(c.source).join(""))).join("\n\n")}catch(e){}}
-  const L=t.split("\n");return {t:L.length>4000?L.slice(0,4000).join("\n")+"\n… (first 4000 lines)":t,n:L.length}}
-async function viewFile(id,i){const f=codeFiles(id)[i];if(!f)return;const d=$("#cv");$("#cvT").textContent=f.n;$("#cvB").innerHTML=`<p class="note">Decrypting…</p>`;d.showModal();
-  try{const u8=await getFile(f);const {t,n}=codeText(f,u8);const py=/\.(py|pyw|ipynb)$/i.test(f.n);
-    $("#cvB").innerHTML=`<div class="cvbar"><span class="note">${n} lines · ${fsz(f.size)}</span><span class="sp"></span><button type="button" class="btn sm" data-cvcopy>Copy</button><button type="button" class="btn sm primary" data-cdl="${esc(id)}|${i}">Download</button></div><pre class="cvpre"><code>${t.split("\n").map((l,k)=>`<span class="ln">${k+1}</span>${py?pyHL(l):esc(l)}`).join("\n")}</code></pre>`;
-    d.dataset.txt=t}catch(e){$("#cvB").innerHTML=`<p class="note">Could not open this file (${esc(e.message)}).</p>`}}
-async function dlFile(id,i){const f=codeFiles(id)[i];if(!f)return;toast("Preparing "+f.n+"…");try{const u8=await getFile(f);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:f.type||"application/octet-stream"}));a.download=f.n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){toast("Download failed: "+e.message)}}
-document.addEventListener("click",e=>{const v=e.target.closest("[data-cview]");if(v){const [id,i]=v.dataset.cview.split("|");viewFile(id,+i);return}
-  const d=e.target.closest("[data-cdl]");if(d){const [id,i]=d.dataset.cdl.split("|");dlFile(id,+i);return}
-  if(e.target.closest("[data-cvcopy]")){navigator.clipboard.writeText($("#cv").dataset.txt||"").then(()=>toast("Copied"),()=>toast("Copy failed"));return}
-  if(e.target.closest("[data-cvclose]"))$("#cv").close()});
-function codeCard(c){const fl=c.files||[];const tot=fl.reduce((a,f)=>a+f.size,0);
-  return `<article class="card ccard">${editBtn("code",c._id,c.name)}<div class="row"><span class="tag">${esc(PJ[c.project]||"General")}</span>${c.ver?`<span class="pill">v${esc(c.ver)}</span>`:""}<span class="note">${c.date?esc(fmtD(c.date,1)):""}${c._by?" · "+esc(c._by):""}</span></div>
-   <h3>${esc(c.name)}</h3>${c.desc?`<p>${esc(c.desc)}</p>`:""}${c.inst?`<p class="note"><b>Instruments:</b> ${esc(c.inst)}</p>`:""}
-   ${fl.length?`<ul class="cfl">${fl.map((f,i)=>`<li><span aria-hidden="true">${ficoC(f.n)}</span><span class="cfn">${esc(f.n)}</span><span class="note">${fsz(f.size)}</span>${TXT.test(f.n)?`<button type="button" class="btn ghost sm" data-cview="${esc(c._id)}|${i}">View</button>`:""}<button type="button" class="btn ghost sm" data-cdl="${esc(c._id)}|${i}" aria-label="Download ${esc(f.n)}">⬇</button></li>`).join("")}</ul><p class="note" style="margin:0">${fl.length} file${fl.length>1?"s":""} · ${fsz(tot)} · encrypted</p>`:`<p class="note">No file yet.</p>`}</article>`}
-function codeList(L){return L.length?`<div class="cgrid">${L.map(codeCard).join("")}</div>`:`<div class="empty">No code yet. Use <b>＋ Upload code</b> to add your acquisition scripts, analysis notebooks or a zipped project.</div>`}
-function vCode(){const all=[...S.code].sort((a,b)=>(b.date||"").localeCompare(a.date||""));const f=S.cf||"all",q=(S.cq||"").toLowerCase();
-  const L=all.filter(c=>(f==="all"||c.project===f)&&(!q||JSON.stringify([c.name,c.desc,c.inst,(c.files||[]).map(x=>x.n)]).toLowerCase().includes(q)));
-  const cnt=k=>all.filter(c=>c.project===k).length;
-  return `<section class="ptitle"><div><h2>Code<span class="cn">${all.length}</span></h2><p>Experiment and analysis code. Files are encrypted in the browser before upload; only people with the hub password can open them.</p></div><button type="button" class="btn primary" data-add="code">＋ Upload code</button></section>
-   <div class="tools">${chipB("cf","all","All",all.length)}${S.projects.filter(p=>cnt(p.key)).map(p=>chipB("cf",p.key,PJ[p.key]||p.name,cnt(p.key))).join("")}<input class="search" id="cq" type="search" placeholder="Search name, file, instrument…" value="${esc(S.cq||"")}" aria-label="Search code"></div>
+const ficoC=n=>/\.ipynb$/i.test(n)?"📓":/\.py$/i.test(n)?"🐍":/\.(zip|7z|tar|gz)$/i.test(n)?"🗜":/\.(vi|lvproj)$/i.test(n)?"🧩":/\.(md|txt|pdf)$/i.test(n)?"📄":"📦";
+const CPJ=[[/^ep|exception|encircl/i,"ep"],[/floquet/i,"floq"],[/diode|harvest|rectif/i,"sd"],[/stvo|array/i,"stvo"]];
+const cProj=d=>{for(const [r,k] of CPJ)if(r.test(d))return k;return ""};
+function codeGroups(){const F=((DEV&&DEV.code)||[]).filter(f=>!/(^|\/)(~\$|\.|__pycache__)/.test(f.p));const G={};
+  for(const f of F){const parts=f.p.split("/"),top=parts.length>1?parts[0]:"",scr=parts.length>2?parts[1]:(parts.length>1?parts[0]:"");const key=top+"/"+scr;
+    (G[key]=G[key]||{top,scr,files:[],proj:cProj(top),last:""}).files.push(f);const d=f.d||"";if(d>G[key].last)G[key].last=d}
+  return Object.values(G).sort((a,b)=>b.last.localeCompare(a.last))}
+function codeCard(g){const fl=g.files.slice().sort((a,b)=>a.p.localeCompare(b.p)),tot=fl.reduce((a,f)=>a+(f.sz||0),0),rd=fl.find(f=>/readme\.md$/i.test(f.p));
+  return `<article class="card ccard"><div class="row"><span class="tag">${esc(PJ[g.proj]||g.top||"General")}</span><span class="note">${g.last?"updated "+esc(fmtD(g.last,1)):""}</span></div>
+   <h3>${esc(g.scr||g.top)}</h3>${g.dirId?``:""}
+   <ul class="cfl">${fl.slice(0,12).map(f=>`<li><span aria-hidden="true">${ficoC(f.p)}</span><a class="cfn" href="https://sdrive.cnrs.fr/f/${f.id}" target="_blank" rel="noopener">${esc(f.p.split("/").slice(2).join("/")||f.p.split("/").pop())}</a><span class="note">${f.sz?fsz(f.sz):""}</span></li>`).join("")}</ul>
+   <p class="note" style="margin:0">${fl.length} file${fl.length>1?"s":""}${tot?" · "+fsz(tot):""}${fl.length>12?" · first 12 shown":""}${rd?"":" · add a README.md to say what it does"}</p></article>`}
+function codeHelp(){const l=drive("code");return `<details class="panel chelp"><summary><b>How to add code</b> — it stays on sDrive</summary>
+  <ol><li>Open ${l?`<a href="${esc(l)}" target="_blank" rel="noopener">sDrive › 05_Code ↗</a>`:"sDrive › 05_Code"}.</li>
+  <li>One folder per project: <span class="mono">EP</span>, <span class="mono">Floquet</span>, <span class="mono">Spin-diode</span>, <span class="mono">STVO-array</span>, <span class="mono">Common</span> (instrument drivers, shared tools).</li>
+  <li>Inside, one folder per script or program, e.g. <span class="mono">05_Code/EP/gain-map-acquisition/</span>, with a short <span class="mono">README.md</span> (what it does, instruments, how to run).</li>
+  <li>Press <b>↻ Rescan sDrive</b> on the Samples page; the code shows up here.</li></ol></details>`}
+function codeList(L){return L.length?`<div class="cgrid">${L.map(codeCard).join("")}</div>`:`<div class="empty">${DEV&&DEV.code?"No code in this folder yet.":"sDrive › 05_Code has not been scanned yet."}</div>`}
+function vCode(){const all=codeGroups(),f=S.cf||"all",q=(S.cq||"").toLowerCase(),l=drive("code");
+  const L=all.filter(g=>(f==="all"||g.proj===f)&&(!q||(g.top+" "+g.scr+" "+g.files.map(x=>x.p).join(" ")).toLowerCase().includes(q)));const cnt=k=>all.filter(g=>g.proj===k).length;
+  return `<section class="ptitle"><div><h2>Code<span class="cn">${all.length}</span></h2><p>Acquisition and analysis code, kept on sDrive › 05_Code. Links open the files on sDrive.</p></div>${l?`<a class="btn primary" href="${esc(l)}" target="_blank" rel="noopener">📁 Open 05_Code ↗</a>`:""}</section>
+   ${codeHelp()}<div class="tools">${chipB("cf","all","All",all.length)}${S.projects.filter(p=>cnt(p.key)).map(p=>chipB("cf",p.key,PJ[p.key]||p.name,cnt(p.key))).join("")}<input class="search" id="cq" type="search" placeholder="Search script or file name…" value="${esc(S.cq||"")}" aria-label="Search code"></div>
    ${codeList(L)}`}
-function projCode(k){const L=S.code.filter(c=>c.project===k).sort((a,b)=>(b.date||"").localeCompare(a.date||""));return `<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button type="button" class="btn primary" data-add="code" data-proj="${esc(k)}">＋ Upload code</button></div>${codeList(L)}`}
+function projCode(k){const l=drive("code");return `${l?`<div class="row" style="justify-content:flex-end;margin-bottom:12px"><a class="btn primary" href="${esc(l)}" target="_blank" rel="noopener">📁 Open 05_Code ↗</a></div>`:""}${codeList(codeGroups().filter(g=>g.proj===k))}`}
 document.addEventListener("input",e=>{if(e.target.id==="cq"){S.cq=e.target.value;render();const n=$("#cq");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}});
 /* ---------- arrange by project ---------- */
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const t=document.getElementById(j.dataset.jump);if(t&&j.getAttribute("href").startsWith("#learn-")){e.preventDefault();t.scrollIntoView({behavior:"smooth"})}else if(t){setTimeout(()=>{const u=document.getElementById(j.dataset.jump);if(u)u.scrollIntoView()},60)}else{const id=j.dataset.jump;setTimeout(()=>{const u=document.getElementById(id);if(u)u.scrollIntoView()},120)}});
@@ -840,10 +813,10 @@ function projActivity(k){const D=tlEvents(),days=Object.keys(D).sort().reverse()
     rows.push(`<li><span class="pad">${esc(fmtD(d,1))}</span><span>${bits.join(" · ")}</span></li>`);if(rows.length>=8)break}
   return `<section class="panel"><div class="shead"><h2>Recent activity</h2><a class="note" href="#timeline" data-go="tlf" data-val="${esc(k)}">Full timeline →</a></div>${rows.length?`<ul class="pact">${rows.join("")}</ul>`:`<p class="note">No dated activity yet.</p>`}</section>`}
 const psub=()=>(location.hash.match(/^#p-[^-]+-(learn|papers|code)/)||[])[1]||"";
-function pNav(k,sub){const nL=MOD&&MOD.topics?MOD.topics.filter(t=>t.p.includes(k)).length:0,nP=S.refs.filter(r=>r.project===k).length,nC=S.code.filter(c=>c.project===k).length;
+function pNav(k,sub){const nL=MOD&&MOD.topics?MOD.topics.filter(t=>t.p.includes(k)).length:0,nP=S.refs.filter(r=>r.project===k).length,nC=codeGroups().filter(g=>g.proj===k).length;
   return `<nav class="libnav pnav" aria-label="Project sections"><a href="#p-${k}"${!sub?' aria-current="page"':""}>📊 Project <small>results, samples, activity</small></a><a href="#p-${k}-learn"${sub==="learn"?' aria-current="page"':""}>📖 Learn <small>${nL} topic${nL===1?"":"s"}</small></a><a href="#p-${k}-papers"${sub==="papers"?' aria-current="page"':""}>📄 Papers <small>${nP} reference${nP===1?"":"s"}</small></a><a href="#p-${k}-code"${sub==="code"?' aria-current="page"':""}>💻 Code <small>${nC} script${nC===1?"":"s"}</small></a></nav>`}
 function vProject(){const k=pkey(),p=S.projects.find(x=>x.key===k);if(!p)return `<div class="empty">Unknown project. <a href="#overview">Back to overview</a></div>`;
-  const sub=psub();if(sub){const head=`<section class="ptitle"><div><h2>${esc(p.name)}</h2><p>${sub==="code"?"Acquisition and analysis code for this project. Files are encrypted before upload.":sub==="learn"?"The physics behind this project, with interactive figures.":"Reference papers for this project, with their main ideas. PDFs stay on sDrive."}</p></div></section>${pNav(k,sub)}`;
+  const sub=psub();if(sub){const head=`<section class="ptitle"><div><h2>${esc(p.name)}</h2><p>${sub==="code"?"Acquisition and analysis code for this project, from sDrive › 05_Code.":sub==="learn"?"The physics behind this project, with interactive figures.":"Reference papers for this project, with their main ideas. PDFs stay on sDrive."}</p></div></section>${pNav(k,sub)}`;
     if(sub==="code")return head+projCode(k);
     if(!MOD)return head+`<div class="empty">${MODerr?esc(MODerr):"Loading the library…"}</div>`;
     return head+(sub==="learn"?MOD.learn(S,k,"p-"+k):MOD.papers(S,k,S.rq,"p-"+k))}
@@ -889,16 +862,11 @@ const FS={
  refs:{one:"paper",f:[{k:"title",l:"Title",req:1,w:1},{k:"authors",l:"Authors",w:1,ph:"A. Author, B. Author, …"},{k:"journal",l:"Journal, volume, pages",ph:"e.g. Nature 537, 76"},{k:"year",l:"Year",ph:"2026"},
   {k:"project",l:"Project",t:"sel",o:()=>[["","—"]].concat(PJO())},{k:"url",l:"DOI or arXiv link",t:"url"},{k:"pdf",l:"PDF on sDrive",t:"url",w:1,h:LINKH},
   {k:"summary",l:"Main idea (2–3 sentences)",t:"area",w:1},{k:"points",l:"Key points (one per line)",t:"area",w:1},{k:"fig",l:"Figure image link (optional)",t:"url",w:1}]},
- code:{one:"script",f:[{k:"name",l:"Name",req:1,w:1,ph:"e.g. RF spectrum acquisition (PNA + SA, field sweep)"},{k:"project",l:"Project",t:"sel",o:()=>[["","General"]].concat(PJO())},{k:"ver",l:"Version",ph:"e.g. 2.1"},
-  {k:"date",l:"Date",t:"date",req:1},{k:"inst",l:"Instruments / setup",w:1,ph:"e.g. Keysight PNA N5222B, R&S FSV40, Keithley 2400, electromagnet"},
-  {k:"desc",l:"What it does",t:"area",w:1,ph:"Two or three lines: what it measures or analyses, how to run it, dependencies"},
-  {k:"files",l:"Files",t:"files",w:1,h:"Several files at once is fine (.py, .ipynb, .m, .vi, .zip…). Max 25 MB per file. Encrypted before upload."}]},
  projects:{one:"project",noDel:1,f:[{k:"name",l:"Name",req:1},{k:"stage",l:"Stage",req:1,ph:"e.g. Writing, Running"},{k:"title",l:"Subtitle",w:1},{k:"summary",l:"Summary",t:"area",w:1},
   {k:"overleaf",l:"Overleaf link",t:"url",w:1}]}};
 const ED={coll:null,id:null,orig:null};
 function fieldHTML(f,v){const id="f_"+f.k,lab=`<span>${esc(f.l)}${f.req?' <span class="rq" aria-hidden="true">*</span>':""}</span>`,h=f.h?`<span class="h">${esc(f.h)}</span>`:"",rq=f.req?" required":"",ph=f.ph?` placeholder="${esc(f.ph)}"`:"",cls=f.w?' class="w"':"";
   if(f.t==="counts"){const c=v||{};return `<fieldset class="w"><legend>${lab} <span class="note">· total is computed</span></legend>${STC.map(([k,n])=>`<label>${esc(n)}<input type="number" min="0" step="1" inputmode="numeric" id="fc_${k}" value="${c[k]||""}" placeholder="0"></label>`).join("")}</fieldset>`}
-  if(f.t==="files"){const L=v||[];return `<fieldset class="w fsf"><legend>${lab}</legend>${L.length?`<ul class="cfl edfl">${L.map((x,i)=>`<li><span aria-hidden="true">${ficoC(x.n)}</span><span class="cfn">${esc(x.n)}</span><span class="note">${fsz(x.size)}</span><label class="note"><input type="checkbox" data-rmf="${i}"> remove</label></li>`).join("")}</ul>`:""}<input id="f_files" type="file" multiple>${h}</fieldset>`}
   if(f.t==="sel")return `<label${cls}>${lab}<select id="${id}"${rq}>${f.o().map(([k,n])=>`<option value="${esc(k)}"${String(v??"")===k?" selected":""}>${esc(n)}</option>`).join("")}</select>${h}</label>`;
   if(f.t==="area")return `<label${cls}>${lab}<textarea id="${id}"${rq}${ph}>${esc(v||"")}</textarea>${h}</label>`;
   return `<label${cls}>${lab}<input id="${id}" type="${f.t==="date"?"date":f.t==="url"?"url":"text"}" value="${esc(v||"")}"${rq}${ph}${f.t==="url"?' inputmode="url"':""}>${h}</label>`}
@@ -912,7 +880,7 @@ function openEd(coll,id){const spec=FS[coll];const orig=id?S[coll].find(x=>x._id
   $("#ed").showModal();const first=$("#edBody").querySelector("input,select,textarea");if(first)first.focus()}
 function readEd(){const spec=FS[ED.coll],o={...(ED.orig||{})};delete o._id;delete o._by;delete o._t;
   for(const f of spec.f){if(f.t==="counts"){const c={};let t=0;for(const [k] of STC){const n=parseInt(($("#fc_"+k)||{}).value,10);if(n>0){c[k]=n;t+=n}}o.counts=c;o.total=t;continue}
-    if(f.t==="files")continue;const val=($("#f_"+f.k).value||"").trim();if(val)o[f.k]=val;else delete o[f.k]}
+    const val=($("#f_"+f.k).value||"").trim();if(val)o[f.k]=val;else delete o[f.k]}
   if(ED.coll==="samples"&&o.order==null)o.order=99;
   return o}
 function newId(coll,o){const base=(coll==="samples"||coll==="refs"||coll==="code"?(o.title||o.name):(o.date||today())+"_"+(o.device||o.title||o.conf||""))||"item";
@@ -926,16 +894,10 @@ $("#edF").addEventListener("submit",async e=>{e.preventDefault();const f=e.targe
   const bad=[...f.querySelectorAll("input,select,textarea")].find(x=>!x.checkValidity());if(bad){bad.reportValidity();bad.focus();return}
   const nm=$("#f__name");if(nm)setName(nm.value.trim());
   const o=readEd(),id=ED.id||newId(ED.coll,o),sv=$("#edSave");
-  if(ED.coll==="code"){const inp=$("#f_files"),add=[...(inp&&inp.files||[])],old=(ED.orig&&ED.orig.files)||[],rm=new Set([...document.querySelectorAll("[data-rmf]:checked")].map(x=>+x.dataset.rmf));
-    if(add.some(x=>x.size>MAXF)){toast("A file is larger than 25 MB. Zip it or keep it on sDrive.");return}
-    if(!add.length&&old.length-rm.size<=0){toast("Choose at least one file.");return}
-    if(!LV.on){toast("Not connected yet. Try again in a few seconds.");return}
-    sv.disabled=true;const nf=[];try{for(let j=0;j<add.length;j++)nf.push(await putFile(add[j],(a,b)=>{sv.textContent=`Uploading ${j+1}/${add.length}`+(b>1?` · ${Math.round(a/b*100)}%`:"")+"…"}))}catch(x){sv.disabled=false;sv.textContent=ED.id?"Save changes":"Add";toast("Upload failed. Check the connection.");return}
-    old.forEach((f,i)=>{if(rm.has(i))wipeFile(f)});o.files=old.filter((f,i)=>!rm.has(i)).concat(nf)}
   sv.disabled=true;sv.textContent="Saving…";
   if(await saveItem(ED.coll,id,{coll:ED.coll,id,item:o,by:myName()})){$("#ed").close();toast(ED.id?"Saved":"Added")}else{sv.disabled=false;sv.textContent=ED.id?"Save changes":"Add"}});
 $("#edDel").addEventListener("click",async e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to delete";return}
-  b.disabled=true;if(await saveItem(ED.coll,ED.id,{coll:ED.coll,id:ED.id,del:true,by:myName()})){if(ED.coll==="code"&&ED.orig)(ED.orig.files||[]).forEach(wipeFile);$("#ed").close();toast("Deleted")}b.disabled=false});
+  b.disabled=true;if(await saveItem(ED.coll,ED.id,{coll:ED.coll,id:ED.id,del:true,by:myName()})){$("#ed").close();toast("Deleted")}b.disabled=false});
 
 /* ---------- filters & nav ---------- */
 document.addEventListener("click",e=>{const c=e.target.closest("[data-f]");if(c){S[c.dataset.f]=c.dataset.val;render();const n=document.querySelector(`[data-f="${c.dataset.f}"][data-val="${CSS.escape(c.dataset.val)}"]`);if(n)n.focus();return}
