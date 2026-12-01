@@ -164,6 +164,32 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .edfl li{grid-template-columns:20px minmax(0,1fr) auto auto}
 .chelp{margin:0 0 14px}.chelp summary{cursor:pointer}.chelp ol{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
 .cfl a.cfn{color:var(--ink);text-decoration:none}.cfl a.cfn:hover{text-decoration:underline}
+/* photo album */
+.phbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.phc{margin:0;background:var(--card,#fff);border:1px solid var(--line,#e3e6ee);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.phc button.ph{all:unset;cursor:pointer;display:block;aspect-ratio:4/3;background:#e9ecf3 center/cover no-repeat;position:relative}
+.phc button.ph:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.phc button.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.phc figcaption{padding:10px 12px 12px;display:grid;gap:4px}.phc figcaption b{font-size:14px}
+.phc figcaption .note{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.phc .meta{font-size:11.5px;color:var(--muted,#6b7385);display:flex;gap:6px;flex-wrap:wrap}
+.phup{display:none}.phprog{font-size:13px;color:var(--muted,#6b7385)}
+#phv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0f1522;color:#fff}
+#phv::backdrop{background:rgba(10,20,40,.7)}
+.phvbox{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+.phvbox>header{background:#0f1522;border:0;box-shadow:none;position:static;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.phvbox>header .btn{color:#fff;border-color:rgba(255,255,255,.35);background:transparent;min-height:34px}
+.phvbox .sp{flex:1}#phvN{color:rgba(255,255,255,.75);font-size:13px}
+.phstage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.phstage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.phstage .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer}
+.phstage .nav.l{left:10px}.phstage .nav.r{right:10px}
+.phinfo{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.05);max-height:40dvh;overflow:auto}
+.phinfo h3{margin:0 0 4px;font-size:16px}.phinfo p{margin:0 0 4px;color:rgba(255,255,255,.85);font-size:14px}.phinfo .note{color:rgba(255,255,255,.6);font-size:12px}
+.phinfo form{display:grid;gap:8px}.phinfo input,.phinfo textarea,.phinfo select{font:inherit;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff}
+.phinfo select option{color:#000}.phinfo .row{display:flex;gap:8px;flex-wrap:wrap}.phinfo .btn{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}
+.phinfo .btn.primary{background:var(--accent);border-color:var(--accent)}
 /* pdf reader */
 #pv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#525866}
 #pv::backdrop{background:rgba(10,20,40,.6)}
@@ -369,6 +395,7 @@ footer.site{padding-block:0 32px;color:var(--muted);font-size:13.5px}
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="empty">Loading the hub…</div></div></main>
 
+<dialog id="phv" aria-labelledby="phvT"><div class="phvbox"><header><span id="phvN"></span><span class="sp"></span><button type="button" class="btn sm" data-phedit>✎ Edit</button><button type="button" class="btn sm" data-phdl aria-label="Download photo">⬇</button><button type="button" class="btn sm" data-phclose aria-label="Close">✕</button></header><div class="phstage" id="phStage"><img id="phImg" alt=""><button type="button" class="nav l" data-phgo="-1" aria-label="Previous photo">‹</button><button type="button" class="nav r" data-phgo="1" aria-label="Next photo">›</button></div><div class="phinfo" id="phInfo"></div></div></dialog>
 <dialog id="pv" aria-labelledby="pvT"><div class="pvbox"><header><h3 id="pvT">PDF</h3><span id="pvN" class="note"></span><span class="sp"></span><button type="button" class="btn ghost sm" data-pvz="-" aria-label="Zoom out">−</button><span id="pvZ" class="note">100 %</span><button type="button" class="btn ghost sm" data-pvz="+" aria-label="Zoom in">+</button><button type="button" class="btn ghost sm" data-pvz="fit">Fit</button><button type="button" class="btn sm" data-pvdl aria-label="Download PDF">⬇</button><button type="button" class="btn ghost sm" data-pvclose aria-label="Close">✕</button></header><p id="pvSt" class="note"></p><div id="pvPages"></div></div></dialog>
 <dialog id="ed" aria-labelledby="edT"><form id="edF" novalidate>
   <header><h3 id="edT">Edit</h3><button type="button" class="btn ghost" data-close aria-label="Close">✕</button></header>
@@ -393,7 +420,7 @@ const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOStr
 const byDate=(a,b)=>String(b.date||"").localeCompare(String(a.date||""));
 function fmtD(s,noYear){const [y,m,d]=String(s||"").split("-");if(!m)return esc(s||"");return (+d?+d+" ":"")+MON[+m-1]+(noYear&&y==String(new Date().getFullYear())?"":" "+y)}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
-function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");return ["overview","samples","die","timeline","meetings","talks","learn","papers","files","p","code"].includes(v)?v:"overview"}
+function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");return ["overview","samples","die","timeline","meetings","talks","learn","papers","files","p","code","photos"].includes(v)?v:"overview"}
 function drive(k){return (S.config&&S.config[k])||""}
 function myName(){try{return localStorage.getItem("lafhub_name")||""}catch(e){return ""}}
 function setName(n){if(n)try{localStorage.setItem("lafhub_name",n)}catch(e){}}
@@ -418,17 +445,18 @@ function render(){
   let act=v==="die"?"samples":v==="talks"?"meetings":v==="learn"||v==="papers"?"library":v;if(v==="p")act="p-"+pkey();
   if(MODE==="project"&&v==="die"){const s=S.samples.find(x=>x._id===(location.hash.match(/^#die-(.+)$/)||[])[1]);if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
-  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);
+  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",phList().length);
   const ch=$("#chatLink");if(drive("chat"))ch.href=drive("chat");const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;
   const el=$("#view");if(!S.base){el.innerHTML=`<div class="empty">Loading…</div>`;return}
   const keep={};["chatIn","chatName","dvNote","dvSt"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
   const ae=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.id,sel=ae&&document.activeElement.selectionStart;
-  el.innerHTML=({code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,learn:vLearn,papers:vPapers,files:vFiles})[v]();
+  el.innerHTML=({photos:vPhotos,code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,learn:vLearn,papers:vPapers,files:vFiles})[v]();
   if(MOD&&(v==="learn"||v==="papers"||(v==="p"&&psub())))try{MOD.mount(el)}catch(x){}
   if(v==="die"&&DEV){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1],s=S.samples.find(x=>x._id===sid);if(s&&stackOf(s))mountStack(s,sid,S.dsel&&S.dsel[0]===sid?S.dsel[1]:null)}
   for(const[id,val] of Object.entries(keep)){const e=document.getElementById(id);if(e)e.value=val}
   if(ae){const e=document.getElementById(ae);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
   if(v==="talks"){const t=document.getElementById("talks-sec");if(t)setTimeout(()=>t.scrollIntoView(),0)}
+  if(v==="photos")phHydrate(el);
   drawLive()}
 
 function vOverview(){
@@ -836,6 +864,68 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(
   if(e.target.closest("[data-pvclose]")){$("#pv").close()}});
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="pvPages")pvPage()},true);
 window.addEventListener("resize",()=>{const d=$("#pv");if(d&&d.open&&PV.doc)layoutPdf()});
+/* ---------- Photo album: repo photos/<id>.bin (+ .t.bin thumbnail) listed in photos.enc.json; photos added from the site go
+   to Firestore "pdoc" (doc "ph_<id>", encrypted with the hub key, image ≤ ~450 kB). Edits/deletes of any photo = a "ph_<id>" doc. ---------- */
+const PH={base:[],live:{},sub:false,url:{},i:0,list:[],alb:"all",edit:false};
+async function loadPhotos(){try{const r=await fetch("photos.enc.json",{cache:"no-store"});if(r.ok){PH.base=(await decB(CR.k,await r.json())).photos||[];render()}}catch(e){}}
+function phSub(){if(PH.sub||!LV.on)return;PH.sub=true;const fs=LV.fs;
+  fs.onSnapshot(fs.collection(LV.db,"pdoc"),async snap=>{const o={};for(const d of snap.docs){if(!d.id.startsWith("ph_"))continue;const x=d.data();try{const v=await decB(CR.k,x);if(v.kind==="photo")o[d.id.slice(3)]={...v,t:tms(x)}}catch(e){}}PH.live=o;if(view()==="photos")render();else{const e=document.getElementById("nPh");if(e)e.textContent=phList().length||""}},()=>{PH.sub=false})}
+function phList(){const L=PH.base.map(p=>({...p,src:"repo"}));
+  for(const[id,v] of Object.entries(PH.live)){const i=L.findIndex(p=>p.id===id);const m={...v};delete m.kind;if(i>=0)L[i]={...L[i],...m,img:L[i].img};else if(v.img)L.push({id,src:"live",...m})}
+  return L.filter(p=>!p.del).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0))}
+async function phSrc(p,big){const key=p.id+(big?"":".t");if(PH.url[key])return PH.url[key];
+  if(p.src==="live"||p.img){return PH.url[key]=(big?p.img:(p.thumb||p.img))}
+  const r=await fetch("photos/"+encodeURIComponent(key)+".bin");if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},CR.k,b.subarray(12));return PH.url[key]=URL.createObjectURL(new Blob([pt],{type:"image/webp"}))}
+function phAlbums(L){return [...new Set(L.map(p=>p.album||"Other"))].sort()}
+function vPhotos(){phSub();const all=phList(),al=phAlbums(all);if(PH.alb!=="all"&&!al.includes(PH.alb))PH.alb="all";
+  const L=all.filter(p=>PH.alb==="all"||(p.album||"Other")===PH.alb);PH.list=L;
+  const chip=(v,l,n)=>`<button type="button" class="chip" data-phalb="${esc(v)}" aria-pressed="${PH.alb===v}">${esc(l)} <span class="cn">${n}</span></button>`;
+  return `<section class="ptitle"><div><h2>Photos<span class="cn">${all.length}</span></h2><p>Setups, boards, samples and whiteboards. Photos are encrypted like the rest of the hub; adding one here shares it with Vincent and Romain at once. Location data is stripped and large photos are downsized.</p></div>
+  <div><label class="btn primary" for="phUp" tabindex="0">＋ Add photos</label><input class="phup" id="phUp" type="file" accept="image/*" multiple><div class="phprog" id="phProg" aria-live="polite"></div></div></section>
+  <div class="phbar">${chip("all","All",all.length)}${al.map(a=>chip(a,a,all.filter(p=>(p.album||"Other")===a).length)).join("")}</div>
+  ${L.length?`<div class="phgrid">${L.map((p,i)=>`<figure class="phc"><button type="button" class="ph" data-phopen="${i}" aria-label="Open photo: ${esc(p.title||"untitled")}"><img data-phid="${esc(p.id)}" alt="${esc(p.title||"")}" loading="lazy"></button>
+    <figcaption><b>${esc(p.title||"Untitled")}</b>${p.caption?`<span class="note">${esc(p.caption)}</span>`:""}<span class="meta">${p.date?`<span>${esc(p.date)}</span>`:""}${p.album?`<span>· ${esc(p.album)}</span>`:""}${p.proj&&PJ[p.proj]?`<span>· ${esc(PJ[p.proj])}</span>`:""}${p.by?`<span>· ${esc(p.by)}</span>`:""}</span></figcaption></figure>`).join("")}</div>`:`<div class="empty">No photos yet. Add the first one.</div>`}`}
+function phHydrate(el){el.querySelectorAll("img[data-phid]").forEach(async im=>{const p=PH.list.find(x=>x.id===im.dataset.phid);if(!p)return;try{im.src=await phSrc(p,false)}catch(e){}})}
+async function phShow(i){const L=PH.list;if(!L.length)return;PH.i=(i+L.length)%L.length;PH.edit=false;const p=L[PH.i],d=$("#phv");if(!d.open)d.showModal();
+  $("#phvN").textContent=`${PH.i+1} / ${L.length}`;const im=$("#phImg");im.alt=p.title||"";phInfo();
+  try{im.src=await phSrc(p,false);const big=await phSrc(p,true);if(PH.list[PH.i]===p)im.src=big}catch(e){}
+  d.querySelectorAll("[data-phgo]").forEach(b=>b.hidden=L.length<2)}
+function phInfo(){const p=PH.list[PH.i],I=$("#phInfo");if(!p)return;
+  if(!PH.edit){I.innerHTML=`<h3 id="phvT">${esc(p.title||"Untitled")}</h3>${p.caption?`<p>${esc(p.caption)}</p>`:""}<div class="note">${[p.date,p.album,PJ[p.proj],p.by&&"added by "+p.by].filter(Boolean).map(esc).join(" · ")}</div>`;return}
+  const al=phAlbums(phList());
+  I.innerHTML=`<form id="phF"><h3 id="phvT">Edit photo</h3><input name="title" value="${esc(p.title||"")}" placeholder="Title" aria-label="Title"><textarea name="caption" rows="3" placeholder="Caption" aria-label="Caption">${esc(p.caption||"")}</textarea>
+  <div class="row"><input name="album" value="${esc(p.album||"")}" placeholder="Album (e.g. Setup)" list="phAl" aria-label="Album"><datalist id="phAl">${al.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>
+  <select name="proj" aria-label="Project"><option value="">No project</option>${Object.entries(PJ).map(([k,n])=>`<option value="${k}"${p.proj===k?" selected":""}>${esc(n)}</option>`).join("")}</select><input name="date" type="date" value="${esc(p.date||"")}" aria-label="Date"></div>
+  <div class="row"><button class="btn primary sm" type="submit">Save</button><button class="btn sm" type="button" data-phcancel>Cancel</button><span class="sp" style="flex:1"></span><button class="btn sm" type="button" data-phdel>🗑 Remove photo</button></div></form>`}
+async function phPut(id,obj){if(!LV.on){toast("Not connected yet. Try again in a few seconds.");return false}const {setDoc,doc,serverTimestamp}=LV.fs;
+  try{await setDoc(doc(LV.db,"pdoc","ph_"+id),{t:serverTimestamp(),...(await encB(CR.k,{kind:"photo",...obj}))});return true}catch(e){toast("Could not save the photo ("+(e.code||e.message)+")");return false}}
+function phCur(){const p=PH.list[PH.i];const o={...p};["src","t"].forEach(k=>delete o[k]);if(p.src==="repo")delete o.img;return o}
+async function phEnc(file){const bm=await createImageBitmap(file,{imageOrientation:"from-image"});
+  const shot=(max,q)=>{const s=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/webp",q)};
+  let img,max=2000,q=.82;for(let k=0;k<8;k++){img=shot(max,q);if(img.length<560000)break;if(q>.6)q-=.1;else max=Math.round(max*.8)}
+  return {img,thumb:shot(560,.72)}}
+document.addEventListener("change",async e=>{if(e.target.id!=="phUp")return;const fs=[...e.target.files];e.target.value="";if(!fs.length)return;const pr=$("#phProg");let ok=0;
+  for(const[i,f] of fs.entries()){if(pr)pr.textContent=`Adding ${i+1} / ${fs.length}…`;try{const {img,thumb}=await phEnc(f);const id=new Date().toISOString().slice(0,10)+"-"+Math.random().toString(36).slice(2,8);
+    const d=f.lastModified?new Date(f.lastModified).toISOString().slice(0,10):new Date().toISOString().slice(0,10);
+    if(await phPut(id,{title:f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," "),caption:"",album:PH.alb!=="all"?PH.alb:"",proj:"",date:d,by:myName()||"",img,thumb}))ok++}catch(x){toast("Could not read "+f.name)}}
+  if(pr)pr.textContent=ok?`${ok} photo${ok>1?"s":""} added. Tap one to give it a title and caption.`:""});
+document.addEventListener("click",async e=>{const t=e.target;let b;
+  if(b=t.closest("[data-phalb]")){PH.alb=b.dataset.phalb;render();return}
+  if(b=t.closest("[data-phopen]")){phShow(+b.dataset.phopen);return}
+  if(b=t.closest("[data-phgo]")){phShow(PH.i+ +b.dataset.phgo);return}
+  if(t.closest("[data-phclose]")){$("#phv").close();return}
+  if(t.closest("[data-phedit]")){PH.edit=!PH.edit;phInfo();return}
+  if(t.closest("[data-phcancel]")){PH.edit=false;phInfo();return}
+  if(t.closest("[data-phdl]")){const p=PH.list[PH.i];try{const u=await phSrc(p,true),a=document.createElement("a");a.href=u;a.download=(p.title||p.id).replace(/[^\w\- ]+/g,"").trim()+".webp";document.body.appendChild(a);a.click();a.remove()}catch(x){}return}
+  if(t.closest("[data-phdel]")){const b2=t.closest("[data-phdel]");if(b2.dataset.sure!=="1"){b2.dataset.sure="1";b2.textContent="Tap again to remove";return}
+    if(await phPut(PH.list[PH.i].id,{...phCur(),del:1,img:undefined,thumb:undefined})){$("#phv").close();toast("Photo removed")}return}});
+document.addEventListener("submit",async e=>{if(e.target.id!=="phF")return;e.preventDefault();const f=new FormData(e.target),o={...phCur()};["title","caption","album","proj","date"].forEach(k=>o[k]=(f.get(k)||"").trim());
+  if(await phPut(o.id,o)){const id=o.id;PH.edit=false;setTimeout(()=>{const i=PH.list.findIndex(p=>p.id===id);if(i>=0){PH.i=i;phInfo()}},400);toast("Saved")}});
+document.addEventListener("keydown",e=>{const d=$("#phv");if(!d||!d.open||PH.edit)return;if(e.key==="ArrowRight")phShow(PH.i+1);if(e.key==="ArrowLeft")phShow(PH.i-1)});
+(()=>{let x0=null;document.addEventListener("touchstart",e=>{if(e.target.closest("#phStage"))x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)phShow(PH.i+(dx<0?1:-1))},{passive:true})})();
+
 /* ---------- arrange by project ---------- */
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const t=document.getElementById(j.dataset.jump);if(t&&j.getAttribute("href").startsWith("#learn-")){e.preventDefault();t.scrollIntoView({behavior:"smooth"})}else if(t){setTimeout(()=>{const u=document.getElementById(j.dataset.jump);if(u)u.scrollIntoView()},60)}else{const id=j.dataset.jump;setTimeout(()=>{const u=document.getElementById(id);if(u)u.scrollIntoView()},120)}});
 let MODE=(()=>{try{return localStorage.getItem("lafhub_mode")==="project"?"project":"type"}catch(e){return "type"}})();
@@ -843,8 +933,8 @@ const PSH={ep:"EP",floq:"Floquet",stvo:"STVO",sd:"Diode"};
 const pkey=()=>(location.hash.match(/^#p-([^-]+)/)||[])[1]||"";
 function navHTML(){const lib=`<a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>`;
   if(MODE==="project"){const P=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9));
-    return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}"><span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}`}
-  return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">Samples<span class="n" id="nS"></span></a><a class="tab" href="#timeline" data-v="timeline">Timeline</a><a class="tab" href="#meetings" data-v="meetings"><span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a><a class="tab" href="#code" data-v="code">Code<span class="n" id="nC"></span></a>${lib}`}
+    return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}"><span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">Photos<span class="n" id="nPh"></span></a>`}
+  return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">Samples<span class="n" id="nS"></span></a><a class="tab" href="#timeline" data-v="timeline">Timeline</a><a class="tab" href="#meetings" data-v="meetings"><span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a><a class="tab" href="#code" data-v="code">Code<span class="n" id="nC"></span></a>${lib}<a class="tab" href="#photos" data-v="photos">Photos<span class="n" id="nPh"></span></a>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem("lafhub_mode",MODE)}catch(x){}
   if(MODE==="project"&&/^#(samples|timeline|meetings|talks)?$/.test(location.hash)&&location.hash!==""){const f=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9))[0];if(f){location.hash="#p-"+f.key;return}}
   render()});
@@ -1010,7 +1100,7 @@ async function openWith(k,pw,remember){const d=await decB(k,ENC);
   for(const x of ENC.extra||[]){try{const m=await decB(k,x);d.meetings=(d.meetings||[]).filter(y=>y._id!==m._id).concat([m])}catch(e){}}
   CR.k=k;if(remember&&pw)await KDB.set({k,salt:ENC.kdf.salt});try{localStorage.removeItem("lafhub_pw")}catch(e){}
   S.base={projects:d.projects||[],samples:d.samples||[],runs:d.runs||[],meetings:d.meetings||[],talks:d.talks||[],refs:[]};S.config=d.config||{};merge();
-  document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();render();startLive(pw,remember);loadLearn();loadDev()}
+  document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();render();startLive(pw,remember);loadLearn();loadDev();loadPhotos()}
 function lockScreen(){document.body.classList.add("locked");const L=document.createElement("div");L.id="lock";L.innerHTML=`<form class="lbox" id="lf"><div class="lt">LAF STNO <span>Hub</span></div><p class="note" style="margin:0">This page is private. Enter the password.</p>
   <input type="password" id="lpw" autocomplete="current-password" placeholder="Password" aria-label="Password" required><label class="note lrem"><input type="checkbox" id="lrm" checked> Remember on this device</label>
   <button class="btn primary" type="submit">Open</button><div class="lerr" id="lerr" role="alert"></div></form>`;document.body.appendChild(L);
