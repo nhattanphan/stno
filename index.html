@@ -198,7 +198,7 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .pvbox>header .btn{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}.pvbox>header .btn.sm{min-height:34px}
 .pvbox>header .note{color:rgba(255,255,255,.8)}.pvbox .sp{flex:1}
 #pvT{margin:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
-#pvN{white-space:nowrap}#pvSt{margin:0;padding:6px 14px;color:#fff}#pvSt:empty{display:none}
+#pvN{white-space:nowrap}#pvGo{width:4.2em;font:inherit;padding:2px 4px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;text-align:center}#pvSt{margin:0;padding:6px 14px;color:#fff}#pvSt:empty{display:none}
 #pvPages{overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px;-webkit-overflow-scrolling:touch}
 .pvpage{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);flex:none}.pvpage canvas{display:block;width:100%;height:100%}
 @media (max-width:600px){#pvT{max-width:30vw}#pvZ{display:none}}
@@ -850,19 +850,26 @@ async function openPdf(id,title){const d=$("#pv");$("#pvT").textContent=title||"
   catch(e){$("#pvSt").textContent="Could not open the PDF: "+e.message}}
 async function layoutPdf(){const doc=PV.doc;if(!doc)return;const box=$("#pvPages"),tok=PV.tok;const keep=box.scrollTop/(box.scrollHeight||1);box.innerHTML="";if(PV.io)PV.io.disconnect();
   const p1=await doc.getPage(1),v1=p1.getViewport({scale:1}),W=Math.min(box.clientWidth-24,980);const base=W/v1.width,sc=base*PV.zoom;
-  $("#pvZ").textContent=Math.round(PV.zoom*100)+" %";$("#pvN").textContent=`${doc.numPages} page${doc.numPages>1?"s":""}`;
-  PV.io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&!en.target.dataset.done){en.target.dataset.done=1;drawPage(en.target,+en.target.dataset.n,sc,tok)}}),{root:box,rootMargin:"600px 0px"});
+  $("#pvZ").textContent=Math.round(PV.zoom*100)+" %";
+  PV.want=new Set();PV.sc=sc;PV.io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)PV.want.add(en.target);else PV.want.delete(en.target)});pvPump()},{root:box,rootMargin:"300px 0px"});
   for(let n=1;n<=doc.numPages;n++){const el=document.createElement("div");el.className="pvpage";el.dataset.n=n;el.style.width=Math.round(v1.width*sc)+"px";el.style.height=Math.round(v1.height*sc)+"px";el.setAttribute("aria-label","Page "+n);box.appendChild(el);PV.io.observe(el)}
-  box.scrollTop=keep*box.scrollHeight}
+  box.scrollTop=keep*box.scrollHeight;pvPage()}
+/* one page at a time, always the one nearest the middle of the view: dragging the scrollbar through a long thesis no longer queues every page passed on the way */
+async function pvPump(){if(PV.busy||!PV.want||!PV.want.size)return;const box=$("#pvPages"),mid=box.scrollTop+box.clientHeight/2;let best=null,bd=1e12;
+  for(const el of PV.want){if(el.dataset.done)continue;const d=Math.abs(el.offsetTop+el.offsetHeight/2-mid);if(d<bd){bd=d;best=el}}if(!best)return;
+  PV.busy=true;best.dataset.done=1;const tok=PV.tok;await drawPage(best,+best.dataset.n,PV.sc,tok);PV.busy=false;if(tok===PV.tok)pvPump()}
 async function drawPage(el,n,sc,tok){try{const pg=await PV.doc.getPage(n);if(tok!==PV.tok)return;const vp=pg.getViewport({scale:sc}),dpr=Math.min(window.devicePixelRatio||1,2);
   el.style.width=Math.round(vp.width)+"px";el.style.height=Math.round(vp.height)+"px";const c=document.createElement("canvas");c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);
   await pg.render({canvasContext:c.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok===PV.tok){el.innerHTML="";el.appendChild(c)}}catch(e){}}
-function pvPage(){const box=$("#pvPages");if(!box||!PV.doc)return;const t=box.scrollTop+box.clientHeight/3;let n=1;for(const el of box.children){if(el.offsetTop<=t)n=+el.dataset.n;else break}$("#pvN").textContent=`${n} / ${PV.doc.numPages}`}
+function pvPage(){const box=$("#pvPages");if(!box||!PV.doc)return;const t=box.scrollTop+box.clientHeight/3;let n=1;for(const el of box.children){if(el.offsetTop<=t)n=+el.dataset.n;else break}
+  const N=$("#pvN");if(document.activeElement&&document.activeElement.id==="pvGo")return;N.innerHTML=`<label>Page <input id="pvGo" type="number" min="1" max="${PV.doc.numPages}" value="${n}" aria-label="Go to page"></label> / ${PV.doc.numPages}`}
+document.addEventListener("change",e=>{if(e.target.id!=="pvGo")return;const n=Math.max(1,Math.min(PV.doc.numPages,+e.target.value||1)),el=$("#pvPages").querySelector(`[data-n="${n}"]`);if(el){$("#pvPages").scrollTop=el.offsetTop-12;e.target.blur()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(b){e.preventDefault();openPdf(b.dataset.pdf,b.dataset.pdft);return}
   if(e.target.closest("[data-pvz]")){const z=e.target.closest("[data-pvz]").dataset.pvz;PV.zoom=z==="fit"?1:Math.max(.5,Math.min(3,PV.zoom*(z==="+"?1.25:.8)));layoutPdf();return}
   if(e.target.closest("[data-pvdl]")){const u8=PCACHE[PV.id];if(!u8)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));a.download=($("#pvT").textContent||PV.id).replace(/[\\/:*?"<>|]+/g," ").slice(0,120)+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return}
   if(e.target.closest("[data-pvclose]")){$("#pv").close()}});
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="pvPages")pvPage()},true);
+document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 window.addEventListener("resize",()=>{const d=$("#pv");if(d&&d.open&&PV.doc)layoutPdf()});
 /* ---------- Photo album: repo photos/<id>.bin (+ .t.bin thumbnail) listed in photos.enc.json; photos added from the site go
    to Firestore "pdoc" (doc "ph_<id>", encrypted with the hub key, image ≤ ~450 kB). Edits/deletes of any photo = a "ph_<id>" doc. ---------- */
