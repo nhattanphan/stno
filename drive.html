@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>LAF STNO Hub · Backup files</title>
+<style>
+:root{--navy:#1b2a5c;--ink:#1d2433;--muted:#5b6475;--line:#dfe3ec;--bg:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}header h1{font-size:17px;margin:0;flex:1}
+header a{color:#fff}.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:9px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer;text-decoration:none;background:#fff;color:var(--navy)}
+.btn.p{background:var(--navy);color:#fff}main{flex:1;display:flex;flex-direction:column}
+.lock{margin:auto;max-width:380px;width:calc(100% - 32px);background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px}
+.lock h2{margin:0;font-size:19px}.lock p{margin:0;color:var(--muted);font-size:14px}input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;width:100%}
+.err{color:#b42318;font-size:13px;min-height:1em}iframe{flex:1;width:100%;border:0;background:#fff;min-height:70vh}
+.note{padding:8px 16px;font-size:13px;color:var(--muted);background:#fff7e6;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header><h1>🆘 Backup files (Google Drive)</h1><a href="./">← Hub</a></header>
+<main id="m"><form class="lock" id="f"><h2>Temporary meeting files</h2><p>Used while sDrive is down. Enter the backup password.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><div class="err" id="e" role="alert"></div><button class="btn p" type="submit">Open</button></form></main>
+<script>
+const P={"s":"vrUDAfOWyWaTXZsGL0Lzqw==","i":"HPg+jhBqrktsqIV2","c":"2o4wmTosx2SWwKuOFJreLM0cJCFHvQjVEfNgekNH4g8zfTEayQ+6lNccRui5WlCRrBGt8/QcaMF6Qg=="};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(pw){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(P.s),iterations:600000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(P.i)},k,ub(P.c))))}
+function show(o){const u="https://drive.google.com/drive/folders/"+o.id;document.getElementById("m").innerHTML='<div class="note">Files live in a Google Drive folder while sDrive is down. Copy them back to sDrive afterwards. <a class="btn p" style="margin-left:8px;padding:5px 10px" href="'+u+'" target="_blank" rel="noopener">Open in Drive ↗ (upload here)</a></div><iframe title="Backup files" src="https://drive.google.com/embeddedfolderview?id='+o.id+'#list"></iframe>'}
+try{const s=sessionStorage.getItem("bk");if(s)show(JSON.parse(s))}catch(x){}
+document.getElementById("f").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;b.textContent="Checking…";
+  try{const o=await open(document.getElementById("pw").value);try{sessionStorage.setItem("bk",JSON.stringify(o))}catch(x){}show(o)}catch(x){document.getElementById("e").textContent="Wrong password.";b.disabled=false;b.textContent="Open"}});
+</script></body></html>
