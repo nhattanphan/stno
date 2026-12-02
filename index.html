@@ -615,7 +615,16 @@ function pillars(cfg,n,spc){cfg=String(cfg||"").toLowerCase();let sp=/far/.test(
   return `<svg class="pl" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true">${P.map(([x,y])=>`<circle cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="${r}"/>`).join("")}</svg>`}
 function devBtn(sid,n,sel,hl,big){const d=devGet(sid,n)||{st:"untested"};const f=devFiles(sid,n).length;const st=d.st||"untested";
   return `<button type="button" class="dv${big?" big":""}${sel===n?" on":""}${hl&&hl!==st?" dim":""}${f?" hasf":""}" style="--c:var(${STV[st]||"--idle"})" data-dev="${esc(n)}" title="${esc(n+" · "+(STL[st]||st)+(d.cfg?" · "+d.cfg:""))}" aria-label="${esc(n+", "+(STL[st]||st)+(d.cfg?", "+d.cfg:"")+(f?", has files":""))}">${big?esc(n):(d.cfg?pillars(d.cfg,d.n,+d.sp||0)+(d.n>4?`<span class="pn">${d.n}</span>`:""):"")}</button>`}
-function samplePanel(s){return `<div class="panel"><h3>About this die</h3><p class="note" style="margin:0">Click a device on the map to see its status, its measurement folders and slides on sDrive, and to update it.</p>
+const AOre=/auto.?osc|AOmap|synchroni/i;
+function sampleSlides(s){const sid=s._id;if(!/^stvo-/.test(sid)||!DEV||!DEV.files)return "";const FS=DEV.files[sid]||{};const seen=new Map();
+  for(const [dev,es] of Object.entries(FS))for(const e of es)for(const [n,id] of (e.sl||[])){if(/^~\$/.test(n))continue;const r=seen.get(n);if(r){if(!r.devs.includes(dev))r.devs.push(dev)}else seen.set(n,{n,id,devs:[dev]})}
+  const tok=new RegExp("(^|[_\\-])S"+sid.slice(-1)+"([_\\-]|$)");
+  for(const f of (DEV.proj||[]).filter(f=>f.p.startsWith("STVO-array/"))){const n=f.p.split("/").pop();if(seen.has(n)){seen.get(n).grp=f.p.split("/")[1];continue}if(tok.test(n))seen.set(n,{n,id:f.id,devs:[],grp:f.p.split("/")[1]})}
+  const L=[...seen.values()].map(x=>({...x,d:fdateC(x.n),ao:x.grp?x.grp==="Auto-oscillation":AOre.test(x.n)})).sort((a,b)=>(b.d||"").localeCompare(a.d||"")||a.n.localeCompare(b.n));
+  if(!L.length)return "";
+  const grp=(t,R)=>`<div class="pres"><h4>${t} <span class="cn">${R.length}</span></h4>${R.length?`<ul class="pfl">${R.map(x=>`<li><a href="https://sdrive.cnrs.fr/f/${x.id}" target="_blank" rel="noopener"><span aria-hidden="true">${ficon(x.n)}</span><span class="pfn">${esc(x.n)}${x.devs.length?` <span class="note">· ${x.devs.map(esc).join(", ")}</span>`:""}</span><span class="pfd">${x.d?esc(fmtD(x.d,1)):""}</span></a></li>`).join("")}</ul>`:`<p class="note pempty">Nothing yet.</p>`}</div>`;
+  return `<div class="panel"><h3>Slides</h3>${grp("Spin diode",L.filter(x=>!x.ao))}${grp("Auto-oscillation",L.filter(x=>x.ao))}</div>`}
+function samplePanel(s){return `${sampleSlides(s)}<div class="panel"><h3>About this die</h3><p class="note" style="margin:0">Click a device on the map to see its status, its measurement folders and slides on sDrive, and to update it.</p>
   <div class="links">${link(s.layout,"Layout ↗")}${link(s.drive,"Sample info ↗")}${link(s.data,"Measurement data ↗")}</div>
   ${(s.info||[]).length?`<dl class="info">${s.info.map(i=>`<dt>${esc(i.k)}</dt><dd>${esc(i.v)}</dd>`).join("")}</dl>`:""}</div>`}
 function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"untested";const F=devFiles(sid,n);const m=DEV.maps[sid]||{};
