@@ -949,12 +949,13 @@ const MKW={ep:/\bEP\b|exceptional|encircl|claudio|salvatore|\bgains?\b|PRB/i,flo
 const meetText=m=>[m.title,m.who,m.notes,m.decisions,m.actions,m.type,m.project].filter(Boolean).join(" ");
 const inProj=(m,k)=>m.project===k||(MKW[k]&&MKW[k].test(meetText(m)));
 const RES={ep:[["Gain maps","EP/Gain-maps/","gain","EP gain vs. frequency / current maps"],["EP loops","EP/EP-loops/","eploop","Encirclement loops, one file per loop"],["PRB analyses","EP-encirclement_PRB/","ep","Figures and analyses for the paper"],["Other EP files","EP/","",""]],
-  floq:[["Floquet results","Floquet/","floq","Drive sweeps and maps"]],sd:[["Summary slides","Spin-diode/","sdp","Cross-die comparisons"]]};
+  floq:[["Floquet results","Floquet/","floq","Drive sweeps and maps"]],sd:[["Summary slides","Spin-diode/","sdp","Cross-die comparisons"]],
+  stvo:[["Spin diode","STVO-array/Spin-diode/","https://sdrive.cnrs.fr/f/638563574","Spin-diode slides (R(H), power maps, switching)"],["Auto-oscillation","STVO-array/Auto-oscillation/","https://sdrive.cnrs.fr/f/638563580","Auto-oscillation and synchronisation slides"]]};
 const fdateC=n=>{const m=String(n).match(/(20[12]\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])/);return m?`${m[1]}-${m[2]}-${m[3]}`:""};
 const ficon=n=>/\.(pptx?|pdf)$/i.test(n)?"📑":/\.(png|jpe?g|gif|svg|tiff?)$/i.test(n)?"🖼":/\.(nc|csv|txt|dat|h5|npy|xlsx?|mat|json)$/i.test(n)?"📈":"📄";
 function projResults(k){const G=RES[k];if(!G)return "";const F=((DEV&&DEV.proj)||[]).filter(f=>!/^~\$/.test(f.p.split("/").pop()));const used=new Set();
   const out=G.map(([title,pre,ck,desc])=>{const L=F.filter(f=>f.p.startsWith(pre)&&!used.has(f.id));L.forEach(f=>used.add(f.id));
-    if(!L.length&&!ck)return "";const fl=drive(ck);
+    if(!L.length&&!ck)return "";const fl=/^https?:/.test(ck)?ck:drive(ck);
     const rows=L.map(f=>({f,n:f.p.split("/").pop(),d:fdateC(f.p)||f.d||""})).sort((a,b)=>b.d.localeCompare(a.d));
     return `<div class="pres"><div class="row" style="justify-content:space-between"><h4>${esc(title)} <span class="cn">${L.length}</span></h4>${fl?`<a class="note" href="${esc(fl)}" target="_blank" rel="noopener">Open folder ↗</a>`:""}</div>
      ${rows.length?`<ul class="pfl">${rows.slice(0,10).map(({f,n,d})=>`<li><a href="https://sdrive.cnrs.fr/f/${f.id}" target="_blank" rel="noopener"><span aria-hidden="true">${ficon(n)}</span><span class="pfn">${esc(n)}</span><span class="pfd">${d?esc(fmtD(d,1)):""}</span></a></li>`).join("")}</ul>${rows.length>10?`<p class="note">+ ${rows.length-10} more in the folder</p>`:""}`

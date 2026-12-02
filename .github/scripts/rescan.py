@@ -129,8 +129,8 @@ for (sid, dv, par), fs in loose.items():
         entry(sid, dv, pd, fs)
 projfiles = []
 for f in proj:
-    if f["dir"] or nm(f["p"]).startswith("~$") or not re.match(r"(Floquet|EP|EP-encirclement_PRB|Spin-diode)/", f["p"]): continue
-    pj = "floq" if f["p"].startswith("Floquet") else "sd" if f["p"].startswith("Spin-diode") else "ep"; d = fdate(nm(f["p"]), f["lm"])
+    if f["dir"] or nm(f["p"]).startswith("~$") or not re.match(r"(Floquet|EP|EP-encirclement_PRB|Spin-diode|STVO-array)/", f["p"]): continue
+    pj = "floq" if f["p"].startswith("Floquet") else "sd" if f["p"].startswith("Spin-diode") else "stvo" if f["p"].startswith("STVO-array") else "ep"; d = fdate(nm(f["p"]), f["lm"])
     projfiles.append({"p": f["p"], "id": f["id"], "d": d})
     if d: pdays.setdefault(pj, {})[d] = pdays.setdefault(pj, {}).get(d, 0) + 1
 
