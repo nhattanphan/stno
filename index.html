@@ -386,7 +386,6 @@ footer.site{padding-block:0 32px;color:var(--muted);font-size:13.5px}
   <nav class="tabs" aria-label="Sections">
     <a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a>
     <a class="tab" href="#samples" data-v="samples">Samples<span class="n" id="nS"></span></a>
-    <a class="tab" href="#timeline" data-v="timeline">Timeline</a>
     <a class="tab" href="#meetings" data-v="meetings"><span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>
     <a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>
   </nav>
@@ -420,7 +419,7 @@ const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOStr
 const byDate=(a,b)=>String(b.date||"").localeCompare(String(a.date||""));
 function fmtD(s,noYear){const [y,m,d]=String(s||"").split("-");if(!m)return esc(s||"");return (+d?+d+" ":"")+MON[+m-1]+(noYear&&y==String(new Date().getFullYear())?"":" "+y)}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
-function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");return ["overview","samples","die","timeline","meetings","talks","learn","papers","files","p","code","photos"].includes(v)?v:"overview"}
+function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");return ["overview","samples","die","meetings","talks","learn","papers","files","p","code","photos"].includes(v)?v:"overview"}
 function drive(k){return (S.config&&S.config[k])||""}
 function myName(){try{return localStorage.getItem("lafhub_name")||""}catch(e){return ""}}
 function setName(n){if(n)try{localStorage.setItem("lafhub_name",n)}catch(e){}}
@@ -476,7 +475,7 @@ function vOverview(){
   const act=ev.filter(e=>isFinite(e.ms)&&e.ms<=Date.now()+864e5).sort((a,b)=>b.ms-a.ms).slice(0,8);
   const when=ms=>Date.now()-ms<6*864e5?ago(ms):fmtD(new Date(ms-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),1);
   return `<section id="overview-projects"><div class="shead"><h2>Projects</h2></div><div class="grid pgrid">${P.map(projCard).join("")}</div></section>
-  <section><div class="shead"><h2>What's new</h2><a href="#timeline" class="note">Full timeline: what was measured each day →</a></div>
+  <section><div class="shead"><h2>What's new</h2></div>
    ${act.length?`<ol class="feed">${act.map(a=>`<li><time class="ago">${esc(when(a.ms))}</time><span class="dot" style="--c:var(${a.c})" aria-hidden="true"></span><div><div class="t"><a href="${a.h}"${a.dsel?` data-dsel="${esc(a.dsel)}"`:""}>${esc(a.k)} · ${esc(a.t)}</a></div>${a.s?`<div class="s">${esc(a.s)}</div>`:""}</div>${a.u&&/^https?:/.test(a.u)?`<a class="btn sm" href="${esc(a.u)}" target="_blank" rel="noopener">Open ↗</a>`:"<span></span>"}</li>`).join("")}</ol>`:`<div class="empty">Nothing new yet.</div>`}</section>
   <section class="help"><h3>How to use this hub</h3><ol>
    <li><b>Samples:</b> open a die to see its layout; click any device for its status and its measurement files on sDrive.</li>
@@ -950,9 +949,9 @@ const pkey=()=>(location.hash.match(/^#p-([^-]+)/)||[])[1]||"";
 function navHTML(){const lib=`<a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>`;
   if(MODE==="project"){const P=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9));
     return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}"><span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">Photos<span class="n" id="nPh"></span></a>`}
-  return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">Samples<span class="n" id="nS"></span></a><a class="tab" href="#timeline" data-v="timeline">Timeline</a><a class="tab" href="#meetings" data-v="meetings"><span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a><a class="tab" href="#code" data-v="code">Code<span class="n" id="nC"></span></a>${lib}<a class="tab" href="#photos" data-v="photos">Photos<span class="n" id="nPh"></span></a>`}
+  return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings"><span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a><a class="tab" href="#code" data-v="code">Code<span class="n" id="nC"></span></a>${lib}<a class="tab" href="#photos" data-v="photos">Photos<span class="n" id="nPh"></span></a>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem("lafhub_mode",MODE)}catch(x){}
-  if(MODE==="project"&&/^#(samples|timeline|meetings|talks)?$/.test(location.hash)&&location.hash!==""){const f=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9))[0];if(f){location.hash="#p-"+f.key;return}}
+  if(MODE==="project"&&/^#(samples|meetings|talks)?$/.test(location.hash)&&location.hash!==""){const f=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9))[0];if(f){location.hash="#p-"+f.key;return}}
   render()});
 const MKW={ep:/\bEP\b|exceptional|encircl|claudio|salvatore|\bgains?\b|PRB/i,floq:/floquet/i,stvo:/STVO|tristan|vortex array|\barray\b/i,sd:/diode|rectif|harvest|VB01|ursula/i};
 const meetText=m=>[m.title,m.who,m.notes,m.decisions,m.actions,m.type,m.project].filter(Boolean).join(" ");
@@ -977,7 +976,7 @@ function projActivity(k){const D=tlEvents(),days=Object.keys(D).sort().reverse()
     E.filter(e=>e.k==="meet").forEach(e=>bits.push("🗓 "+esc(e.m.title)));E.filter(e=>e.k==="talk").forEach(e=>bits.push("🎤 "+esc(e.t.title)));
     E.filter(e=>e.k==="st").forEach(e=>bits.push(`${esc(e.n)} → ${esc(STL[e.st]||e.st)}`));
     rows.push(`<li><span class="pad">${esc(fmtD(d,1))}</span><span>${bits.join(" · ")}</span></li>`);if(rows.length>=8)break}
-  return `<section class="panel"><div class="shead"><h2>Recent activity</h2><a class="note" href="#timeline" data-go="tlf" data-val="${esc(k)}">Full timeline →</a></div>${rows.length?`<ul class="pact">${rows.join("")}</ul>`:`<p class="note">No dated activity yet.</p>`}</section>`}
+  return `<section class="panel"><div class="shead"><h2>Recent activity</h2></div>${rows.length?`<ul class="pact">${rows.join("")}</ul>`:`<p class="note">No dated activity yet.</p>`}</section>`}
 const psub=()=>(location.hash.match(/^#p-[^-]+-(learn|papers|code)/)||[])[1]||"";
 function pNav(k,sub){const nL=MOD&&MOD.topics?MOD.topics.filter(t=>t.p.includes(k)).length:0,nP=S.refs.filter(r=>r.project===k).length,nC=codeGroups().filter(g=>g.proj===k).length;
   return `<nav class="libnav pnav" aria-label="Project sections"><a href="#p-${k}"${!sub?' aria-current="page"':""}>📊 Project <small>results, samples, activity</small></a><a href="#p-${k}-learn"${sub==="learn"?' aria-current="page"':""}>📖 Learn <small>${nL} topic${nL===1?"":"s"}</small></a><a href="#p-${k}-papers"${sub==="papers"?' aria-current="page"':""}>📄 Papers <small>${nP} reference${nP===1?"":"s"}</small></a><a href="#p-${k}-code"${sub==="code"?' aria-current="page"':""}>💻 Code <small>${nC} script${nC===1?"":"s"}</small></a></nav>`}
