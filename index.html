@@ -50,6 +50,7 @@ h1 span{color:var(--accent)}
 .tabbar .wrap{padding-block:8px}
 .tabbar>.wrap{display:flex;align-items:center;gap:10px}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+@media (max-width:600px){nav.tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:18px}}
 .modesw{display:flex;flex:none;background:rgba(255,255,255,.1);border-radius:9px;padding:3px;gap:2px}
 .modesw button{border:0;background:none;color:rgba(255,255,255,.78);font:600 12.5px var(--body);padding:6px 10px;border-radius:7px;cursor:pointer;min-height:32px}
 .modesw button[aria-pressed="true"]{background:#fff;color:var(--navy)}
@@ -253,6 +254,7 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .dcell{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--raised);border:1px solid var(--line);border-radius:7px}
 .dnone{display:block;min-height:18px;border-radius:4px;background:repeating-linear-gradient(45deg,transparent 0 3px,#eef0f6 3px 5px)}
 .dmap:not(.hasub)>.dnone{min-height:28px}
+@media (max-width:600px){.dmap.hasub,.dmap.fit{width:100%;grid-template-columns:auto repeat(var(--nc),minmax(0,1fr))!important}.hasub .dcell{gap:2px;padding:2px}.hasub .dv{min-height:24px}.dscroll{padding:6px}}
 .dv{position:relative;border:0;border-radius:5px;background:var(--c);min-height:28px;min-width:0;cursor:pointer;padding:0;font:600 11px var(--mono);color:#fff;transition:transform .08s}
 .hasub .dv{min-height:28px;border-radius:4px}
 .dv:hover{transform:scale(1.12);z-index:2;box-shadow:0 2px 8px rgba(20,26,51,.3)}
@@ -586,7 +588,7 @@ function vDie(){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];const s=S.
   let mapHTML="";
   if(!m||m.list){const names=devNames(sid);mapHTML=`<div class="dlist">${names.length?names.map(n=>devBtn(sid,n,sel,hl,1)).join(""):`<div class="empty">No device list for this sample yet.</div>`}</div>`}
   else{const g=geo(m);const hasCfg=Object.values(m.dev).some(d=>d.cfg);const cs=Math.max(24,Math.min(46,Math.floor((innerHeight-200)/(g.rows.length+1))-4));const cw=g.sub?0:hasCfg?cs:(g.cols.length>12?30:38);
-    mapHTML=`<div class="dscroll"${hasCfg?' style="max-height:none"':""}><div class="dmap${g.sub?" hasub":""}${hasCfg?" cfg":""}" style="--cs:${cw}px;grid-template-columns:auto repeat(${g.cols.length},${g.sub?"minmax(92px,1fr)":cw+"px"})">
+    mapHTML=`<div class="dscroll"${hasCfg?' style="max-height:none"':""}><div class="dmap${g.sub?" hasub":""}${!g.sub&&g.cols.length<=10?" fit":""}${hasCfg?" cfg":""}" style="--cs:${cw}px;--nc:${g.cols.length};grid-template-columns:auto repeat(${g.cols.length},${g.sub?"minmax(92px,1fr)":cw+"px"})">
      <div class="dcorner">${g.tr?"":""}</div>${g.cols.map(cn=>{const info=g.tr?((m.rowInfo||{})[cn]||""):((m.colInfo||{})[cn]||"");return `<div class="dch">${esc(cn)}${info?`<small>${esc(info)}</small>`:""}</div>`}).join("")}
      ${g.rows.map(r=>{const ri=g.tr?((m.colInfo||{})[r]||""):((m.rowInfo||{})[r]||"");return `<div class="drh">${esc(r)}${ri?`<small>${esc(ri)}</small>`:""}</div>`+g.cols.map(cc=>{const cell=cellOf(m,g,r,cc);
        if(g.sub){const rs=rowSubs(m,g,r);return `<div class="dcell" style="grid-template-columns:repeat(${rs.length||1},1fr)">${rs.map(j=>cell[j]?devBtn(sid,cell[j],sel,hl):`<span class="dnone"></span>`).join("")}</div>`}
