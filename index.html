@@ -285,6 +285,9 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .ffold{display:grid;gap:3px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--raised);margin-bottom:6px}
 .ffold>a{text-decoration:none}.ffold>a b{font-weight:600}
 .fslide{font-size:13px;overflow-wrap:anywhere}
+.fsec{display:grid;gap:6px}.fhead{display:flex;align-items:center;gap:6px;color:var(--navy)}.fhead .cn{margin-left:2px}
+.ffold .pfl{margin:2px 0 0}.ffold .pfl a{padding:4px 6px}.fslist{margin:0;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:4px}
+.pfo{display:block;font-size:11.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis}
 .dform{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .dfl{display:grid;gap:4px;font:600 13px var(--body)}
 
@@ -639,6 +642,17 @@ function sampleSlides(s){const sid=s._id;if(!/^stvo-/.test(sid)||!DEV||!DEV.file
 function samplePanel(s){return `${sampleSlides(s)}<div class="panel"><h3>About this die</h3><p class="note" style="margin:0">Click a device on the map to see its status, its measurement folders and slides on sDrive, and to update it.</p>
   <div class="links">${link(s.layout,"Layout ↗")}${link(s.drive,"Sample info ↗")}${link(s.data,"Measurement data ↗")}</div>
   ${(s.info||[]).length?`<dl class="info">${s.info.map(i=>`<dt>${esc(i.k)}</dt><dd>${esc(i.v)}</dd>`).join("")}</dl>`:""}</div>`}
+function devFileSections(F,n,typ){if(!F.length)return `<div><div class="lbl" style="margin-bottom:6px">On sDrive</div><p class="note" style="margin:0">No measurement folder for this device (index of ${esc(fmtD(DEV.scanned))}). Put a folder named after the device in the die folder under 01_Samples, e.g. <span class="mono">${esc(n)}</span>.</p></div>`;
+  const U=id=>`https://sdrive.cnrs.fr/f/${id}`,dd=x=>x?`<span class="pfd">${esc(fmtD(x))}</span>`:"<span></span>";
+  const folders=F.filter(f=>!f.file),slides=[];
+  F.forEach(f=>(f.sl||[]).forEach(([nm,id,d])=>{if(!slides.some(x=>x[1]===id))slides.push([nm,id,d||"",f.file?"":f.n])}));
+  slides.sort((a,b)=>(b[2]||"").localeCompare(a[2]||""));
+  const nData=folders.reduce((a,f)=>a+((f.c||[])[0]||0),0),nSl=F.reduce((a,f)=>a+((f.c||[])[1]||0),0);
+  const data=folders.map(f=>{const df=f.df||[],more=((f.c||[])[0]||0)-df.length,oth=((f.c||[])[2]||0)+((f.c||[])[3]||0);
+    return `<div class="ffold"><a href="${U(f.id)}" target="_blank" rel="noopener"><b>${IC("folder")} ${esc(f.n)} ↗</b></a><span class="note">${typ(f.c||[])}</span>
+    ${df.length?`<ul class="pfl">${df.slice(0,8).map(([nm,id,d])=>`<li><a href="${U(id)}" target="_blank" rel="noopener"><span aria-hidden="true">${IC("chart")}</span><span class="pfn">${esc(nm)}</span>${dd(d)}</a></li>`).join("")}</ul>${df.length>8||more>0?`<a class="fslide" href="${U(f.id)}" target="_blank" rel="noopener">+ ${df.length-Math.min(df.length,8)+Math.max(more,0)} more data file${df.length-8+more>1?"s":""} in the folder ↗</a>`:""}`:""}${oth&&df.length?`<span class="note">${oth} image/other file${oth>1?"s":""} in the folder</span>`:""}</div>`}).join("");
+  return `<div class="fsec"><div class="lbl fhead">${IC("chart")}Measurement files<span class="cn">${nData}</span></div>${folders.length?data:`<p class="note" style="margin:0">No measurement folder yet, only slides.</p>`}</div>
+  <div class="fsec"><div class="lbl fhead">${IC("slides")}Slides · PPT / PDF<span class="cn">${nSl||slides.length}</span></div>${slides.length?`<ul class="pfl fslist">${slides.map(([nm,id,d,fo])=>`<li><a href="${U(id)}" target="_blank" rel="noopener"><span aria-hidden="true">${IC("slides")}</span><span class="pfn">${esc(nm)}${fo?`<small class="pfo">${esc(fo)}</small>`:""}</span>${dd(d)}</a></li>`).join("")}</ul>${nSl>slides.length?`<p class="note" style="margin:4px 0 0">${nSl-slides.length} more in the folders above.</p>`:""}`:`<p class="note" style="margin:0">No slides for this device yet.</p>`}</div>`}
 function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"untested";const F=devFiles(sid,n);const m=DEV.maps[sid]||{};
   const facts=[["Position",[d.row&&"row "+d.row,d.col&&"column "+d.col,d.sub].filter(Boolean).join(" · ")],["Ø",d.d?d.d+" nm":(m.colInfo&&m.colInfo[d.col]&&/Ø/.test(m.colUnit||"")?m.colInfo[d.col]+" nm":"")],
    ["TMR",d.tmr!=null?d.tmr+" %":""],["R_min",d.rmin!=null?d.rmin+" Ω":""],["R–H class",d.cls2||""],["θ0",d.th!=null?d.th+"°":""],["μ0M_eff",d.meff!=null?d.meff+" mT":""],
@@ -648,8 +662,7 @@ function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"
   <div><span class="spill" style="--c:var(${STV[st]||"--idle"})">${esc(STL[st]||st)}</span>${d._by?` <span class="note">updated by ${esc(d._by)}${d._t?" · "+esc(ago(d._t)):""}</span>`:""}</div>
   ${d.note?`<p class="dnote">${esc(d.note)}</p>`:""}
   ${facts.length?`<dl class="info">${facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
-  <div><div class="lbl" style="margin-bottom:6px">On sDrive</div>${F.length?F.map(f=>`<div class="ffold"><a href="https://sdrive.cnrs.fr/f/${f.id}" target="_blank" rel="noopener"><b>${IC(f.file?"slides":"folder")} ${esc(f.n)} ↗</b></a><span class="note">${f.file?"slides":typ(f.c)}</span>
-    ${(f.sl||[]).filter(x=>!f.file).map(([nm,id])=>`<a class="fslide" href="https://sdrive.cnrs.fr/f/${id}" target="_blank" rel="noopener">${IC("slides")} ${esc(nm)}</a>`).join("")}</div>`).join(""):`<p class="note" style="margin:0">No measurement folder for this device (index of ${esc(fmtD(DEV.scanned))}). Put a folder named after the device in the die folder under 01_Samples, e.g. <span class="mono">${esc(n)}</span>.</p>`}</div>
+  ${devFileSections(F,n,typ)}
   <form class="dform" id="devForm" data-sid="${esc(sid)}" data-n="${esc(n)}"><div class="lbl">Update</div>
    <label class="dfl">Status<select id="dvSt">${Object.entries(STL).map(([k,l])=>`<option value="${k}"${k===st?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
    <label class="dfl">Note<textarea id="dvNote" rows="2" placeholder="e.g. R–H OK, died at 5 mA">${esc(d.note||"")}</textarea></label>

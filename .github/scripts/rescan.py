@@ -91,12 +91,14 @@ def addday(sid, k, d, n=1):
     if d: dd = days.setdefault(sid, {}).setdefault(k, {}); dd[d] = dd.get(d, 0) + n
 def entry(sid, k, d, fs):
     fs = [f for f in fs if not nm(f["p"]).startswith("~$")]
-    c, sl = [0, 0, 0, 0], []
+    c, sl, df = [0, 0, 0, 0], [], []
     for f in fs:
-        t = cat(f["p"]); c[t] += 1; addday(sid, k, fdate(nm(f["p"]), f["lm"]))
-        if t == 1: sl.append([nm(f["p"]), f["id"]])
+        t = cat(f["p"]); c[t] += 1; dt = fdate(nm(f["p"]), f["lm"]); addday(sid, k, dt)
+        if t == 1: sl.append([nm(f["p"]), f["id"], dt or ""])
+        elif t == 0: df.append([nm(f["p"]), f["id"], dt or ""])
     e = {"n": "/".join(d["p"].rstrip("/").split("/")[1:]), "id": d["id"], "c": c}
-    if sl: e["sl"] = sl[:5]
+    if sl: e["sl"] = sorted(sl, key=lambda x: x[2], reverse=True)[:30]
+    if df: e["df"] = sorted(df, key=lambda x: (x[2], x[0]), reverse=True)[:40]
     files.setdefault(sid, {}).setdefault(k, []).append(e)
 for d in [x for x in samples if x["dir"]]:
     parts = d["p"].rstrip("/").split("/")
@@ -122,7 +124,7 @@ for f in samples:
 for (sid, dv, par), fs in loose.items():
     if par == ST:
         for f in fs:
-            files.setdefault(sid, {}).setdefault(dv, []).append({"n": nm(f["p"]), "id": f["id"], "file": 1, "c": [0, 1, 0, 0], "sl": [[nm(f["p"]), f["id"]]]})
+            files.setdefault(sid, {}).setdefault(dv, []).append({"n": nm(f["p"]), "id": f["id"], "file": 1, "c": [0, 1, 0, 0], "sl": [[nm(f["p"]), f["id"], fdate(nm(f["p"]), f["lm"]) or ""]]})
             addday(sid, dv, fdate(nm(f["p"]), f["lm"]))
     else:
         pd = next((x for x in samples if x["dir"] and x["p"] == par), {"p": par, "id": 0})
