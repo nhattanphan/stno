@@ -441,7 +441,7 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="empty">Loading the hub…</div></div></main>
 
-<dialog id="phv" aria-labelledby="phvT"><div class="phvbox"><header><span id="phvN"></span><span class="sp"></span><button type="button" class="btn sm" data-phedit><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit</button><button type="button" class="btn sm" data-phdl aria-label="Download photo"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><button type="button" class="btn sm" data-phclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="phstage" id="phStage"><img id="phImg" alt=""><button type="button" class="nav l" data-phgo="-1" aria-label="Previous photo">‹</button><button type="button" class="nav r" data-phgo="1" aria-label="Next photo">›</button></div><div class="phinfo" id="phInfo"></div></div></dialog>
+<dialog id="phv" aria-labelledby="phvT"><div class="phvbox"><header><span id="phvN"></span><span class="sp"></span><button type="button" class="btn sm" data-phdl aria-label="Download photo"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><button type="button" class="btn sm" data-phclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="phstage" id="phStage"><img id="phImg" alt=""><button type="button" class="nav l" data-phgo="-1" aria-label="Previous photo">‹</button><button type="button" class="nav r" data-phgo="1" aria-label="Next photo">›</button></div><div class="phinfo" id="phInfo"></div></div></dialog>
 <dialog id="pv" aria-labelledby="pvT"><div class="pvbox"><header><h3 id="pvT">PDF</h3><span id="pvN" class="note"></span><span class="sp"></span><button type="button" class="btn ghost sm" data-pvz="-" aria-label="Zoom out">−</button><span id="pvZ" class="note">100 %</span><button type="button" class="btn ghost sm" data-pvz="+" aria-label="Zoom in">+</button><button type="button" class="btn ghost sm" data-pvz="fit">Fit</button><button type="button" class="btn sm" data-pvdl aria-label="Download PDF"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><button type="button" class="btn ghost sm" data-pvclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><p id="pvSt" class="note"></p><div id="pvPages"></div></div></dialog>
 <dialog id="ed" aria-labelledby="edT"><form id="edF" novalidate>
   <header><h3 id="edT">Edit</h3><button type="button" class="btn ghost" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header>
@@ -449,7 +449,7 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
   <footer><button type="button" class="btn danger" id="edDel">Delete</button><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary" id="edSave">Save</button></footer>
 </form></dialog>
 
-<footer class="wrap site">Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by everyone with the password. <a href="#" id="lockBtn">Lock this device</a>.</footer>
+<footer class="wrap site">Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). The hub is read-only and encrypted; Tan keeps it up to date. <a href="#" id="lockBtn">Lock this device</a>.</footer>
 
 <script>
 const PJ={ep:"EP encirclement",stvo:"STVO array",sd:"Spin-diode",floq:"Floquet"};
@@ -471,8 +471,8 @@ function drive(k){return (S.config&&S.config[k])||""}
 function myName(){try{return localStorage.getItem("lafhub_name")||""}catch(e){return ""}}
 function setName(n){if(n)try{localStorage.setItem("lafhub_name",n)}catch(e){}}
 const IC=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const editBtn=(c,id,lbl)=>`<button type="button" class="btn ghost sm edit" data-edit="${c}" data-id="${esc(id)}" aria-label="Edit ${esc(lbl||"")}"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit</button>`;
-const addBtn=(c,l)=>`<button type="button" class="btn primary" data-add="${c}"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>${esc(l)}</button>`;
+const editBtn=()=>"";
+const addBtn=()=>"";
 const chipB=(key,val,label,n)=>`<button type="button" class="chip" data-f="${key}" data-val="${esc(val)}" aria-pressed="${(S[key]||"all")===val}">${esc(label)}${n!=null?` <span class="cn">${n}</span>`:""}</button>`;
 const pjChips=key=>chipB(key,"all","All")+Object.entries(PJ).map(([k,n])=>chipB(key,k,n)).join("");
 function mType(m){if(m.type)return m.type;const s=(m._id||"")+" "+(m.title||"");return /spincom/i.test(s)?"spincom":/group/i.test(s)?"group":/claudio|collab|meeting with/i.test(s)?"collab":"other"}
@@ -527,7 +527,7 @@ function vOverview(){
    ${act.length?`<ol class="feed">${act.map(a=>`<li><time class="ago">${esc(when(a.ms))}</time><span class="dot" style="--c:var(${a.c})" aria-hidden="true"></span><div><div class="t"><a href="${a.h}"${a.dsel?` data-dsel="${esc(a.dsel)}"`:""}>${esc(a.k)} · ${esc(a.t)}</a></div>${a.s?`<div class="s">${esc(a.s)}</div>`:""}</div>${a.u&&/^https?:/.test(a.u)?`<a class="btn sm" href="${esc(a.u)}" target="_blank" rel="noopener">Open ↗</a>`:"<span></span>"}</li>`).join("")}</ol>`:`<div class="empty">Nothing new yet.</div>`}</section>
   <section class="help"><h3>How to use this hub</h3><ol>
    <li><b>Samples:</b> open a die to see its layout; click any device for its status and its measurement files on sDrive.</li>
-   <li><b>Add things</b> with the <b>+ Add</b> button on each tab (a meeting or talk, a paper) and fix any card with <b><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit</b>; device status is changed from the die map.</li>
+   <li><b>Read-only.</b> To add or change a meeting, talk, paper, sample or device status, tell Tan; he updates the hub.</li>
    <li><b>Files stay on sDrive.</b> Upload slides or data there, then paste the link (on sDrive: ⋯ next to the file › <i>Copy internal link</i>).</li>
   </ol></section>`}
 
@@ -695,11 +695,7 @@ function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"
   ${d.note?`<p class="dnote">${esc(d.note)}</p>`:""}
   ${facts.length?`<dl class="info">${facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
   ${devFileSections(F,n,typ)}
-  <form class="dform" id="devForm" data-sid="${esc(sid)}" data-n="${esc(n)}"><div class="lbl">Update</div>
-   <label class="dfl">Status<select id="dvSt">${Object.entries(STL).map(([k,l])=>`<option value="${k}"${k===st?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
-   <label class="dfl">Note<textarea id="dvNote" rows="2" placeholder="e.g. R–H OK, died at 5 mA">${esc(d.note||"")}</textarea></label>
-   ${myName()?"":`<label class="dfl">Your name<input id="dvName" maxlength="30" required></label>`}
-   <button class="btn primary" type="submit">Save</button></form></div>`}
+  </div>`}
 /* ---------- layer stack & 3D pillar ---------- */
 const ROLE={free:["Free layer","#d9483b"],barrier:["Tunnel barrier","#e9c440"],ref:["Reference / SAF","#2f6fd6"],afm:["Antiferromagnet (pinning)","#7a5636"],nm:["Seed / spacer / cap","#9aa3b8"],electrode:["Electrode","#c47f3c"]};
 function infoStack(s){const i=(s&&s.info||[]).find(x=>x.k==="Stack");return (s&&s.stack)||(i&&i.v)||""}
@@ -772,7 +768,7 @@ function stackSec(s,sid,sel){const st=stackOf(s);
    <div class="stkgrid"><div class="stk3d" id="stkHost" data-key="${esc(sid+"|"+(sel||"")+"|"+Ø+"|"+n)}"><div class="stkload note">Loading 3D view…</div><div class="stktip" id="stkTip" hidden></div><div class="stkcap">${cap}</div></div>
    <div class="stkt"><div class="lbl">Layers · top → bottom${tot?` · ${+tot.toFixed(2)} nm recorded`:""}</div><ol class="lys">${rows}</ol>
    </div></div>
-   ${MG.out.some(m=>m&&!m.free)?`<p class="note magn"><b>Arrows = estimated magnetisation of the fixed layers.</b> ${MG.perp?"Perpendicular SAF ([Co/Pt] stack): drawn after saturating with a large +H out of plane (hard layer ↑); across the thin Ru the next layer is antiparallel, so the polariser next to the MgO is ↓. The sign flips if the stack was last set with −H.":MG.known?`Pinned layer along the anneal field (${esc(String(MG.ang))}° on the die map); across the thin Ru the reference layer is antiparallel to it.`:`Pinned layer along the anneal field, reference antiparallel to it (thin Ru, antiferromagnetic coupling). <b>The anneal-field direction is not recorded</b>, so it is drawn along → on the die map; set it with <button type="button" class="btn ghost sm" style="display:inline-flex;min-height:0;padding:1px 8px" data-edit="samples" data-id="${esc(s._id)}"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit sample</button> → “Anneal field direction”.`} Check on the probe station: the minimum of R(θ) under a rotating in-plane field gives the reference direction.</p>`:""}
+   ${MG.out.some(m=>m&&!m.free)?`<p class="note magn"><b>Arrows = estimated magnetisation of the fixed layers.</b> ${MG.perp?"Perpendicular SAF ([Co/Pt] stack): drawn after saturating with a large +H out of plane (hard layer ↑); across the thin Ru the next layer is antiparallel, so the polariser next to the MgO is ↓. The sign flips if the stack was last set with −H.":MG.known?`Pinned layer along the anneal field (${esc(String(MG.ang))}° on the die map); across the thin Ru the reference layer is antiparallel to it.`:`Pinned layer along the anneal field, reference antiparallel to it (thin Ru, antiferromagnetic coupling). <b>The anneal-field direction is not recorded</b>, so it is drawn along → on the die map; ask Tan to set it on the sample.`} Check on the probe station: the minimum of R(θ) under a rotating in-plane field gives the reference direction.</p>`:""}
    <p class="note" style="margin:0">Drag to rotate, hover a layer to pick it out. Thicknesses are stretched (√ scale) so the 1 nm barrier stays visible; pillar width follows Ø.${st.trunc?" Layers below the first one shown are not recorded.":""}${L.some(l=>l.nom)?" “—” = thickness not given (drawn nominal).":""}${st.note?" "+esc(st.note[0].toUpperCase()+st.note.slice(1))+".":""} Click a device on the map to draw its own size${DEV&&DEV.maps[sid]&&Object.values(DEV.maps[sid].dev).some(x=>x.cfg)?" and pillar arrangement":""}.</p></section>`}
 let STK={key:null,canvas:null,api:null,three:null};
 function loadThree(){return STK.three||(STK.three=import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"))}
@@ -954,8 +950,8 @@ function phAlbums(L){return [...new Set(L.map(p=>p.album||"Other"))].sort()}
 function vPhotos(){phSub();const all=phList(),al=phAlbums(all);if(PH.alb!=="all"&&!al.includes(PH.alb))PH.alb="all";
   const L=all.filter(p=>PH.alb==="all"||(p.album||"Other")===PH.alb);PH.list=L;
   const chip=(v,l,n)=>`<button type="button" class="chip" data-phalb="${esc(v)}" aria-pressed="${PH.alb===v}">${esc(l)} <span class="cn">${n}</span></button>`;
-  return `<section class="ptitle"><div><h2>Photos<span class="cn">${all.length}</span></h2><p>Setups, boards, samples and whiteboards. Photos are encrypted like the rest of the hub; adding one here shares it with Vincent and Romain at once. Location data is stripped and large photos are downsized.</p></div>
-  <div><label class="btn primary" for="phUp" tabindex="0"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add photos</label><input class="phup" id="phUp" type="file" accept="image/*" multiple><div class="phprog" id="phProg" aria-live="polite"></div></div></section>
+  return `<section class="ptitle"><div><h2>Photos<span class="cn">${all.length}</span></h2><p>Setups, boards, samples and whiteboards. Photos are encrypted like the rest of the hub.</p></div>
+  </section>
   <div class="phbar">${chip("all","All",all.length)}${al.map(a=>chip(a,a,all.filter(p=>(p.album||"Other")===a).length)).join("")}</div>
   ${L.length?`<div class="phgrid">${L.map((p,i)=>`<figure class="phc"><button type="button" class="ph" data-phopen="${i}" aria-label="Open photo: ${esc(p.title||"untitled")}"><img data-phid="${esc(p.id)}" alt="${esc(p.title||"")}" loading="lazy"></button>
     <figcaption><b>${esc(p.title||"Untitled")}</b>${p.caption?`<span class="note">${esc(p.caption)}</span>`:""}<span class="meta">${p.date?`<span>${esc(p.date)}</span>`:""}${p.album?`<span>· ${esc(p.album)}</span>`:""}${p.proj&&PJ[p.proj]?`<span>· ${esc(PJ[p.proj])}</span>`:""}${p.by?`<span>· ${esc(p.by)}</span>`:""}</span></figcaption></figure>`).join("")}</div>`:`<div class="empty">No photos yet. Add the first one.</div>`}`}
