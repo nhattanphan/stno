@@ -201,12 +201,13 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .phinfo .btn.primary{background:var(--accent);border-color:var(--accent)}
 /* pdf reader — Horizon */
 #pv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#eceef2;color:var(--ink);overflow:hidden}
-#pv::backdrop{background:rgba(21,23,28,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#pv::before{content:"";position:absolute;inset:-20vmax;pointer-events:none;filter:blur(40px);
-  background:radial-gradient(40vmax 30vmax at 0% 0%,rgba(239,138,108,.28),transparent 70%),radial-gradient(44vmax 34vmax at 100% 10%,rgba(30,146,255,.2),transparent 70%),radial-gradient(50vmax 40vmax at 60% 110%,rgba(184,220,254,.6),transparent 70%)}
+#pv::backdrop{background:rgba(21,23,28,.35)}
+html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
+#pv::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(40vmax 30vmax at 0% 0%,rgba(239,138,108,.22),transparent 70%),radial-gradient(44vmax 34vmax at 100% 10%,rgba(30,146,255,.16),transparent 70%),radial-gradient(50vmax 40vmax at 60% 110%,rgba(184,220,254,.5),transparent 70%)}
 .pvbox{position:relative;display:grid;grid-template-rows:auto auto 1fr;height:100%}
 .pvbox>header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));
-  background:rgba(250,250,251,.72);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 rgba(255,255,255,.8) inset}
+  background:rgba(250,250,251,.92);box-shadow:0 1px 0 rgba(255,255,255,.8) inset}
 .pvbox>header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--horizon);opacity:.35}
 .pvprog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--horizon);background-size:100vw 100%;transition:width .15s;z-index:1}
 .pvttl{display:grid;min-width:0;gap:1px}
@@ -221,13 +222,13 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .pvbox>header .pvic.dl{background:var(--h-blue);border-color:var(--h-blue);color:#fff;box-shadow:0 6px 16px rgba(30,146,255,.3)}
 #pvN{position:fixed;z-index:3;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;
   padding:7px 14px;border-radius:999px;font:500 13px var(--body);color:var(--ink);
-  background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 8px 24px rgba(21,23,28,.14)}
+  background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 8px 24px rgba(21,23,28,.14)}
 #pvN:empty{display:none}
 #pvGo{width:3.4em;font:inherit;font-weight:650;padding:2px 4px;margin:0 2px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:center}
 #pvSt{position:relative;z-index:1;margin:14px auto 0;padding:8px 16px;border-radius:999px;color:var(--muted);background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}#pvSt:empty{display:none}
 #pvPages:focus{outline:none}
 .pvttl .eyebrow{display:block}
-#pvPages{position:relative;overflow:auto;padding:22px 12px 84px;display:flex;flex-direction:column;align-items:center;gap:18px;-webkit-overflow-scrolling:touch}
+#pvPages{position:relative;overflow:auto;overscroll-behavior:contain;min-height:0;padding:22px 12px 84px;display:flex;flex-direction:column;align-items:center;gap:18px;-webkit-overflow-scrolling:touch}
 .pvpage{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(21,23,28,.08),0 12px 32px rgba(21,23,28,.12);flex:none}.pvpage canvas{display:block;width:100%;height:100%}
 @media (max-width:600px){#pvT{max-width:44vw;font-size:14px}.pvz{display:none}.pvbox>header{gap:8px;padding-inline:10px}#pvPages{padding:14px 8px 80px;gap:12px}}
 /* project pages */
@@ -406,18 +407,16 @@ footer.site{padding-block:0 32px;color:var(--muted);font-size:13.5px}
 
 /* ---- glass / transparency (Horizon) ---- */
 body{position:relative;isolation:isolate;background:var(--bg)}
-body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(38vmax 30vmax at 8% 8%,rgba(239,138,108,.42),transparent 70%),
              radial-gradient(42vmax 34vmax at 92% 14%,rgba(30,146,255,.32),transparent 70%),
              radial-gradient(46vmax 36vmax at 70% 92%,rgba(184,220,254,.75),transparent 70%),
-             radial-gradient(34vmax 28vmax at 12% 88%,rgba(217,217,217,.6),transparent 70%);
-  filter:blur(30px)}
+             radial-gradient(34vmax 28vmax at 12% 88%,rgba(217,217,217,.6),transparent 70%)}
 header{background:transparent}
 .tabbar{background:rgba(246,246,247,.55)}
-:root{--glass:rgba(255,255,255,.46);--glass-hi:rgba(255,255,255,.72);--glass-line:rgba(255,255,255,.75);--glass-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 28px rgba(21,23,28,.07)}
+:root{--glass:rgba(255,255,255,.6);--glass-hi:rgba(255,255,255,.72);--glass-line:rgba(255,255,255,.75);--glass-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 28px rgba(21,23,28,.07)}
 .card,.panel,.tile,.feed,.log,ol.tl,.mt,.libnav,.files a,.heat,.dscroll,.help,.empty,.ffold,.fslist,.phc,.btn:not(.primary):not(.pink):not(.ghost),.chip:not([aria-pressed="true"]),.dseg,.minibox,.stk3d{
-  background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+  background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-shadow)}
 .tile:hover,.files a:hover,.btn:not(.primary):not(.pink):not(.ghost):hover{background:var(--glass-hi)}
 .help{background:rgba(234,244,255,.55)}
 .btn.primary{background:rgba(19,111,216,.88);box-shadow:0 6px 18px rgba(30,146,255,.28),0 1px 0 rgba(255,255,255,.25) inset}
@@ -431,8 +430,6 @@ dialog#ed,.lbox{background:rgba(251,251,252,.72);-webkit-backdrop-filter:blur(24
 dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #lock{background:rgba(246,246,247,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .toast{background:rgba(21,23,28,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-/* phones: lighter blur so scrolling stays smooth */
-@media (max-width:600px){.card,.panel,.tile,.feed,.log,ol.tl,.mt,.libnav,.files a,.heat,.dscroll,.help,.empty,.ffold,.fslist,.phc,.dseg,.minibox{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.ffold,.fslist{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.6)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(255,255,255,.88);--glass-hi:#fff}}
 @media (prefers-reduced-transparency:reduce){:root{--glass:#fbfbfc;--glass-hi:#fff}body::before{display:none}.tabbar{background:#f6f6f7}}
 </style>
