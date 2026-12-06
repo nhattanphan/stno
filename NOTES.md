@@ -1,0 +1,36 @@
+# Working notes for the LAF STNO Hub
+
+Read this before changing the site. Several working sessions edit this repo, so the decisions below are the reference. When one of them changes, update this file in the same commit.
+
+This repository is **public**: never write a password, a share link, a key or any lab data here. Everything readable lives encrypted in the `*.enc.json` files and the `.bin` files.
+
+## Decisions in force (owner: Nhat-Tan Phan)
+
+| Topic | Decision | Since |
+|---|---|---|
+| Editing | **The hub is editable.** Add / Edit buttons, the editor, the device status form and photo upload stay on. Do not make it read-only again unless Tan asks. | 2026-12-06 (a read-only switch on 2026-12-05 was reverted) |
+| Security level | Few users (Tan, Vincent Cros, Romain Lebrun). Keep the current single hub password and client-side encryption; no stronger scheme wanted for now. | 2026-12-06 |
+| Data location | Raw data, slides and code stay on CNRS sDrive (`Tan_STNO_LAF`). The hub stores only an encrypted index of file names, dates and links. Never copy measurement files into this repo. | 2026-11 |
+| sDrive layout | `01_Samples/<die>/<device>/` (with `_info/` per die), `02_Projects/` (EP, Floquet, Spin-diode, PRB), `03_Meetings`, `04_Papers`, `05_Code/<Project>/<script>/`. | 2026-12-01 |
+| Rescan | Manual (no schedule). Run when Tan asks; GitHub secrets for the automatic workflow are not set. | 2026-12-01 |
+| Tabs | No Timeline tab. The Code tab shows only when sDrive `05_Code` has at least 3 files; before that, code is listed under Files. | 2026-12-04 / 12-06 |
+| Learn | One topic open at a time, rendered when opened; 3D scenes open on click, one at a time. Vortex numbers are illustrative until STVO S1 is measured. | 2026-12-04 |
+| Papers | PDFs and extracted figures are encrypted (`pdf/*.bin`, `figs/<pdf>/*.bin`). Reader has a Sections / Figures sidebar floating on the left, faint until hovered. | 2026-12-06 |
+| Language | Site text in English (shared with Vincent and Romain). | — |
+| Email | Never send email on Tan's behalf from any tool connected to this work. | — |
+
+## Where things are
+
+- `index.html`: the whole app (views, styles, editor, PDF reader, die maps, photo album).
+- `data.enc.json`: projects, samples, meetings, talks, config (sDrive links). Also holds the key-derivation salt.
+- `devices.enc.json` / `scan.enc.json`: device maps and the sDrive file index from the last rescan.
+- `learn.enc.json`: the Learn and Papers module (topics, 3D scenes, references, figure index).
+- `pdf/`, `figs/`, `photos/`: encrypted binaries (12-byte IV followed by AES-GCM ciphertext).
+- `drive.html`: emergency backup-folder page with its own password.
+- Live edits (Edit button, device status, photos added on the site) are stored in Firestore, encrypted with the same key.
+
+## Conventions
+
+- Plaintext sources stay outside git (the Learn module source and the encryption scripts live in the working folder of the session that builds them).
+- Commit messages say what changed for the user, in one line.
+- Test on desktop and on a phone-sized viewport before pushing: no horizontal scroll, no console errors.
