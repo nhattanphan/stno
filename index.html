@@ -227,6 +227,16 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 #pvGo{width:3.4em;font:inherit;font-weight:650;padding:2px 4px;margin:0 2px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:center}
 #pvSt{position:relative;z-index:1;margin:14px auto 0;padding:8px 16px;border-radius:999px;color:var(--muted);background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}#pvSt:empty{display:none}
 #pvPages:focus{outline:none}
+.pvmain{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}.pvmain.notoc{grid-template-columns:minmax(0,1fr) 0}.pvmain.notoc #pvToc{display:none}
+#pvToc{min-height:0;overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--line);background:rgba(255,255,255,.88);padding:12px 10px 90px}
+#pvToc .tochd{display:flex;align-items:baseline;gap:8px;padding:2px 6px 10px;position:sticky;top:-12px;background:inherit;z-index:1}#pvToc .tochd b{font:650 14px var(--display)}#pvToc .tocx{margin-left:auto;display:none}
+#pvTocL{display:grid;gap:1px}#pvTocL button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;font-size:13.5px;line-height:1.3;color:var(--ink)}
+#pvTocL button:hover{background:rgba(29,42,107,.07)}#pvTocL button:focus-visible{outline:2px solid var(--accent,#c2185b)}
+#pvTocL button[aria-current="true"]{background:var(--navy,#1d2a6b);color:#fff;box-shadow:inset 3px 0 0 var(--accent,#c2185b)}#pvTocL button[aria-current="true"] .pg{color:rgba(255,255,255,.7)}
+#pvTocL .t{flex:1;min-width:0}#pvTocL .pg{font:500 11.5px var(--mono);color:var(--muted)}#pvTocL .d1{padding-left:22px;font-size:13px}#pvTocL .d2{padding-left:36px;font-size:12.5px;color:var(--muted)}#pvTocL .d0 .t{font-weight:600}
+#pvToc .empty{font-size:13px;color:var(--muted);padding:6px 8px}
+.pvbox>header .pvtocb{gap:6px}.pvbox>header .pvtocb[aria-pressed="true"],.pvtocb[aria-pressed="true"]{background:var(--navy,#1d2a6b)!important;color:#fff!important;border-color:var(--navy,#1d2a6b)!important}.pvbox>header .pvtocb{color:var(--ink)}
+@media (max-width:860px){.pvmain,.pvmain.notoc{grid-template-columns:minmax(0,1fr)}#pvToc{background:#fff;position:absolute;top:0;right:0;bottom:0;width:min(84vw,340px);z-index:4;box-shadow:-12px 0 32px rgba(21,23,28,.18);display:block}.pvmain.notoc #pvToc{display:none}#pvToc .tocx{display:inline-flex}.pvtocb span{display:none}}
 .pvttl .eyebrow{display:block}
 #pvPages{position:relative;overflow:auto;overscroll-behavior:contain;min-height:0;padding:22px 12px 84px;display:flex;flex-direction:column;align-items:center;gap:18px;-webkit-overflow-scrolling:touch}
 .pvpage{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(21,23,28,.08),0 12px 32px rgba(21,23,28,.12);flex:none}.pvpage canvas{display:block;width:100%;height:100%}
@@ -458,7 +468,7 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
 <main><div class="wrap" id="view" tabindex="-1"><div class="empty">Loading the hub…</div></div></main>
 
 <dialog id="phv" aria-labelledby="phvT"><div class="phvbox"><header><span id="phvN"></span><span class="sp"></span><button type="button" class="btn sm" data-phdl aria-label="Download photo"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><button type="button" class="btn sm" data-phclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="phstage" id="phStage"><img id="phImg" alt=""><button type="button" class="nav l" data-phgo="-1" aria-label="Previous photo">‹</button><button type="button" class="nav r" data-phgo="1" aria-label="Next photo">›</button></div><div class="phinfo" id="phInfo"></div></div></dialog>
-<dialog id="pv" aria-labelledby="pvT"><div class="pvbox"><header><button type="button" class="btn pvic" data-pvclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button><div class="pvttl"><div class="eyebrow">Paper</div><h3 id="pvT">PDF</h3></div><span class="sp"></span><div class="pvz" role="group" aria-label="Zoom"><button type="button" class="btn" data-pvz="-" aria-label="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><span id="pvZ">100 %</span><button type="button" class="btn" data-pvz="+" aria-label="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="btn" data-pvz="fit" aria-label="Fit width"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button></div><button type="button" class="btn primary pvic dl" data-pvdl aria-label="Download PDF"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><span class="pvprog" id="pvProg" aria-hidden="true"></span></header><p id="pvSt" class="note"></p><div id="pvPages" tabindex="-1" autofocus></div><span id="pvN"></span></div></dialog>
+<dialog id="pv" aria-labelledby="pvT"><div class="pvbox"><header><button type="button" class="btn pvic" data-pvclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button><div class="pvttl"><div class="eyebrow">Paper</div><h3 id="pvT">PDF</h3></div><span class="sp"></span><div class="pvz" role="group" aria-label="Zoom"><button type="button" class="btn" data-pvz="-" aria-label="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><span id="pvZ">100 %</span><button type="button" class="btn" data-pvz="+" aria-label="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="btn" data-pvz="fit" aria-label="Fit width"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button></div><button type="button" class="btn pvtocb" data-pvtoc aria-pressed="true" aria-controls="pvToc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Sections</span></button><button type="button" class="btn primary pvic dl" data-pvdl aria-label="Download PDF"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><span class="pvprog" id="pvProg" aria-hidden="true"></span></header><p id="pvSt" class="note"></p><div class="pvmain"><div id="pvPages" tabindex="-1" autofocus></div><aside id="pvToc" aria-label="Sections of this document"><div class="tochd"><b>Sections</b><span id="pvTocN" class="note"></span><button type="button" class="btn sm tocx" data-pvtoc aria-label="Hide sections">✕</button></div><nav id="pvTocL"></nav></aside></div><span id="pvN"></span></div></dialog>
 <dialog id="ed" aria-labelledby="edT"><form id="edF" novalidate>
   <header><h3 id="edT">Edit</h3><button type="button" class="btn ghost" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header>
   <div class="fgrid" id="edBody"></div>
@@ -922,9 +932,11 @@ async function getPdf(id,onp){if(PCACHE[id])return PCACHE[id];const r=await fetc
   if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(onp)onp(n,len)}buf=new Uint8Array(n);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}}
   else buf=new Uint8Array(await r.arrayBuffer());
   const pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.subarray(0,12)},CR.k,buf.subarray(12)));return PCACHE[id]=pt}
-async function openPdf(id,title){const d=$("#pv");$("#pvT").textContent=title||"PDF";$("#pvPages").innerHTML="";$("#pvSt").textContent="Loading…";$("#pvN").textContent="";$("#pvProg").style.width="0";d.showModal();PV.id=id;PV.zoom=1;const tok=++PV.tok;
+async function openPdf(id,title){const d=$("#pv");$("#pvT").textContent=title||"PDF";$("#pvPages").innerHTML="";PV.toc=[];$("#pvTocL").innerHTML="";$("#pvTocN").textContent="";$("#pvSt").textContent="Loading…";$("#pvN").textContent="";$("#pvProg").style.width="0";d.showModal();PV.id=id;PV.zoom=1;const tok=++PV.tok;
   try{const [lib,data]=await Promise.all([loadPdfjs(),getPdf(id,(n,l)=>{if(tok===PV.tok)$("#pvSt").textContent=l?`Loading ${Math.round(n/l*100)} %…`:`Loading ${(n/1048576).toFixed(1)} MB…`})]);
-    if(tok!==PV.tok)return;PV.doc=await lib.getDocument({data:data.slice()}).promise;$("#pvSt").textContent="";layoutPdf()}
+    if(tok!==PV.tok)return;PV.doc=await lib.getDocument({data:data.slice()}).promise;$("#pvSt").textContent="";
+    let pref="1";try{pref=localStorage.getItem("lafhub_toc")||"1"}catch(x){}const off=innerWidth<=860||pref==="0";$(".pvmain").classList.toggle("notoc",off);$("[data-pvtoc].pvtocb").setAttribute("aria-pressed",String(!off));
+    layoutPdf();buildToc(tok)}
   catch(e){$("#pvSt").textContent="Could not open the PDF: "+e.message}}
 async function layoutPdf(){const doc=PV.doc;if(!doc)return;const box=$("#pvPages"),tok=PV.tok;const keep=box.scrollTop/(box.scrollHeight||1);box.innerHTML="";if(PV.io)PV.io.disconnect();
   const p1=await doc.getPage(1),v1=p1.getViewport({scale:1}),W=Math.min(box.clientWidth-24,980);const base=W/v1.width,sc=base*PV.zoom;
@@ -932,6 +944,32 @@ async function layoutPdf(){const doc=PV.doc;if(!doc)return;const box=$("#pvPages
   PV.want=new Set();PV.sc=sc;PV.io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)PV.want.add(en.target);else PV.want.delete(en.target)});pvPump()},{root:box,rootMargin:"300px 0px"});
   for(let n=1;n<=doc.numPages;n++){const el=document.createElement("div");el.className="pvpage";el.dataset.n=n;el.style.width=Math.round(v1.width*sc)+"px";el.style.height=Math.round(v1.height*sc)+"px";el.setAttribute("aria-label","Page "+n);box.appendChild(el);PV.io.observe(el)}
   box.scrollTop=keep*box.scrollHeight;pvPage()}
+/* Sections sidebar: the PDF's own bookmarks when it has them (most theses), otherwise headings found in the text
+   (numbered titles, larger font, or the usual section names of a paper) */
+const SECRE=/^(abstract|introduction|background|theory|model|methods?|materials and methods|experimental( details| setup| methods)?|results( and discussion)?|discussion|conclusions?|outlook|summary|references|bibliography|acknowledge?ments?|appendix|appendices|supplementary( information| material)?|résumé|remerciements|table of contents|contents|list of (figures|tables|publications)|chapter \d+)\b/i;
+async function buildToc(tok){const doc=PV.doc,L=$("#pvTocL"),N=$("#pvTocN");L.innerHTML=`<div class="empty">Reading the structure…</div>`;let toc=[];
+  try{const ol=await doc.getOutline();if(ol&&ol.length){const walk=async(items,d)=>{for(const it of items){if(tok!==PV.tok)return;let p=null,f=0;try{let dest=it.dest;if(typeof dest==="string")dest=await doc.getDestination(dest);
+          if(Array.isArray(dest)&&dest[0]){p=(typeof dest[0]==="object"?await doc.getPageIndex(dest[0]):dest[0])+1;if(dest[1]&&dest[1].name==="XYZ"&&dest[3]!=null){const pg=await doc.getPage(p),h=pg.view[3]-pg.view[1];f=Math.max(0,Math.min(1,1-(dest[3]-pg.view[1])/h))}}}catch(x){}
+        if(p)toc.push({t:String(it.title||"").trim(),p,d:Math.min(d,2),f});if(it.items&&it.items.length&&d<2)await walk(it.items,d+1)}};await walk(ol,0)}}catch(x){}
+  if(tok!==PV.tok)return;
+  if(!toc.length){const n=doc.numPages,H=[],lines=[];for(let i=1;i<=n;i++){if(tok!==PV.tok)return;const pg=await doc.getPage(i),tc=await pg.getTextContent(),ph=pg.view[3]-pg.view[1];const rows={};
+      for(const it of tc.items){const s=(it.str||"").trim();if(!s)continue;const y=Math.round(it.transform[5]),h=Math.hypot(it.transform[2],it.transform[3]);const r=rows[y]||(rows[y]={s:"",h:0,y,x:it.transform[4]});r.s+=(r.s?" ":"")+s;r.h=Math.max(r.h,h);r.x=Math.min(r.x,it.transform[4])}
+      Object.values(rows).sort((a,b)=>b.y-a.y).forEach(r=>{lines.push({...r,p:i,f:1-(r.y-pg.view[1])/ph});H.push(r.h)})
+      if(i%15===0)N.textContent=`scanning ${i}/${n}`}
+    H.sort((a,b)=>a-b);const med=H[Math.floor(H.length/2)]||10;
+    const seen=new Set();
+    for(const l of lines){const s=l.s.replace(/\s+/g," ").trim();if(s.length<3||s.length>90||/^\d+$/.test(s)||/[.,;]$/.test(s)&&s.length>40)continue;
+      if(/https?:|www\.|HAL Id|cite this|\bdoi\b|©/i.test(s))continue;const tk=s.split(" ");if(tk.filter(w=>w.length===1).length>tk.length*0.4)continue;
+      const key=s.toLowerCase();if(seen.has(key))continue;
+      if(l.p<=2&&!SECRE.test(s)&&n>40)continue;
+      const num=/^((\d{1,2})(\.\d{1,2}){0,2}\.?|[IVX]{1,4}\.)\s+[A-Z\u00C0-\u017F]/.test(s),name=SECRE.test(s)&&s.length<45,big=l.h>=med*1.18;
+      const huge=l.h>=med*1.35&&tk.length>=2&&/[a-z]/.test(s);
+      if((big&&(num||name))||huge||(name&&l.h>=med*0.98)||(num&&l.h>=med*1.05)){seen.add(key);const depth=num?Math.min(2,(s.match(/^\d+(\.\d+)*/)||[""])[0].split(".").filter(Boolean).length-1):0;
+        const pv=toc[toc.length-1];if(pv&&pv.h&&huge&&!num&&!name&&pv.p===l.p&&Math.abs(l.f-0.02-pv.f-pv.k)<0.07){pv.t+=" "+s;pv.k=l.f-0.02-pv.f;continue}
+        toc.push({t:s,p:l.p,d:Math.max(0,depth),f:Math.max(0,l.f-0.02),h:huge&&!num&&!name,k:0})}}
+    if(toc.length>120)toc=toc.filter(x=>x.d===0).slice(0,120)}
+  if(tok!==PV.tok)return;PV.toc=toc;N.textContent=toc.length?`${toc.length}`:"";
+  L.innerHTML=toc.length?toc.map((x,i)=>`<button type="button" class="d${x.d}" data-pvsec="${i}"><span class="t">${esc(x.t)}</span><span class="pg">p.${x.p}</span></button>`).join(""):`<div class="empty">No sections found in this PDF. Use the page box at the bottom to jump.</div>`;pvPage()}
 /* one page at a time, always the one nearest the middle of the view: dragging the scrollbar through a long thesis no longer queues every page passed on the way */
 async function pvPump(){if(PV.busy||!PV.want||!PV.want.size)return;const box=$("#pvPages"),mid=box.scrollTop+box.clientHeight/2;let best=null,bd=1e12;
   for(const el of PV.want){if(el.dataset.done)continue;const d=Math.abs(el.offsetTop+el.offsetHeight/2-mid);if(d<bd){bd=d;best=el}}if(!best)return;
@@ -940,12 +978,16 @@ async function drawPage(el,n,sc,tok){try{const pg=await PV.doc.getPage(n);if(tok
   el.style.width=Math.round(vp.width)+"px";el.style.height=Math.round(vp.height)+"px";const c=document.createElement("canvas");c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);
   await pg.render({canvasContext:c.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok===PV.tok){el.innerHTML="";el.appendChild(c)}}catch(e){}}
 function pvPage(){const box=$("#pvPages");if(!box||!PV.doc)return;const t=box.scrollTop+box.clientHeight/3;let n=1;for(const el of box.children){if(el.offsetTop<=t)n=+el.dataset.n;else break}
+  if(PV.toc&&PV.toc.length){let cur=-1;const top=box.scrollTop+box.clientHeight*0.25;for(let i=0;i<PV.toc.length;i++){const it=PV.toc[i],el=box.querySelector(`[data-n="${it.p}"]`);if(!el)continue;if(el.offsetTop+(it.f||0)*el.offsetHeight<=top)cur=i;else break}
+    if(cur!==PV.cur){PV.cur=cur;$("#pvTocL").querySelectorAll("[data-pvsec]").forEach(b=>{const on=+b.dataset.pvsec===cur;b.setAttribute("aria-current",String(on));if(on&&!$(".pvmain").classList.contains("notoc"))b.scrollIntoView({block:"nearest"})})}}
   const pr=$("#pvProg");if(pr){const m=box.scrollHeight-box.clientHeight;pr.style.width=(m>0?Math.min(100,box.scrollTop/m*100):100)+"%"}
   const N=$("#pvN");if(document.activeElement&&document.activeElement.id==="pvGo")return;N.innerHTML=`<label>Page<input id="pvGo" type="number" min="1" max="${PV.doc.numPages}" value="${n}" aria-label="Go to page"></label> / ${PV.doc.numPages}`}
 document.addEventListener("change",e=>{if(e.target.id!=="pvGo")return;const n=Math.max(1,Math.min(PV.doc.numPages,+e.target.value||1)),el=$("#pvPages").querySelector(`[data-n="${n}"]`);if(el){$("#pvPages").scrollTop=el.offsetTop-12;e.target.blur()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(b){e.preventDefault();openPdf(b.dataset.pdf,b.dataset.pdft);return}
   if(e.target.closest("[data-pvz]")){const z=e.target.closest("[data-pvz]").dataset.pvz;PV.zoom=z==="fit"?1:Math.max(.5,Math.min(3,PV.zoom*(z==="+"?1.25:.8)));layoutPdf();return}
   if(e.target.closest("[data-pvdl]")){const u8=PCACHE[PV.id];if(!u8)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));a.download=($("#pvT").textContent||PV.id).replace(/[\\/:*?"<>|]+/g," ").slice(0,120)+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return}
+  if(e.target.closest("[data-pvtoc]")){const m=$(".pvmain"),on=m.classList.toggle("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed",String(!on));try{localStorage.setItem("lafhub_toc",on?"0":"1")}catch(x){}if(innerWidth>860)layoutPdf();return}
+  if(e.target.closest("[data-pvsec]")){const b=e.target.closest("[data-pvsec]"),it=PV.toc&&PV.toc[+b.dataset.pvsec];if(it){const box=$("#pvPages"),el=box.querySelector(`[data-n="${it.p}"]`);if(el){box.scrollTop=el.offsetTop+(it.f||0)*el.offsetHeight-14}if(innerWidth<=860){$(".pvmain").classList.add("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed","false")}}return}
   if(e.target.closest("[data-pvclose]")){$("#pv").close()}});
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="pvPages")pvPage()},true);
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
