@@ -227,16 +227,20 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 #pvGo{width:3.4em;font:inherit;font-weight:650;padding:2px 4px;margin:0 2px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:center}
 #pvSt{position:relative;z-index:1;margin:14px auto 0;padding:8px 16px;border-radius:999px;color:var(--muted);background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}#pvSt:empty{display:none}
 #pvPages:focus{outline:none}
-.pvmain{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}.pvmain.notoc{grid-template-columns:minmax(0,1fr) 0}.pvmain.notoc #pvToc{display:none}
-#pvToc{min-height:0;overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--line);background:rgba(255,255,255,.88);padding:12px 10px 90px}
-#pvToc .tochd{display:flex;align-items:baseline;gap:8px;padding:2px 6px 10px;position:sticky;top:-12px;background:inherit;z-index:1}#pvToc .tochd b{font:650 14px var(--display)}#pvToc .tocx{margin-left:auto;display:none}
-#pvTocL{display:grid;gap:1px}#pvTocL button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:8px;font-size:13.5px;line-height:1.3;color:var(--ink)}
+.pvmain{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}.pvmain.notoc #pvToc{display:none}
+/* sections float over the left of the paper: faint while reading, full and opaque on hover or keyboard focus */
+#pvToc{position:absolute;z-index:4;left:10px;top:12px;bottom:12px;width:230px;overflow:auto;overscroll-behavior:contain;padding:10px 8px 20px;border-radius:14px;
+  background:rgba(255,255,255,.28);border:1px solid rgba(21,23,28,.06);opacity:.42;transition:opacity .18s,width .18s,background .18s,box-shadow .18s;scrollbar-width:thin}
+#pvToc:hover,#pvToc:focus-within{opacity:1;width:330px;background:rgba(255,255,255,.97);box-shadow:0 18px 44px rgba(21,23,28,.18)}
+#pvToc .tochd{display:flex;align-items:baseline;gap:8px;padding:2px 6px 8px}#pvToc .tochd b{font:650 14px var(--display)}#pvToc .tocx{margin-left:auto;display:none}
+#pvTocL{display:grid;gap:1px}#pvTocL button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:8px;font-size:13px;line-height:1.3;color:var(--ink)}
+#pvToc:not(:hover):not(:focus-within) #pvTocL button{white-space:nowrap}#pvToc:not(:hover):not(:focus-within) #pvTocL .t{overflow:hidden;text-overflow:ellipsis}
 #pvTocL button:hover{background:rgba(29,42,107,.07)}#pvTocL button:focus-visible{outline:2px solid var(--accent,#c2185b)}
 #pvTocL button[aria-current="true"]{background:var(--navy,#1d2a6b);color:#fff;box-shadow:inset 3px 0 0 var(--accent,#c2185b)}#pvTocL button[aria-current="true"] .pg{color:rgba(255,255,255,.7)}
-#pvTocL .t{flex:1;min-width:0}#pvTocL .pg{font:500 11.5px var(--mono);color:var(--muted)}#pvTocL .d1{padding-left:22px;font-size:13px}#pvTocL .d2{padding-left:36px;font-size:12.5px;color:var(--muted)}#pvTocL .d0 .t{font-weight:600}
+#pvTocL .t{flex:1;min-width:0}#pvTocL .pg{font:500 11px var(--mono);color:var(--muted)}#pvTocL .d1{padding-left:20px;font-size:12.5px}#pvTocL .d2{padding-left:32px;font-size:12px;color:var(--muted)}#pvTocL .d0 .t{font-weight:600}
 #pvToc .empty{font-size:13px;color:var(--muted);padding:6px 8px}
 .pvbox>header .pvtocb{gap:6px}.pvbox>header .pvtocb[aria-pressed="true"],.pvtocb[aria-pressed="true"]{background:var(--navy,#1d2a6b)!important;color:#fff!important;border-color:var(--navy,#1d2a6b)!important}.pvbox>header .pvtocb{color:var(--ink)}
-@media (max-width:860px){.pvmain,.pvmain.notoc{grid-template-columns:minmax(0,1fr)}#pvToc{background:#fff;position:absolute;top:0;right:0;bottom:0;width:min(84vw,340px);z-index:4;box-shadow:-12px 0 32px rgba(21,23,28,.18);display:block}.pvmain.notoc #pvToc{display:none}#pvToc .tocx{display:inline-flex}.pvtocb span{display:none}}
+@media (max-width:860px){#pvToc,#pvToc:hover,#pvToc:focus-within{left:0;top:0;bottom:0;border-radius:0;width:min(84vw,340px);opacity:1;background:#fff;box-shadow:12px 0 32px rgba(21,23,28,.18);padding-top:12px}.pvmain.notoc #pvToc{display:none}#pvToc .tocx{display:inline-flex}.pvtocb span{display:none}#pvToc #pvTocL button{white-space:normal!important}#pvToc #pvTocL .t{overflow:visible!important}}
 .pvttl .eyebrow{display:block}
 #pvPages{position:relative;overflow:auto;overscroll-behavior:contain;min-height:0;padding:22px 12px 84px;display:flex;flex-direction:column;align-items:center;gap:18px;-webkit-overflow-scrolling:touch}
 .pvpage{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(21,23,28,.08),0 12px 32px rgba(21,23,28,.12);flex:none}.pvpage canvas{display:block;width:100%;height:100%}
@@ -986,7 +990,7 @@ document.addEventListener("change",e=>{if(e.target.id!=="pvGo")return;const n=Ma
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(b){e.preventDefault();openPdf(b.dataset.pdf,b.dataset.pdft);return}
   if(e.target.closest("[data-pvz]")){const z=e.target.closest("[data-pvz]").dataset.pvz;PV.zoom=z==="fit"?1:Math.max(.5,Math.min(3,PV.zoom*(z==="+"?1.25:.8)));layoutPdf();return}
   if(e.target.closest("[data-pvdl]")){const u8=PCACHE[PV.id];if(!u8)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));a.download=($("#pvT").textContent||PV.id).replace(/[\\/:*?"<>|]+/g," ").slice(0,120)+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return}
-  if(e.target.closest("[data-pvtoc]")){const m=$(".pvmain"),on=m.classList.toggle("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed",String(!on));try{localStorage.setItem("lafhub_toc",on?"0":"1")}catch(x){}if(innerWidth>860)layoutPdf();return}
+  if(e.target.closest("[data-pvtoc]")){const m=$(".pvmain"),on=m.classList.toggle("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed",String(!on));try{localStorage.setItem("lafhub_toc",on?"0":"1")}catch(x){}return}
   if(e.target.closest("[data-pvsec]")){const b=e.target.closest("[data-pvsec]"),it=PV.toc&&PV.toc[+b.dataset.pvsec];if(it){const box=$("#pvPages"),el=box.querySelector(`[data-n="${it.p}"]`);if(el){box.scrollTop=el.offsetTop+(it.f||0)*el.offsetHeight-14}if(innerWidth<=860){$(".pvmain").classList.add("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed","false")}}return}
   if(e.target.closest("[data-pvclose]")){$("#pv").close()}});
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="pvPages")pvPage()},true);
