@@ -33,14 +33,13 @@ a:hover{color:var(--accent)}
 header{background:var(--bg)}
 header .wrap{padding-block:22px 18px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
 h1{font:700 clamp(26px,5vw,38px)/1.05 var(--display);letter-spacing:-.035em;margin:0}
-/* raised title: layered shadows give an embossed, slightly lifted wordmark; it links home */
-h1 .brand{color:inherit;text-decoration:none;display:inline-block;position:relative;color:#16192a;
-  text-shadow:0 1px 0 #fff,0 2px 0 rgba(255,255,255,.6),0 3px 2px rgba(29,42,107,.18),0 8px 14px rgba(29,42,107,.16),0 16px 28px rgba(29,42,107,.10);
-  transition:transform .18s ease,text-shadow .18s ease}
-h1 .brand:hover{transform:translateY(-2px);text-shadow:0 1px 0 #fff,0 2px 0 rgba(255,255,255,.6),0 4px 3px rgba(29,42,107,.2),0 12px 18px rgba(29,42,107,.18),0 22px 36px rgba(29,42,107,.12)}
-h1 .brand:active{transform:translateY(0)}h1 .brand:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
-h1 .brand span{filter:drop-shadow(0 3px 2px rgba(29,42,107,.2)) drop-shadow(0 10px 14px rgba(30,146,255,.22));text-shadow:none}
-@media (prefers-reduced-motion:reduce){h1 .brand{transition:none}h1 .brand:hover{transform:none}}
+/* wordmark: plain ink, tight tracking; "Hub" in the brand gradient; a thin gradient rule grows under it on hover; links home */
+h1 .brand{color:#14172a;text-decoration:none;display:inline-flex;align-items:baseline;gap:.22em;position:relative;padding-bottom:4px;letter-spacing:-.045em}
+h1 .brand::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:100%;border-radius:2px;background:linear-gradient(90deg,#EF8A6C,#1E92FF);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+h1 .brand:hover::after,h1 .brand:focus-visible::after{transform:scaleX(1)}
+h1 .brand:focus-visible{outline:none}
+h1 .brand span{font-weight:800;letter-spacing:-.05em}
+@media (prefers-reduced-motion:reduce){h1 .brand::after{transition:none}}
 h1 span,.lt span{background:linear-gradient(90deg,#EF8A6C 0%,#1E92FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .eyebrow{font:600 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--navy);margin-bottom:8px}
 .who{color:var(--muted);font-size:14.5px;margin-top:6px}
@@ -485,7 +484,7 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
 <header>
   <div class="wrap">
     <div>
-      <div class="eyebrow">Laboratoire Albert Fert / STNO</div><h1><a class="brand" href="#overview" id="homeLink" aria-label="LAF STNO Hub, home">LAF STNO <span>Hub</span></a></h1>
+      <div class="eyebrow">Laboratoire Albert Fert / STNO</div><h1><a class="brand" href="#overview" id="homeLink" aria-label="LAF STNO Hub, home">LAF STNO<span>Hub</span></a></h1>
     </div>
     <div class="hbtns"><a class="btn" href="drive.html" aria-label="Backup files on Google Drive (when sDrive is down)"><svg class="ic" aria-hidden="true"><use href="#i-lifebuoy"/></svg><span class="bl">Backup files</span></a><a class="btn primary" id="driveRoot" href="#" target="_blank" rel="noopener" aria-label="sDrive folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="bl">sDrive ↗</span></a></div>
   </div>
