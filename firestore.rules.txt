@@ -1,15 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // team accounts only: verified email on the allowlist (same list as ADMINS in index.html)
     function team() {
-      return request.auth != null && request.auth.token.email_verified == true &&
-        request.auth.token.email.lower() in ['nhat-tan.phan@cnrs-thales.fr', 'vincent.cros@cnrs-thales.fr', 'romain.lebrun@cnrs.fr'];
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['nhat-tan.phan@cnrs-thales.fr', 'vincent.cros@cnrs-thales.fr', 'romain.lebrun@cnrs.fr'];
     }
-    function okSized(n) { return request.resource.data.size() < 40 && request.resource.size() < n; }
+    function okSized(n) {
+      return request.resource.data.keys().hasOnly(['t','iv','ct'])
+        && request.resource.data.iv is string && request.resource.data.iv.size() < 64
+        && request.resource.data.ct is string && request.resource.data.ct.size() < n
+        && request.resource.data.t == request.time;
+    }
+    function okEntry() { return okSized(20000); }
+    // the team data key: written once at setup, then read-only
     match /hub/key { allow read: if team(); allow create: if team() && !exists(/databases/$(database)/documents/hub/key); }
-    match /{col}/{id} {
-      allow read, delete: if team() && col in ['items', 'updates', 'chat', 'pdoc'];
-      allow create, update: if team() && col in ['items', 'updates', 'chat', 'pdoc'] && okSized(900000);
-    }
+    match /updates/{id} { allow read, delete: if team(); allow create, update: if team() && okEntry(); }
+    match /chat/{id} { allow read: if team(); allow create, update: if team() && okEntry(); }
+    match /items/{id} { allow read: if team(); allow create, update: if team() && okEntry(); }
+    match /pdoc/{id} { allow read: if team(); allow create, update: if team() && okSized(900000); }
+    match /phist/{id} { allow read: if team(); allow create, update: if team() && okSized(900000); }
+    match /pcom/{id} { allow read: if team(); allow create, update: if team() && okEntry(); }
+    match /plock/{id} { allow read: if team(); allow create, update: if team() && okSized(2000); }
   }
 }

@@ -1291,8 +1291,8 @@ async function runSetup(code,oldpw){const S0=await fetch("setup.k.json",{cache:"
   const wk=await deriveKey(code.trim().toUpperCase(),S0.salt,S0.iter);const raw=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(S0.iv)},wk,ub(S0.ct)));
   const k=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);const {fs,db}=FB;
   let moved=0;if(oldpw&&S0.old){const ok=await deriveKey(oldpw,S0.old.salt,S0.old.iter);
-    for(const col of ["items","updates","chat","pdoc"]){let snap;try{snap=await fs.getDocs(fs.collection(db,col))}catch(e){continue}
-      for(const d of snap.docs){const x=d.data();if(!x.iv||!x.ct)continue;try{await decB(k,x);continue}catch(e){}try{const o=await decB(ok,x);await fs.setDoc(fs.doc(db,col,d.id),{...x,...(await encB(k,o))});moved++}catch(e){}}}}
+    for(const col of ["items","updates","chat","pdoc","phist","pcom","plock"]){let snap;try{snap=await fs.getDocs(fs.collection(db,col))}catch(e){continue}
+      for(const d of snap.docs){const x=d.data();if(!x.iv||!x.ct)continue;try{await decB(k,x);continue}catch(e){}try{const o=await decB(ok,x);await fs.setDoc(fs.doc(db,col,d.id),{t:fs.serverTimestamp(),...(await encB(k,o))});moved++}catch(e){}}}}
   await fs.setDoc(fs.doc(db,"hub","key"),{k:eb(raw),set:fs.serverTimestamp()});return {k,moved}}
 function lockScreen(msg){document.body.classList.add("locked");let L=$("#lock");if(!L){L=document.createElement("div");L.id="lock";document.body.appendChild(L)}let mode="in";
   const draw=()=>{L.innerHTML=`<form class="lbox" id="lf" novalidate><div class="lt">LAF STNO <span>Hub</span></div>
