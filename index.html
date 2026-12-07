@@ -491,7 +491,6 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
     <a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>
   </nav>
   <div class="acct" id="acct"></div>
-  <div class="modesw" role="group" aria-label="Arrange the hub"><button type="button" data-mode="type" aria-pressed="true"><span class="lg">By type</span><span class="sm">Type</span></button><button type="button" data-mode="project" aria-pressed="false"><span class="lg">By project</span><span class="sm">Project</span></button></div>
 </div></div>
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="empty">Loading the hub…</div></div></main>
@@ -1116,7 +1115,7 @@ document.addEventListener("keydown",e=>{const d=$("#phv");if(!d||!d.open||PH.edi
 
 /* ---------- arrange by project ---------- */
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const t=document.getElementById(j.dataset.jump);if(t&&j.getAttribute("href").startsWith("#learn-")){e.preventDefault();t.scrollIntoView({behavior:"smooth"})}else if(t){setTimeout(()=>{const u=document.getElementById(j.dataset.jump);if(u)u.scrollIntoView()},60)}else{const id=j.dataset.jump;setTimeout(()=>{const u=document.getElementById(id);if(u)u.scrollIntoView()},120)}});
-let MODE=(()=>{try{return localStorage.getItem("lafhub_mode")==="project"?"project":"type"}catch(e){return "type"}})();
+let MODE="type"; /* single layout; each project has its own page (Open project page) */
 const PSH={ep:"EP",floq:"Floquet",stvo:"STVO",sd:"Diode"};
 const pkey=()=>(location.hash.match(/^#p-([^-]+)/)||[])[1]||"";
 function navHTML(){if(ACCESS==="guest")return `<a class="tab" href="#learn" data-v="learn">Learn</a><a class="tab" href="#papers" data-v="papers">Papers<span class="n" id="nP"></span></a>`;const lib=`<a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>`;
