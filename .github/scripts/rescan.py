@@ -1,7 +1,7 @@
 """Scan sDrive › 01_Samples (one folder per die, one sub-folder per device) and 02_Projects through a read-only share link
 (of the Tan_STNO_LAF root folder) and write the encrypted
 device→files index used by the hub (scan.enc.json). Runs in GitHub Actions.
-Secrets: SDRIVE_SHARE_URL (the share link), SDRIVE_SHARE_PASSWORD, HUB_PASSWORD."""
+Secrets: SDRIVE_SHARE_URL (the share link), SDRIVE_SHARE_PASSWORD, HUB_KEY (base64 team key)."""
 import os, re, json, base64, hashlib, datetime, sys, email.utils, xml.etree.ElementTree as ET
 from urllib.parse import unquote
 import requests
@@ -9,22 +9,22 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 URL = os.environ["SDRIVE_SHARE_URL"].strip()
 SPW = os.environ.get("SDRIVE_SHARE_PASSWORD", "")
-HPW = os.environ["HUB_PASSWORD"]
+HKEY = os.environ["HUB_KEY"]
 m = re.match(r"(https://[^/]+)/(?:index\.php/)?s/([A-Za-z0-9]+)", URL)
 if not m: sys.exit("SDRIVE_SHARE_URL is not a share link")
 HOST, TOKEN = m.groups()
 BASE = f"{HOST}/public.php/dav/files/{TOKEN}/"
 
-# --- key from the hub data file (same salt) and a check that HUB_PASSWORD is right
+# --- team key (random AES-256, base64) and a check that it opens the hub data file
 D = json.load(open("data.enc.json"))
-KEY = hashlib.pbkdf2_hmac("sha256", HPW.encode(), base64.b64decode(D["kdf"]["salt"]), D["kdf"]["iter"], 32)
+KEY = base64.b64decode(HKEY)
 A = AESGCM(KEY)
 def dec(x): return json.loads(A.decrypt(base64.b64decode(x["iv"]), base64.b64decode(x["ct"]), None))
 def enc(o):
     iv = os.urandom(12)
-    return {"v": 1, "iv": base64.b64encode(iv).decode(), "ct": base64.b64encode(A.encrypt(iv, json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode(), None)).decode()}
+    return {"v": 2, "iv": base64.b64encode(iv).decode(), "ct": base64.b64encode(A.encrypt(iv, json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode(), None)).decode()}
 try: dec(D)
-except Exception: sys.exit("HUB_PASSWORD does not open data.enc.json")
+except Exception: sys.exit("HUB_KEY does not open data.enc.json")
 
 # --- crawl
 S = requests.Session()

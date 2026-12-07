@@ -420,6 +420,9 @@ dialog#ed::backdrop{background:rgba(21,23,28,.45)}
 
 /* lock */
 body.locked header,body.locked .tabbar,body.locked main,body.locked footer{filter:blur(6px);pointer-events:none;user-select:none}
+body.guest .hbtns,body.guest .modesw,body.guest .libnav,body.guest .who{display:none!important}
+.lbox h2{margin:0;font:650 15px var(--display)}.lbox .lalt{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.lbox .lalt a{color:var(--muted)}.lbox .linfo{font-size:13px;color:var(--ok,#2e7d4f)}
+.lbox .lsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.lbox .lsep:before,.lbox .lsep:after{content:"";flex:1;border-top:1px solid var(--line)}
 #lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(246,246,247,.78)}
 .lbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(100%,360px);display:grid;gap:12px;box-shadow:0 10px 30px rgba(21,23,28,.15)}
 .lt{font:700 28px var(--display);letter-spacing:-.03em}
@@ -507,13 +510,15 @@ const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOStr
 const byDate=(a,b)=>String(b.date||"").localeCompare(String(a.date||""));
 function fmtD(s,noYear){const [y,m,d]=String(s||"").split("-");if(!m)return esc(s||"");return (+d?+d+" ":"")+MON[+m-1]+(noYear&&y==String(new Date().getFullYear())?"":" "+y)}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
-function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");return ["overview","samples","die","meetings","talks","learn","papers","files","p","code","photos"].includes(v)?v:"overview"}
+let ACCESS=null; /* "admin" (team account, sees everything) or "guest" (Learn and Papers only) */
+const ADMINS=["nhat-tan.phan@cnrs-thales.fr","vincent.cros@cnrs-thales.fr","romain.lebrun@cnrs.fr"];
+function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");if(ACCESS==="guest")return v==="papers"?"papers":"learn";return ["overview","samples","die","meetings","talks","learn","papers","files","p","code","photos"].includes(v)?v:"overview"}
 function drive(k){return (S.config&&S.config[k])||""}
 function myName(){try{return localStorage.getItem("lafhub_name")||""}catch(e){return ""}}
 function setName(n){if(n)try{localStorage.setItem("lafhub_name",n)}catch(e){}}
 const IC=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const editBtn=(c,id,lbl)=>`<button type="button" class="btn ghost sm edit" data-edit="${c}" data-id="${esc(id)}" aria-label="Edit ${esc(lbl||"")}"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit</button>`;
-const addBtn=(c,l)=>`<button type="button" class="btn primary" data-add="${c}"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>${esc(l)}</button>`;
+const editBtn=(c,id,lbl)=>ACCESS!=="admin"?"":`<button type="button" class="btn ghost sm edit" data-edit="${c}" data-id="${esc(id)}" aria-label="Edit ${esc(lbl||"")}"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit</button>`;
+const addBtn=(c,l)=>ACCESS!=="admin"?"":`<button type="button" class="btn primary" data-add="${c}"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>${esc(l)}</button>`;
 const chipB=(key,val,label,n)=>`<button type="button" class="chip" data-f="${key}" data-val="${esc(val)}" aria-pressed="${(S[key]||"all")===val}">${esc(label)}${n!=null?` <span class="cn">${n}</span>`:""}</button>`;
 const pjChips=key=>chipB(key,"all","All")+Object.entries(PJ).map(([k,n])=>chipB(key,k,n)).join("");
 function mType(m){if(m.type)return m.type;const s=(m._id||"")+" "+(m.title||"");return /spincom/i.test(s)?"spincom":/group/i.test(s)?"group":/claudio|collab|meeting with/i.test(s)?"collab":"other"}
@@ -528,9 +533,9 @@ function merge(){if(!S.base)return;
 
 /* ---------- render ---------- */
 function render(){
-  const v=view();const nav=$("nav.tabs"),sig=MODE+"|"+S.projects.map(p=>p.key).join(",");if(nav.dataset.sig!==sig){nav.innerHTML=navHTML();nav.dataset.sig=sig}
+  const v=view();const nav=$("nav.tabs"),sig=(ACCESS||"")+MODE+"|"+S.projects.map(p=>p.key).join(",");if(nav.dataset.sig!==sig){nav.innerHTML=navHTML();nav.dataset.sig=sig}
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===MODE)));
-  let act=v==="die"?"samples":v==="talks"?"meetings":v==="learn"||v==="papers"?"library":v;if(v==="p")act="p-"+pkey();
+  let act=v==="die"?"samples":v==="talks"?"meetings":(v==="learn"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act="p-"+pkey();
   if(MODE==="project"&&v==="die"){const s=S.samples.find(x=>x._id===(location.hash.match(/^#die-(.+)$/)||[])[1]);if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
   const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",phList().length);
@@ -1102,7 +1107,7 @@ document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if
 let MODE=(()=>{try{return localStorage.getItem("lafhub_mode")==="project"?"project":"type"}catch(e){return "type"}})();
 const PSH={ep:"EP",floq:"Floquet",stvo:"STVO",sd:"Diode"};
 const pkey=()=>(location.hash.match(/^#p-([^-]+)/)||[])[1]||"";
-function navHTML(){const lib=`<a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>`;
+function navHTML(){if(ACCESS==="guest")return `<a class="tab" href="#learn" data-v="learn">Learn</a><a class="tab" href="#papers" data-v="papers">Papers<span class="n" id="nP"></span></a>`;const lib=`<a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>`;
   if(MODE==="project"){const P=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9));
     return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}"><span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">Photos<span class="n" id="nPh"></span></a>`}
   return `<a class="tab" href="#overview" data-v="overview"><span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings"><span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>${codeFiles()>=3?`<a class="tab" href="#code" data-v="code">Code<span class="n" id="nC"></span></a>`:""}${lib}<a class="tab" href="#photos" data-v="photos">Photos<span class="n" id="nPh"></span></a>`}
@@ -1154,11 +1159,11 @@ function vProject(){const k=pkey(),p=S.projects.find(x=>x.key===k);if(!p)return 
     ${T.length?`<section class="panel"><div class="shead"><h2>Talks & posters <span class="cn">${T.length}</span></h2></div><div class="mlist">${T.slice(0,4).map(talkCard).join("")}</div></section>`:""}</div></div>`}
 /* ---------- Learn & Papers (encrypted module) ---------- */
 let MOD=null,MODerr="";
-const HELP={esc,link,PJ,chipB,editBtn,addBtn,drive:k=>drive(k)};
+const HELP={esc,link,PJ,chipB,editBtn,addBtn,drive:k=>drive(k),guest:()=>ACCESS==="guest"};
 const libNav=v=>`<nav class="libnav" aria-label="Library"><a href="#learn"${v==="learn"?' aria-current="page"':""}>${IC("book")}Learn <small>physics behind the projects</small></a><a href="#papers"${v==="papers"?' aria-current="page"':""}>${IC("doc")}Papers <small>${S.refs.length} references</small></a></nav>`;
 function vLearn(){return libNav("learn")+(MOD?MOD.learn(S,S.lf):`<div class="empty">${MODerr||"Loading the Learn section…"}</div>`)}
 function vPapers(){return libNav("papers")+(MOD?MOD.papers(S,S.rf,S.rq):`<div class="empty">${MODerr||"Loading the reference library…"}</div>`)}
-async function loadLearn(){try{const x=await fetch("learn.enc.json",{cache:"no-store"}).then(r=>r.json());const {js}=await decB(CR.k,x);
+async function loadLearn(){try{const {js}=await fetch("learn.pub.json",{cache:"no-store"}).then(r=>r.json());
   MOD=new Function("H",js)(HELP);const st=document.createElement("style");st.textContent=MOD.css;document.head.appendChild(st);S.base.refs=MOD.refs;merge();render();
   if(location.hash.includes("-")){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView(),50)}}catch(e){MODerr="Could not load this section.";render()}}
 
@@ -1234,11 +1239,13 @@ const FBV="10.12.2",FBU=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-$
 const LV={on:false,err:"",updates:[],chat:[],items:{},fs:null,db:null};
 function ago(ms){if(!ms)return "";const s=(Date.now()-ms)/1000;if(s<60)return "just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";const d=new Date(ms);return d.getDate()+" "+MON[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"")}
 const tms=x=>x.t&&x.t.toMillis?x.t.toMillis():Date.now();
-async function startLive(pw,remember){try{const [{initializeApp},A,fs]=await Promise.all([import(FBU("app")),import(FBU("auth")),import(FBU("firestore"))]);
-  const app=initializeApp(FBC),auth=A.getAuth(app);LV.auth=auth;LV.A=A;
-  if(pw){await A.setPersistence(auth,remember?A.browserLocalPersistence:A.browserSessionPersistence);await A.signInWithEmailAndPassword(auth,"hub@stnolaf.cloud",pw)}
-  else{await auth.authStateReady();if(!auth.currentUser){lockOut();return}}
-  LV.fs=fs;LV.db=fs.getFirestore(app);LV.on=true;LV.err="";
+let FB=null;
+async function fbInit(){if(FB)return FB;const [{initializeApp},A,fs]=await Promise.all([import(FBU("app")),import(FBU("auth")),import(FBU("firestore"))]);
+  const app=initializeApp(FBC),auth=A.getAuth(app);await auth.authStateReady();FB={A,fs,auth,db:fs.getFirestore(app)};LV.auth=auth;LV.A=A;return FB}
+const isAdmin=u=>!!u&&u.emailVerified&&ADMINS.includes(String(u.email||"").toLowerCase());
+async function startLive(){try{const {fs,auth,db}=await fbInit();
+  if(!isAdmin(auth.currentUser)){lockOut();return}
+  LV.fs=fs;LV.db=db;LV.on=true;LV.err="";
   const sub=(col,n,key)=>fs.onSnapshot(fs.query(fs.collection(LV.db,col),fs.orderBy("t","desc"),fs.limit(n)),async snap=>{const out=[];for(const d of snap.docs){const x=d.data();try{out.push({id:d.id,t:tms(x),...(await decB(CR.k,x))})}catch(e){}}LV[key]=out;drawLive()},()=>{LV.err="offline";drawLive()});
   sub("updates",30,"updates");sub("chat",80,"chat");
   fs.onSnapshot(fs.collection(LV.db,"items"),async snap=>{const it={};for(const d of snap.docs){const x=d.data();try{it[d.id]={t:tms(x),...(await decB(CR.k,x))}}catch(e){}}LV.items=it;merge();render()},()=>{LV.err="offline";drawLive()});
@@ -1267,21 +1274,63 @@ let ENC=null;
 const KDB={open:()=>new Promise((res,rej)=>{const r=indexedDB.open("lafhub",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}),
   async op(mode,fn){const db=await KDB.open();return new Promise(res=>{const t=db.transaction("k",mode),q=fn(t.objectStore("k"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)})},
   get:()=>KDB.op("readonly",s=>s.get("key")).catch(()=>null),set:v=>KDB.op("readwrite",s=>s.put(v,"key")).catch(()=>null),del:()=>KDB.op("readwrite",s=>s.delete("key")).catch(()=>null)};
-async function unlock(pw,remember){const k=await deriveKey(pw,ENC.kdf.salt,ENC.kdf.iter);await openWith(k,pw,remember)}
-async function openWith(k,pw,remember){const d=await decB(k,ENC);
+async function openWith(k,remember){const d=await decB(k,ENC);
   for(const x of ENC.extra||[]){try{const m=await decB(k,x);d.meetings=(d.meetings||[]).filter(y=>y._id!==m._id).concat([m])}catch(e){}}
-  CR.k=k;if(remember&&pw)await KDB.set({k,salt:ENC.kdf.salt});try{localStorage.removeItem("lafhub_pw")}catch(e){}
+  CR.k=k;ACCESS="admin";document.body.classList.remove("guest");if(remember)await KDB.set({k,v:2});try{localStorage.removeItem("lafhub_pw");localStorage.removeItem("lafhub_guest")}catch(e){}
   S.base={projects:d.projects||[],samples:d.samples||[],runs:d.runs||[],meetings:d.meetings||[],talks:d.talks||[],refs:[]};S.config=d.config||{};merge();
-  document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();render();startLive(pw,remember);loadLearn();loadDev();loadPhotos()}
-function lockScreen(){document.body.classList.add("locked");const L=document.createElement("div");L.id="lock";L.innerHTML=`<form class="lbox" id="lf"><div class="lt">LAF STNO <span>Hub</span></div><p class="note" style="margin:0">This page is private. Enter the password.</p>
-  <input type="password" id="lpw" autocomplete="current-password" placeholder="Password" aria-label="Password" required><label class="note lrem"><input type="checkbox" id="lrm" checked> Remember on this device</label>
-  <button class="btn primary" type="submit">Open</button><div class="lerr" id="lerr" role="alert"></div></form>`;document.body.appendChild(L);
-  $("#lf").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;b.textContent="Opening…";try{await unlock($("#lpw").value,$("#lrm").checked)}catch(x){$("#lerr").textContent="Wrong password.";b.disabled=false;b.textContent="Open"}};setTimeout(()=>{const i=$("#lpw");if(i)i.focus()},50)}
-async function lockOut(){try{localStorage.removeItem("lafhub_pw")}catch(e){}await KDB.del();try{if(LV.auth)await LV.A.signOut(LV.auth)}catch(e){}location.reload()}
+  document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();startLive();loadLearn();loadDev();loadPhotos()}
+function openGuest(){ACCESS="guest";document.body.classList.add("guest");try{localStorage.setItem("lafhub_guest","1")}catch(e){}
+  S.base={projects:[],samples:[],runs:[],meetings:[],talks:[],refs:[]};S.config={};merge();if(!/^#(learn|papers)/.test(location.hash))location.hash="#learn";
+  document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();loadLearn()}
+function setFoot(){const f=$("footer.site");if(!f)return;f.innerHTML=ACCESS==="guest"?`Guest view: the physics notes and the reference library. Team members: <a href="#" id="signInBtn">sign in</a> for samples, data and meetings.`
+  :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team. Signed in as ${esc((FB&&FB.auth.currentUser&&FB.auth.currentUser.email)||"team member")} · <a href="#" id="lockBtn">Sign out</a>.`}
+document.addEventListener("click",e=>{if(e.target.id==="signInBtn"){e.preventDefault();try{localStorage.removeItem("lafhub_guest")}catch(x){}location.reload()}});
+/* team key: kept in Firestore (hub/key), readable only by the three team accounts (rules); first-time setup unwraps it from setup.k.json with a one-time code */
+async function teamKey(){const {fs,db}=FB;const d=await fs.getDoc(fs.doc(db,"hub","key"));if(!d.exists())return null;return crypto.subtle.importKey("raw",ub(d.data().k),{name:"AES-GCM"},false,["encrypt","decrypt"])}
+async function runSetup(code,oldpw){const S0=await fetch("setup.k.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);if(!S0)throw new Error("No setup file.");
+  const wk=await deriveKey(code.trim().toUpperCase(),S0.salt,S0.iter);const raw=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(S0.iv)},wk,ub(S0.ct)));
+  const k=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);const {fs,db}=FB;
+  let moved=0;if(oldpw&&S0.old){const ok=await deriveKey(oldpw,S0.old.salt,S0.old.iter);
+    for(const col of ["items","updates","chat","pdoc"]){let snap;try{snap=await fs.getDocs(fs.collection(db,col))}catch(e){continue}
+      for(const d of snap.docs){const x=d.data();if(!x.iv||!x.ct)continue;try{await decB(k,x);continue}catch(e){}try{const o=await decB(ok,x);await fs.setDoc(fs.doc(db,col,d.id),{...x,...(await encB(k,o))});moved++}catch(e){}}}}
+  await fs.setDoc(fs.doc(db,"hub","key"),{k:eb(raw),set:fs.serverTimestamp()});return {k,moved}}
+function lockScreen(msg){document.body.classList.add("locked");let L=$("#lock");if(!L){L=document.createElement("div");L.id="lock";document.body.appendChild(L)}let mode="in";
+  const draw=()=>{L.innerHTML=`<form class="lbox" id="lf" novalidate><div class="lt">LAF STNO <span>Hub</span></div>
+  ${mode==="setup"?`<h2>One-time setup</h2><p class="note" style="margin:0">Enter the setup code from Claude and the old hub password (it moves the notes already saved on the site to the new key).</p>
+    <input id="lcode" placeholder="Setup code (XXXX-XXXX-XXXX-XXXX)" aria-label="Setup code" autocomplete="off" required><input type="password" id="lold" placeholder="Old hub password" aria-label="Old hub password" autocomplete="off">
+    <button class="btn primary" type="submit">Finish setup</button>`
+  :`<h2>${mode==="up"?"Create your team account":mode==="reset"?"Reset your password":"Team sign-in"}</h2>
+    <input type="email" id="lem" autocomplete="username" placeholder="Work email" aria-label="Work email" required>
+    ${mode!=="reset"?`<input type="password" id="lpw" autocomplete="${mode==="up"?"new-password":"current-password"}" placeholder="${mode==="up"?"Choose a password (8+ characters)":"Password"}" aria-label="Password" required>`:""}
+    ${mode==="in"?`<label class="note lrem"><input type="checkbox" id="lrm" checked> Remember on this device</label>`:""}
+    <button class="btn primary" type="submit">${mode==="up"?"Create account":mode==="reset"?"Send reset link":"Sign in"}</button>
+    <div class="lalt">${mode!=="in"?`<a href="#" data-lm="in">Back to sign-in</a>`:`<a href="#" data-lm="up">First time? Create your account</a><a href="#" data-lm="reset">Forgot password?</a>`}</div>`}
+  <div class="lerr" id="lerr" role="alert">${msg&&mode==="in"?esc(msg):""}</div><div class="linfo" id="linfo" role="status"></div>
+  ${mode==="setup"?"":`<div class="lsep">or</div><button type="button" class="btn" id="guestBtn">Continue as guest · Learn & Papers</button>`}</form>`;
+  const f=$("#lf"),err=t=>{$("#lerr").textContent=t},info=t=>{$("#linfo").textContent=t};
+  L.querySelectorAll("[data-lm]").forEach(a=>a.onclick=e=>{e.preventDefault();mode=a.dataset.lm;msg="";draw()});const g=$("#guestBtn");if(g)g.onclick=openGuest;
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button[type=submit]");const lbl=b.textContent;b.disabled=true;b.textContent="…";err("");info("");
+    try{if(mode!=="setup"&&!ADMINS.includes($("#lem").value.trim().toLowerCase())){err("This email is not on the team list. Use “Continue as guest”, or ask Tan to add you.");return}
+      await fbInit();const {A,auth}=FB;
+      if(mode==="setup"){const r=await runSetup($("#lcode").value,$("#lold").value);info(`Done${r.moved?`, ${r.moved} saved notes moved to the new key`:""}.`);await openWith(r.k,true);return}
+      const em=$("#lem").value.trim().toLowerCase();if(!ADMINS.includes(em)){err("This email is not on the team list. Use “Continue as guest”, or ask Tan to add you.");return}
+      if(mode==="reset"){await A.sendPasswordResetEmail(auth,em);info("Reset link sent. Check your inbox (and spam).");return}
+      const pw=$("#lpw").value;
+      if(mode==="up"){if(pw.length<8){err("Use at least 8 characters.");return}const c=await A.createUserWithEmailAndPassword(auth,em,pw);await A.sendEmailVerification(c.user);await A.signOut(auth);
+        mode="in";draw();$("#lem").value=em;$("#linfo").textContent=`Account created. Open the verification link sent to ${em} (check spam), then sign in.`;return}
+      const remember=$("#lrm").checked;await A.setPersistence(auth,remember?A.browserLocalPersistence:A.browserSessionPersistence);const c=await A.signInWithEmailAndPassword(auth,em,pw);
+      if(!c.user.emailVerified){await A.sendEmailVerification(c.user);await A.signOut(auth);info(`Please verify your email first: a new link was sent to ${em}.`);return}
+      let k=null;try{k=await teamKey()}catch(x){}
+      if(!k){const has=await fetch("setup.k.json",{method:"HEAD",cache:"no-store"}).then(r=>r.ok).catch(()=>false);if(has){mode="setup";draw();return}err("Signed in, but the team key is not reachable yet (Firestore rules?).");return}
+      await openWith(k,remember)}
+    catch(x){const c=String(x&&x.code||"");err(/invalid-credential|wrong-password|user-not-found/.test(c)?"Wrong email or password.":/email-already-in-use/.test(c)?"This account already exists: sign in, or use “Forgot password?”.":/too-many-requests/.test(c)?"Too many attempts. Wait a minute and try again.":"Could not do that: "+(c||x.message||x))}
+    finally{if(b.isConnected){b.disabled=false;b.textContent=lbl}}};
+  setTimeout(()=>{const i=$("#lem")||$("#lcode");if(i)i.focus()},50)};draw()}
+async function lockOut(){try{localStorage.removeItem("lafhub_pw");localStorage.removeItem("lafhub_guest")}catch(e){}await KDB.del();try{const {A,auth}=await fbInit();await A.signOut(auth)}catch(e){}location.reload()}
 render();
-fetch("data.enc.json",{cache:"no-store"}).then(r=>r.json()).then(async e=>{ENC=e;let pw="";try{pw=localStorage.getItem("lafhub_pw")||""}catch(x){}
-  if(pw){try{localStorage.removeItem("lafhub_pw")}catch(y){}try{await unlock(pw,true);return}catch(x){}}/* one-time move from the old stored password */
-  const sk=await KDB.get();if(sk&&sk.k&&sk.salt===ENC.kdf.salt){try{await openWith(sk.k,null,true);return}catch(x){await KDB.del()}}
+fetch("data.enc.json",{cache:"no-store"}).then(r=>r.json()).then(async e=>{ENC=e;try{localStorage.removeItem("lafhub_pw")}catch(x){}
+  const sk=await KDB.get();if(sk&&sk.k&&sk.v===2){try{await openWith(sk.k,true);return}catch(x){await KDB.del()}}else if(sk)await KDB.del();
+  let g=false;try{g=localStorage.getItem("lafhub_guest")==="1"}catch(x){}if(g){openGuest();return}
   lockScreen()}).catch(()=>{$("#view").innerHTML='<div class="empty">Could not load the data.</div>'});
 </script>
 </body></html>

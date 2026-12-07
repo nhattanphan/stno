@@ -9,7 +9,7 @@ This repository is **public**: never write a password, a share link, a key or an
 | Topic | Decision | Since |
 |---|---|---|
 | Editing | **The hub is editable.** Add / Edit buttons, the editor, the device status form and photo upload stay on. Do not make it read-only again unless Tan asks. | 2026-12-06 (a read-only switch on 2026-12-05 was reverted) |
-| Security level | Few users (Tan, Vincent Cros, Romain Lebrun). Keep the current single hub password and client-side encryption; no stronger scheme wanted for now. | 2026-12-06 |
+| Access | Two levels. **Team** (admin): Firebase accounts, allowlist = nhat-tan.phan@cnrs-thales.fr, vincent.cros@cnrs-thales.fr, romain.lebrun@cnrs.fr (in `ADMINS` in index.html and in the Firestore rules). The data key is a random AES key kept in Firestore `hub/key`, readable only by the team. **Guest**: no login, Learn and Papers only (`learn.pub.json` is public; PDFs and figures stay encrypted). To add a team member: add the email to `ADMINS` and to the rules, they create their own account. | 2026-12-07 |
 | Data location | Raw data, slides and code stay on CNRS sDrive (`Tan_STNO_LAF`). The hub stores only an encrypted index of file names, dates and links. Never copy measurement files into this repo. | 2026-11 |
 | sDrive layout | `01_Samples/<die>/<device>/` (with `_info/` per die), `02_Projects/` (EP, Floquet, Spin-diode, PRB), `03_Meetings`, `04_Papers`, `05_Code/<Project>/<script>/`. | 2026-12-01 |
 | Rescan | Manual (no schedule). Run when Tan asks; GitHub secrets for the automatic workflow are not set. | 2026-12-01 |

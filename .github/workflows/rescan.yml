@@ -21,7 +21,7 @@ jobs:
         env:
           SDRIVE_SHARE_URL: ${{ secrets.SDRIVE_SHARE_URL }}
           SDRIVE_SHARE_PASSWORD: ${{ secrets.SDRIVE_SHARE_PASSWORD }}
-          HUB_PASSWORD: ${{ secrets.HUB_PASSWORD }}
+          HUB_KEY: ${{ secrets.HUB_KEY }}
         run: python .github/scripts/rescan.py
       - name: Commit the new index
         run: |
