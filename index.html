@@ -1330,6 +1330,8 @@ async function lockOut(){try{localStorage.removeItem("lafhub_pw");localStorage.r
 render();
 fetch("data.enc.json",{cache:"no-store"}).then(r=>r.json()).then(async e=>{ENC=e;try{localStorage.removeItem("lafhub_pw")}catch(x){}
   const sk=await KDB.get();if(sk&&sk.k&&sk.v===2){try{await openWith(sk.k,true);return}catch(x){await KDB.del()}}else if(sk)await KDB.del();
+  /* not remembered on this device: a sign-in from this browser session (tab still open, page reloaded) still opens the hub */
+  try{const {auth}=await fbInit();if(isAdmin(auth.currentUser)){const k=await teamKey();if(k){await openWith(k,false);return}}}catch(x){}
   let g=false;try{g=localStorage.getItem("lafhub_guest")==="1"}catch(x){}if(g){openGuest();return}
   lockScreen()}).catch(()=>{$("#view").innerHTML='<div class="empty">Could not load the data.</div>'});
 </script>
