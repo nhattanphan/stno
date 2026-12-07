@@ -1242,7 +1242,7 @@ const tms=x=>x.t&&x.t.toMillis?x.t.toMillis():Date.now();
 let FB=null;
 async function fbInit(){if(FB)return FB;const [{initializeApp},A,fs]=await Promise.all([import(FBU("app")),import(FBU("auth")),import(FBU("firestore"))]);
   const app=initializeApp(FBC),auth=A.getAuth(app);await auth.authStateReady();FB={A,fs,auth,db:fs.getFirestore(app)};LV.auth=auth;LV.A=A;return FB}
-const isAdmin=u=>!!u&&u.emailVerified&&ADMINS.includes(String(u.email||"").toLowerCase());
+const isAdmin=u=>!!u&&ADMINS.includes(String(u.email||"").toLowerCase());
 async function startLive(){try{const {fs,auth,db}=await fbInit();
   if(!isAdmin(auth.currentUser)){lockOut();return}
   LV.fs=fs;LV.db=db;LV.on=true;LV.err="";
@@ -1319,7 +1319,6 @@ function lockScreen(msg){document.body.classList.add("locked");let L=$("#lock");
       if(mode==="up"){if(pw.length<8){err("Use at least 8 characters.");return}const c=await A.createUserWithEmailAndPassword(auth,em,pw);await A.sendEmailVerification(c.user);await A.signOut(auth);
         mode="in";draw();$("#lem").value=em;$("#linfo").textContent=`Account created. Open the verification link sent to ${em} (check spam), then sign in.`;return}
       const remember=$("#lrm").checked;await A.setPersistence(auth,remember?A.browserLocalPersistence:A.browserSessionPersistence);const c=await A.signInWithEmailAndPassword(auth,em,pw);
-      if(!c.user.emailVerified){await A.sendEmailVerification(c.user);await A.signOut(auth);info(`Please verify your email first: a new link was sent to ${em}.`);return}
       let k=null;try{k=await teamKey()}catch(x){}
       if(!k){const has=await fetch("setup.k.json",{method:"HEAD",cache:"no-store"}).then(r=>r.ok).catch(()=>false);if(has){mode="setup";draw();return}err("Signed in, but the team key is not reachable yet (Firestore rules?).");return}
       await openWith(k,remember)}

@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // team accounts only: verified email on the allowlist (same list as ADMINS in index.html)
+    // team accounts only: email on the allowlist (same list as ADMINS in index.html); accounts are created by Tan, sign-up is off
     function team() {
-      return request.auth != null && request.auth.token.email_verified == true
+      return request.auth != null
         && request.auth.token.email.lower() in ['nhat-tan.phan@cnrs-thales.fr', 'vincent.cros@cnrs-thales.fr', 'romain.lebrun@cnrs.fr'];
     }
     function okSized(n) {
