@@ -227,6 +227,7 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 #pvGo{width:3.4em;font:inherit;font-weight:650;padding:2px 4px;margin:0 2px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:center}
 #pvSt{position:relative;z-index:1;margin:14px auto 0;padding:8px 16px;border-radius:999px;color:var(--muted);background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}#pvSt:empty{display:none}
 #pvPages:focus{outline:none}
+.dcard{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .pvmain{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}.pvmain.notoc #pvToc{display:none}
 /* sections float over the left of the paper: faint while reading, full and opaque on hover or keyboard focus */
 #pvToc{position:absolute;z-index:4;left:10px;top:12px;bottom:12px;width:230px;overflow:auto;overscroll-behavior:contain;padding:10px 8px 20px;border-radius:14px;
@@ -544,6 +545,7 @@ function render(){
   if(ae){const e=document.getElementById(ae);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
   if(v==="talks"){const t=document.getElementById("talks-sec");if(t)setTimeout(()=>t.scrollIntoView(),0)}
   if(v==="photos")phHydrate(el);
+  if(/^(papers|learn)$/.test(v)||(v==="p"&&/papers|learn/.test(location.hash))){const go=()=>{try{loadPdfjs().catch(()=>{PDFJS=null});fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js").catch(()=>{})}catch(e){}};setTimeout(go,1500)} /* warm up the PDF reader while the list is read */
   drawLive()}
 
 function vOverview(){
