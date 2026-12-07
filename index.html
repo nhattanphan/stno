@@ -1304,7 +1304,7 @@ function lockScreen(msg){document.body.classList.add("locked");let L=$("#lock");
     ${mode!=="reset"?`<input type="password" id="lpw" autocomplete="${mode==="up"?"new-password":"current-password"}" placeholder="${mode==="up"?"Choose a password (8+ characters)":"Password"}" aria-label="Password" required>`:""}
     ${mode==="in"?`<label class="note lrem"><input type="checkbox" id="lrm" checked> Remember on this device</label>`:""}
     <button class="btn primary" type="submit">${mode==="up"?"Create account":mode==="reset"?"Send reset link":"Sign in"}</button>
-    <div class="lalt">${mode!=="in"?`<a href="#" data-lm="in">Back to sign-in</a>`:`<a href="#" data-lm="up">First time? Create your account</a><a href="#" data-lm="reset">Forgot password?</a>`}</div>`}
+    <div class="lalt">${mode!=="in"?`<a href="#" data-lm="in">Back to sign-in</a>`:`<a href="#" data-lm="reset">Forgot password?</a><span class="note">Team accounts are set up by Tan.</span>`}</div>`}
   <div class="lerr" id="lerr" role="alert">${msg&&mode==="in"?esc(msg):""}</div><div class="linfo" id="linfo" role="status"></div>
   ${mode==="setup"?"":`<div class="lsep">or</div><button type="button" class="btn" id="guestBtn">Continue as guest · Learn & Papers</button>`}</form>`;
   const f=$("#lf"),err=t=>{$("#lerr").textContent=t},info=t=>{$("#linfo").textContent=t};
