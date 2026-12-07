@@ -423,6 +423,16 @@ body.locked header,body.locked .tabbar,body.locked main,body.locked footer{filte
 body.guest .hbtns,body.guest .modesw,body.guest .libnav,body.guest .who{display:none!important}
 .lbox h2{margin:0;font:650 15px var(--display)}.lbox .lalt{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.lbox .lalt a{color:var(--muted)}.lbox .linfo{font-size:13px;color:var(--ok,#2e7d4f)}
 .lbox .lsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.lbox .lsep:before,.lbox .lsep:after{content:"";flex:1;border-top:1px solid var(--line)}
+.acct{position:relative;order:3;flex:none;display:flex;align-items:center;margin-left:8px}
+.acct .who2{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;font:600 13.5px var(--display);color:var(--ink);background:rgba(255,255,255,.7);border:1px solid var(--line)}
+.acct .who2:hover,.acct .who2[aria-expanded="true"]{border-color:var(--navy,#1d2a6b)}.acct .who2:focus-visible{outline:2px solid var(--accent)}
+.acct .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--navy,#1d2a6b);color:#fff;font:700 12px var(--display)}
+.acct .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:220px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(21,23,28,.16);padding:6px;display:grid}
+.acct .menu[hidden]{display:none}.acct .menu .em{font-size:12px;color:var(--muted);padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;overflow-wrap:anywhere}
+.acct .menu button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;font-size:14px}.acct .menu button:hover,.acct .menu button:focus-visible{background:rgba(29,42,107,.07)}
+.acct .si{min-height:34px}
+.tabbar .wrap{display:flex;align-items:center}.tabbar nav.tabs{order:1}.tabbar .modesw{order:2}
+@media (max-width:600px){.acct .who2 .nm{display:none}.acct .who2{padding:4px}.acct{margin-left:4px}}
 dialog.pwd{border:0;padding:0;background:transparent}dialog.pwd::backdrop{background:rgba(20,22,30,.35)}
 #lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(246,246,247,.78)}
 .lbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(100%,360px);display:grid;gap:12px;box-shadow:0 10px 30px rgba(21,23,28,.15)}
@@ -480,6 +490,7 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
     <a class="tab" href="#meetings" data-v="meetings"><span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>
     <a class="tab" href="#learn" data-v="library">Library<span class="n" id="nP"></span></a>
   </nav>
+  <div class="acct" id="acct"></div>
   <div class="modesw" role="group" aria-label="Arrange the hub"><button type="button" data-mode="type" aria-pressed="true"><span class="lg">By type</span><span class="sm">Type</span></button><button type="button" data-mode="project" aria-pressed="false"><span class="lg">By project</span><span class="sm">Project</span></button></div>
 </div></div>
 
@@ -1283,8 +1294,18 @@ async function openWith(k,remember){const d=await decB(k,ENC);
 function openGuest(){ACCESS="guest";document.body.classList.add("guest");try{localStorage.setItem("lafhub_guest","1")}catch(e){}
   S.base={projects:[],samples:[],runs:[],meetings:[],talks:[],refs:[]};S.config={};merge();if(!/^#(learn|papers)/.test(location.hash))location.hash="#learn";
   document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();loadLearn()}
-function setFoot(){const f=$("footer.site");if(!f)return;f.innerHTML=ACCESS==="guest"?`Guest view: the physics notes and the reference library. Team members: <a href="#" id="signInBtn">sign in</a> for samples, data and meetings.`
-  :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team. Signed in as ${esc((FB&&FB.auth.currentUser&&FB.auth.currentUser.email)||"team member")} · <a href="#" id="pwBtn">Change password</a> · <a href="#" id="lockBtn">Sign out</a>.`}
+const FIRST={"nhat-tan.phan@cnrs-thales.fr":"Tân","vincent.cros@cnrs-thales.fr":"Vincent","romain.lebrun@cnrs.fr":"Romain"};
+function drawAcct(){const a=$("#acct");if(!a)return;const em=String((FB&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.email)||"").toLowerCase();
+  if(ACCESS==="admin"){const n=FIRST[em]||(em.split("@")[0]||"there");
+    a.innerHTML=`<button type="button" class="who2" id="acctBtn" aria-haspopup="menu" aria-expanded="false"><span class="av" aria-hidden="true">${esc(n[0].toUpperCase())}</span><span class="nm">Hi ${esc(n)}</span></button>
+    <div class="menu" id="acctMenu" role="menu" hidden><div class="em">${esc(em||"Team member")}</div><button type="button" role="menuitem" id="pwBtn">Change password</button><button type="button" role="menuitem" id="lockBtn">Sign out</button></div>`}
+  else if(ACCESS==="guest")a.innerHTML=`<span class="note" style="margin-right:8px">Guest</span><button type="button" class="btn primary sm si" id="signInBtn">Sign in</button>`;
+  else a.innerHTML=""}
+document.addEventListener("click",e=>{const b=e.target.closest("#acctBtn"),m=$("#acctMenu");if(b){const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",String(o));return}
+  if(m&&!m.hidden&&!e.target.closest("#acctMenu")){m.hidden=true;const bb=$("#acctBtn");if(bb)bb.setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",e=>{const m=$("#acctMenu");if(e.key==="Escape"&&m&&!m.hidden){m.hidden=true;const b=$("#acctBtn");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
+function setFoot(){drawAcct();const f=$("footer.site");if(!f)return;f.innerHTML=ACCESS==="guest"?`Guest view: the physics notes and the reference library. Team members: sign in (top right) for samples, data and meetings.`
+  :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team.`}
 /* each team member sets their own password: re-enter the current one, then the new one */
 function pwDialog(){let d=$("#pwd");if(!d){d=document.createElement("dialog");d.id="pwd";d.className="pwd";document.body.appendChild(d)}
   d.innerHTML=`<form class="lbox" id="pwf" method="dialog" style="margin:0"><h2>Change your password</h2><p class="note" style="margin:0">${esc((FB&&FB.auth.currentUser&&FB.auth.currentUser.email)||"")}</p>
