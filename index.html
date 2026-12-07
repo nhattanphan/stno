@@ -1256,7 +1256,7 @@ async function fbInit(){if(FB)return FB;const [{initializeApp},A,fs]=await Promi
   const app=initializeApp(FBC),auth=A.getAuth(app);await auth.authStateReady();FB={A,fs,auth,db:fs.getFirestore(app)};LV.auth=auth;LV.A=A;return FB}
 const isAdmin=u=>!!u&&ADMINS.includes(String(u.email||"").toLowerCase());
 async function startLive(){try{const {fs,auth,db}=await fbInit();
-  if(!isAdmin(auth.currentUser)){lockOut();return}
+  if(!isAdmin(auth.currentUser)){lockOut();return}drawAcct();
   LV.fs=fs;LV.db=db;LV.on=true;LV.err="";
   const sub=(col,n,key)=>fs.onSnapshot(fs.query(fs.collection(LV.db,col),fs.orderBy("t","desc"),fs.limit(n)),async snap=>{const out=[];for(const d of snap.docs){const x=d.data();try{out.push({id:d.id,t:tms(x),...(await decB(CR.k,x))})}catch(e){}}LV[key]=out;drawLive()},()=>{LV.err="offline";drawLive()});
   sub("updates",30,"updates");sub("chat",80,"chat");
@@ -1296,7 +1296,7 @@ function openGuest(){ACCESS="guest";document.body.classList.add("guest");try{loc
   document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();loadLearn()}
 const FIRST={"nhat-tan.phan@cnrs-thales.fr":"Tân","vincent.cros@cnrs-thales.fr":"Vincent","romain.lebrun@cnrs.fr":"Romain"};
 function drawAcct(){const a=$("#acct");if(!a)return;const em=String((FB&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.email)||"").toLowerCase();
-  if(ACCESS==="admin"){const n=FIRST[em]||(em.split("@")[0]||"there");
+  if(ACCESS==="admin"){const n=FIRST[em]||(em?em.split("@")[0]:"");if(!n){a.innerHTML="";return}
     a.innerHTML=`<button type="button" class="who2" id="acctBtn" aria-haspopup="menu" aria-expanded="false"><span class="av" aria-hidden="true">${esc(n[0].toUpperCase())}</span><span class="nm">Hi ${esc(n)}</span></button>
     <div class="menu" id="acctMenu" role="menu" hidden><div class="em">${esc(em||"Team member")}</div><button type="button" role="menuitem" id="pwBtn">Change password</button><button type="button" role="menuitem" id="lockBtn">Sign out</button></div>`}
   else if(ACCESS==="guest")a.innerHTML=`<span class="note" style="margin-right:8px">Guest</span><button type="button" class="btn primary sm si" id="signInBtn">Sign in</button>`;
