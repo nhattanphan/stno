@@ -17,6 +17,7 @@ This repository is **public**: never write a password, a share link, a key or an
 | Learn | One topic open at a time, rendered when opened; 3D scenes open on click, one at a time. Vortex numbers are illustrative until STVO S1 is measured. | 2026-12-04 |
 | Papers | PDFs and extracted figures are encrypted (`pdf/*.bin`, `figs/<pdf>/*.bin`). Reader has a Sections / Figures sidebar floating on the left, faint until hovered. | 2026-12-06 |
 | Paper cards | Collapsed by default on every screen: tag, year, title, authors and the buttons. Journal, summary and key points open with "Summary ▾". | 2026-12-07 |
+| Papers source | `learn.pub.json` in git is the reference for the reference list and `FIGS`. On 2026-12-07 a rebuild from an older Learn source dropped 11 papers/theses (Hamadeh, Lebrun, Talatchian, Létang theses; Locatelli ×2, Talatchian 2020, Wittrock 2020/2021, Jotta Garcia 2021, Romera 2025), the PDF links of Wittrock 2024 and Lebrun 2017, and the collapsed cards. Before rebuilding the Learn module, merge `refs`, `FIGS` and the paper-card code from the current `learn.pub.json` into the source. | 2026-12-07 |
 | Speed | Learn formulas are rendered with KaTeX at build time (prerender step), long card lists use `content-visibility`, the PDF viewer is warmed up while the Library is open. Keep these when editing. | 2026-12-07 |
 | Language | Site text in English (shared with Vincent and Romain). | — |
 | Email | Never send email on Tan's behalf from any tool connected to this work. | — |
