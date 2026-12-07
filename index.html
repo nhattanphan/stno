@@ -423,6 +423,7 @@ body.locked header,body.locked .tabbar,body.locked main,body.locked footer{filte
 body.guest .hbtns,body.guest .modesw,body.guest .libnav,body.guest .who{display:none!important}
 .lbox h2{margin:0;font:650 15px var(--display)}.lbox .lalt{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}.lbox .lalt a{color:var(--muted)}.lbox .linfo{font-size:13px;color:var(--ok,#2e7d4f)}
 .lbox .lsep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.lbox .lsep:before,.lbox .lsep:after{content:"";flex:1;border-top:1px solid var(--line)}
+dialog.pwd{border:0;padding:0;background:transparent}dialog.pwd::backdrop{background:rgba(20,22,30,.35)}
 #lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(246,246,247,.78)}
 .lbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(100%,360px);display:grid;gap:12px;box-shadow:0 10px 30px rgba(21,23,28,.15)}
 .lt{font:700 28px var(--display);letter-spacing:-.03em}
@@ -1283,8 +1284,22 @@ function openGuest(){ACCESS="guest";document.body.classList.add("guest");try{loc
   S.base={projects:[],samples:[],runs:[],meetings:[],talks:[],refs:[]};S.config={};merge();if(!/^#(learn|papers)/.test(location.hash))location.hash="#learn";
   document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();loadLearn()}
 function setFoot(){const f=$("footer.site");if(!f)return;f.innerHTML=ACCESS==="guest"?`Guest view: the physics notes and the reference library. Team members: <a href="#" id="signInBtn">sign in</a> for samples, data and meetings.`
-  :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team. Signed in as ${esc((FB&&FB.auth.currentUser&&FB.auth.currentUser.email)||"team member")} · <a href="#" id="lockBtn">Sign out</a>.`}
-document.addEventListener("click",e=>{if(e.target.id==="signInBtn"){e.preventDefault();try{localStorage.removeItem("lafhub_guest")}catch(x){}location.reload()}});
+  :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team. Signed in as ${esc((FB&&FB.auth.currentUser&&FB.auth.currentUser.email)||"team member")} · <a href="#" id="pwBtn">Change password</a> · <a href="#" id="lockBtn">Sign out</a>.`}
+/* each team member sets their own password: re-enter the current one, then the new one */
+function pwDialog(){let d=$("#pwd");if(!d){d=document.createElement("dialog");d.id="pwd";d.className="pwd";document.body.appendChild(d)}
+  d.innerHTML=`<form class="lbox" id="pwf" method="dialog" style="margin:0"><h2>Change your password</h2><p class="note" style="margin:0">${esc((FB&&FB.auth.currentUser&&FB.auth.currentUser.email)||"")}</p>
+  <input type="password" id="pwo" autocomplete="current-password" placeholder="Current password" aria-label="Current password" required>
+  <input type="password" id="pwn" autocomplete="new-password" placeholder="New password (8+ characters)" aria-label="New password" required>
+  <input type="password" id="pwn2" autocomplete="new-password" placeholder="New password again" aria-label="New password again" required>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="pwc">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+  <div class="lerr" id="pwe" role="alert"></div><div class="linfo" id="pwi" role="status"></div></form>`;
+  d.showModal();$("#pwc").onclick=()=>d.close();
+  $("#pwf").onsubmit=async e=>{e.preventDefault();const E=t=>$("#pwe").textContent=t;E("");const o=$("#pwo").value,n=$("#pwn").value;
+    if(n.length<8)return E("Use at least 8 characters.");if(n!==$("#pwn2").value)return E("The two new passwords differ.");
+    try{const {A,auth}=await fbInit();const u=auth.currentUser;await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,o));await A.updatePassword(u,n);
+      $("#pwi").textContent="Password changed. Use it next time you sign in.";setTimeout(()=>d.close(),1600)}
+    catch(x){const c=String(x&&x.code||"");E(/invalid-credential|wrong-password/.test(c)?"The current password is wrong.":/too-many-requests/.test(c)?"Too many attempts. Wait a minute.":/weak-password/.test(c)?"Choose a longer password.":"Could not change it: "+(c||x.message))}}}
+document.addEventListener("click",e=>{if(e.target.id==="pwBtn"){e.preventDefault();pwDialog();return}if(e.target.id==="signInBtn"){e.preventDefault();try{localStorage.removeItem("lafhub_guest")}catch(x){}location.reload()}});
 /* team key: kept in Firestore (hub/key), readable only by the three team accounts (rules); first-time setup unwraps it from setup.k.json with a one-time code */
 async function teamKey(){const {fs,db}=FB;const d=await fs.getDoc(fs.doc(db,"hub","key"));if(!d.exists())return null;return crypto.subtle.importKey("raw",ub(d.data().k),{name:"AES-GCM"},false,["encrypt","decrypt"])}
 async function runSetup(code,oldpw){const S0=await fetch("setup.k.json",{cache:"no-store"}).then(r=>r.ok?r.json():null);if(!S0)throw new Error("No setup file.");
