@@ -330,6 +330,7 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 .dlist{display:flex;flex-wrap:wrap;gap:8px}
 .dv.big{min-height:40px;padding:6px 12px}
 .dpanel{gap:12px}
+.dsem{margin:0}.dsem img{display:block;width:100%;max-height:240px;object-fit:contain;background:#111;border-radius:8px}.dsem figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
 .spill{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--body);padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--ink);border:1px solid var(--c)}
 .spill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .dnote{margin:0;background:var(--raised);border-left:3px solid var(--h-coral);border-radius:0 8px 8px 0;padding:8px 12px;font-size:14.5px}
@@ -752,12 +753,13 @@ function devFileSections(F,n,typ){if(!F.length)return `<div><div class="lbl" sty
 function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"untested";const F=devFiles(sid,n);const m=DEV.maps[sid]||{};
   const facts=[["Position",[d.row&&"row "+d.row,d.col&&"column "+d.col,d.sub].filter(Boolean).join(" · ")],["Ø",d.d?d.d+" nm":(m.colInfo&&m.colInfo[d.col]&&/Ø/.test(m.colUnit||"")?m.colInfo[d.col]+" nm":"")],
    ["TMR",d.tmr!=null?d.tmr+" %":""],["R_min",d.rmin!=null?d.rmin+" Ω":""],["R–H class",d.cls2||""],["θ0",d.th!=null?d.th+"°":""],["μ0M_eff",d.meff!=null?d.meff+" mT":""],
-   ["Configuration",[d.cfg,d.n&&d.n+" pillar"+(d.n>1?"s":"")].filter(Boolean).join(" · ")],["Spacing",d.sp?d.sp+" nm":""],["Priority",d.pri||""]].filter(x=>x[1]);
+   ["Ø (SEM)",d.dsem?d.dsem+" nm":""],["Configuration",[d.cfg,d.n&&d.n+" pillar"+(d.n>1?"s":"")].filter(Boolean).join(" · ")],["Spacing",d.sp?d.sp+" nm":""],["Centre–centre",d.cc?d.cc+" nm":""],["Edge gap",d.gap?d.gap+" nm":""],["Expected R",d.rexp?d.rexp+" Ω"+(d.n>1&&d.rexp1?" ("+d.rexp1+" Ω per pillar, RA 30 Ω·µm²)":" (RA 30 Ω·µm²)"):""],["Magnetic state",d.state||""],["Priority",d.pri||""]].filter(x=>x[1]);
   const typ=([dd,ss,ii])=>[dd&&dd+" data",ss&&ss+" slides",ii&&ii+" images"].filter(Boolean).join(" · ")||"empty folder";
   return `<div class="panel dpanel"><div class="row" style="justify-content:space-between"><h3>${esc(n)}</h3><div class="row" style="gap:6px">${S.dmode!=="stack"&&stackOf(S.samples.find(x=>x._id===sid)||{})?`<button type="button" class="btn ghost sm" data-dmode="stack"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>3D</button>`:""}<button type="button" class="btn ghost sm" data-dclose aria-label="Close device"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
   <div><span class="spill" style="--c:var(${STV[st]||"--idle"})">${esc(STL[st]||st)}</span>${d._by?` <span class="note">updated by ${esc(d._by)}${d._t?" · "+esc(ago(d._t)):""}</span>`:""}</div>
   ${d.note?`<p class="dnote">${esc(d.note)}</p>`:""}
   ${facts.length?`<dl class="info">${facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
+  ${d.sem?(setTimeout(semLoad,0),`<figure class="dsem"><img data-sem="${esc(n)}" alt="SEM image of ${esc(n)}"><figcaption>SEM, layout reference shared by S1–S3 (Tristan, 06/11/2026)</figcaption></figure>`):""}
   ${devFileSections(F,n,typ)}
   <form class="dform" id="devForm" data-sid="${esc(sid)}" data-n="${esc(n)}"><div class="lbl">Update</div>
    <label class="dfl">Status<select id="dvSt">${Object.entries(STL).map(([k,l])=>`<option value="${k}"${k===st?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
@@ -992,6 +994,7 @@ async function layoutPdf(){const doc=PV.doc;if(!doc)return;const box=$("#pvPages
 const FIGURL={};
 async function figSrc(id,f){const k=id+"/"+f;if(FIGURL[k])return FIGURL[k];const r=await fetch("figs/"+encodeURIComponent(id)+"/"+f+".bin");if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},CR.k,b.subarray(12));return FIGURL[k]=URL.createObjectURL(new Blob([pt],{type:"image/webp"}))}
+function semLoad(){document.querySelectorAll("img[data-sem]:not([src])").forEach(async i=>{try{i.src=await figSrc("stvo-sem",i.dataset.sem)}catch(x){i.closest("figure").hidden=true}})}
 function pvTab(t){document.querySelectorAll("[data-pvtab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pvtab===t)));$("#pvTocL").hidden=t!=="toc";$("#pvFigL").hidden=t!=="figs";PV.tab=t;if(t==="figs")figLazy()}
 function buildFigs(id,tab){const L=(typeof MOD!=="undefined"&&MOD&&MOD.figs&&MOD.figs[id])||[];PV.figs=L;$("#pvFigN").textContent=L.length||"";
   $("#pvFigL").innerHTML=L.length?L.map(([n,cap,p,f,ar],i)=>`<figure class="pvf"><button type="button" class="th" data-pvfig="${i}" aria-label="Open ${esc(n)}"><img data-fsrc="${esc(f)}" alt="${esc(n)}" style="aspect-ratio:${ar}"></button><figcaption><b>${esc(n)}</b> · p.${p}<br>${esc(cap.replace(/^\s*(fig(ure)?\.?|FIG\.)\s*S?[\d.]+\s*[.:|]?\s*/i,""))}</figcaption><div class="fa"><button type="button" class="btn sm" data-pvfdl="${i}">⬇ PNG</button><button type="button" class="btn sm" data-pvfgo="${i}">p.${p}</button></div></figure>`).join(""):`<div class="empty">No figures extracted for this PDF.</div>`;
