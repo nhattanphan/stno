@@ -884,7 +884,7 @@ async function mountStack(s,sid,sel){const host=$("#stkHost");if(!host)return;co
   let ex=S.stkx?1:0,exT=ex;const place=()=>{let y=0;L.forEach((l,i)=>{const yy=y+H[i]/2+ex*1.1*i;meshes[i].forEach(me=>me.position.y=yy);y+=H[i]});
     if(!arrows.length)return;const rv=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0);rv.y=0;if(rv.lengthSq()<1e-6)rv.set(1,0,0);rv.normalize();
     let pe=pos[0];pos.forEach(p=>{if(p[0]*rv.x+p[1]*rv.z>pe[0]*rv.x+pe[1]*rv.z)pe=p});
-    const ys=arrows.map(a=>meshes[a.userData.i][0].position.y),ord=ys.map((y,k)=>k).sort((p,q)=>ys[p]-ys[q]),ay=ys.slice();ord.forEach((k,j)=>{if(j){const pk=ord[j-1],gap=MG.perp?arrows[k].userData.len*1.1:arrows[k].userData.hr*2.6;if(ay[k]<ay[pk]+gap)ay[k]=ay[pk]+gap}});
+    const ys=arrows.map(a=>meshes[a.userData.i][0].position.y),ord=ys.map((y,k)=>k).sort((p,q)=>ys[p]-ys[q]),ay=ys.slice();ord.forEach((k,j)=>{if(j){const pk=ord[j-1],gap=MG.perp?arrows[k].userData.len*1.1:arrows[k].userData.len*.42;if(ay[k]<ay[pk]+gap)ay[k]=ay[pk]+gap}});
     arrows.forEach((a,k)=>{const {i,dir,len,ln,dk}=a.userData,cy=meshes[i][0].position.y,y2=ay[k],off=ext+.9+len/2,cx=rv.x*off,cz=rv.z*off;a.position.set(cx,y2,cz);if(dk)dk.position.set(cx,y2-.02,cz);
       const pa=ln.geometry.attributes.position;pa.setXYZ(0,pe[0]+rv.x*(R+.15),cy,pe[1]+rv.z*(R+.15));pa.setXYZ(1,cx-rv.x*len*(MG.perp?.15:.6),y2,cz-rv.z*len*(MG.perp?.15:.6));pa.needsUpdate=true})};place();
   const span=tot+L.length*1.1;let th=0.7,ph=1.15,dist=0;const fit=()=>{const ax=arrows.length?ext+1+Math.max(...arrows.map(a=>a.userData.len)):ext;dist=Math.max(span*1.35,ext*2.9,ax*2.3)};fit();const tgt=new THREE.Vector3(0,tot/2,0);
