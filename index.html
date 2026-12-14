@@ -781,12 +781,13 @@ function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"
    ${myName()?"":`<label class="dfl">Your name<input id="dvName" maxlength="30" required></label>`}
    <button class="btn primary" type="submit">Save</button></form></div>`}
 /* ---------- layer stack & 3D pillar ---------- */
-const ROLE={free:["Free layer","#d9483b"],barrier:["Tunnel barrier","#e9c440"],ref:["Reference / SAF","#2f6fd6"],afm:["Antiferromagnet (pinning)","#7a5636"],nm:["Seed / spacer / cap","#9aa3b8"],electrode:["Electrode","#c47f3c"]};
+const ROLE={free:["Free layer","#d9483b"],barrier:["Tunnel barrier","#e9c440"],ref:["Reference / SAF","#2f6fd6"],afm:["Antiferromagnet (pinning)","#7a5636"],nm:["Seed / spacer / cap","#9aa3b8"],electrode:["Electrode","#c47f3c"],film:["Continuous film over the array","#3fa58f"]};
 function infoStack(s){const i=(s&&s.info||[]).find(x=>x.k==="Stack");return (s&&s.stack)||(i&&i.v)||""}
 function stkRole(m){const x=m.toLowerCase();if(/^mgo/.test(x))return "barrier";if(/irmn|mnir|ptmn/.test(x))return "afm";if(/^(cun|au|cr|tiw|cu|al)$/.test(x))return "electrode";if(/^(ta|ru|pt|w|r|ti|hf|mo)$/.test(x))return "nm";return "fm"}
 function stkLayer(p){const ra=(p.match(/\[([^\]]*Ω[^\]]*)\]/)||[])[1];p=p.replace(/\s*\[[^\]]*Ω[^\]]*\]/,"").trim();let L=null,m;
   if(m=p.match(/^\[(.+)\]\s*[×x]\s*(\d+)$/)){const sub=m[1].split("/").map(s=>s.trim()),n=+m[2];let t=0,fm=0;for(const q of sub){const k=q.match(/^([\d.]+)\s+(.+)$/);if(k){t+=+k[1];if(stkRole(k[2])==="fm")fm=1}}return {m:`[${sub.join(" / ")}] ×${n}`,t:+(t*n).toFixed(3),ml:n,r:fm?"fm":"nm"}}
   if(m=p.match(/^([\d.]+)\s+([A-Za-z0-9]+)(\s+wedge)?$/))L={m:m[2],t:+m[1],wedge:!!m[3]};
+  else if(m=p.match(/^([A-Za-z0-9]+)\s*\(([\d.]+)\s*,\s*film\)$/i)){L={m:m[1],t:+m[2],film:true};if(L.m==="R")L.m="Ru";if(ra)L.ra=ra;L.r="film";return L}
   else if(m=p.match(/^([A-Za-z0-9]+)\s*\(([\d.]+)\)$/))L={m:m[1],t:+m[2]};
   else if(m=p.match(/^([A-Za-z0-9]+)\s+([\d.]+)$/))L={m:m[1],t:+m[2]};
   else if(m=p.match(/^([A-Za-z0-9]+)\s*\(([\d.]+)[–-]([\d.]+)\s*wedge\)$/))L={m:m[1],t:(+m[2]+ +m[3])/2,wedge:true,tr:m[2]+"–"+m[3]};
@@ -845,7 +846,7 @@ function stackSec(s,sid,sel){const st=stackOf(s);
   const L=st.layers,C=stackColors(L);const d=sel&&devGet(sid,sel);const Ø=stkDiam(sid,sel);const n=d&&d.cfg?pillarPts(d.cfg,d.n,+d.sp||0).length:1;
   const tot=L.reduce((a,l)=>a+(l.nom?0:l.t),0);const MG=magDirs(L,s);
   const cap=[sel?`<b>${esc(sel)}</b>`:"Typical pillar",Ø?`Ø ${Ø} nm`:"",n>1?`${n} pillars · ${esc(d.cfg)}${d.sp?` · spacing ${d.sp} nm`:""}`:""].filter(Boolean).join(" · ");
-  const rows=L.map((l,i)=>({l,i})).reverse().map(({l,i})=>`<li class="ly" data-ly="${i}" tabindex="0" title="${esc(ROLE[l.r][0])}"><i style="background:${C[i]}"></i><span class="lm">${esc(l.m)}${l.wedge?` <span class="tg">wedge</span>`:""}${l.parts?` <span class="tg">${l.parts.join(" + ")}</span>`:""}${l.ra?` <span class="tg">RA ${esc(l.ra)}</span>`:""}${magTag(MG.out[i],MG.perp)}</span><span class="lt mono">${l.nom?"—":esc(l.tr||String(l.t))+" nm"}</span><span class="lr">${esc(ROLE[l.r][0])}</span></li>`).join("");
+  const rows=L.map((l,i)=>({l,i})).reverse().map(({l,i})=>`<li class="ly" data-ly="${i}" tabindex="0" title="${esc(ROLE[l.r][0])}"><i style="background:${C[i]}"></i><span class="lm">${esc(l.m)}${l.wedge?` <span class="tg">wedge</span>`:""}${l.parts?` <span class="tg">${l.parts.join(" + ")}</span>`:""}${l.ra?` <span class="tg">RA ${esc(l.ra)}</span>`:""}${l.film?` <span class="tg">film over all pillars</span>`:""}${magTag(MG.out[i],MG.perp)}</span><span class="lt mono">${l.nom?"—":esc(l.tr||String(l.t))+" nm"}</span><span class="lr">${esc(ROLE[l.r][0])}</span></li>`).join("");
   const roles=[...new Set(L.map(l=>l.r))];
   return `<section class="panel stk" id="stk"><div class="row" style="justify-content:space-between;gap:8px"><span class="note">${esc(s.subtitle||"")}</span><div class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-stkx aria-pressed="${!!S.stkx}">${S.stkx?"Collapse layers":"Explode layers"}</button><button type="button" class="btn ghost sm" data-stkr>Reset view</button></div></div>
    ${st.assumed?`<p class="note warnn">${esc(st.assumed)}</p>`:""}
@@ -872,8 +873,8 @@ async function mountStack(s,sid,sel){const host=$("#stkHost");if(!host)return;co
   const ext=Math.max(R,...pos.map(([x,y])=>Math.hypot(x,y)+R));
   const sub=new THREE.Mesh(new THREE.BoxGeometry(ext*2.6,1.2,ext*2.6),new THREE.MeshStandardMaterial({color:0xdfe4ef,roughness:.9}));sub.position.y=-0.6;scene.add(sub);
   const meshes=L.map(()=>[]);const geos=[],mats=[];
-  L.forEach((l,i)=>{const g=new THREE.CylinderGeometry(R,R,H[i],64);geos.push(g);const mt=new THREE.MeshStandardMaterial({color:C[i],roughness:l.r==="barrier"?.25:.45,metalness:l.r==="barrier"?0:.35,emissive:0x000000});mats.push(mt);
-    for(const [x,z] of pos){const me=new THREE.Mesh(g,mt);me.userData.i=i;me.position.set(x,0,z);scene.add(me);meshes[i].push(me)}});
+  L.forEach((l,i)=>{const g=l.film?new THREE.BoxGeometry(ext*2.3,H[i],ext*2.3):new THREE.CylinderGeometry(R,R,H[i],64);geos.push(g);const mt=new THREE.MeshStandardMaterial({color:C[i],roughness:l.r==="barrier"?.25:.45,metalness:l.r==="barrier"?0:.35,emissive:0x000000});mats.push(mt);
+    for(const [x,z] of (l.film?[[0,0]]:pos)){const me=new THREE.Mesh(g,mt);me.userData.i=i;me.position.set(x,0,z);scene.add(me);meshes[i].push(me)}});
   const MG=magDirs(L,s),arrows=[];MG.out.forEach((m,i)=>{if(!m||m.free)return;const dir=new THREE.Vector3(...m.v).normalize(),len=MG.perp?Math.max(2.2,H[i]+1.6):R*2.5,col=m.kind==="ref"?0x111827:0x6b7280;
     const hl=Math.min(len*.3,1.8),mt=new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:true});mats.push(mt);const a=new THREE.Group();
     const sg=new THREE.CylinderGeometry(.16,.16,len-hl,12);sg.translate(0,(len-hl)/2,0);const cg=new THREE.ConeGeometry(.55,hl,16);cg.translate(0,len-hl/2,0);geos.push(sg,cg);
