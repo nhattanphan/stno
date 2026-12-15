@@ -334,6 +334,7 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 .d3leg{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px;font:600 11px var(--mono);color:var(--muted);background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}.d3leg i{display:block;width:110px;height:8px;border-radius:4px}
 .dist .dhist{width:100%;max-width:620px;height:auto}.dist .rhm{font-size:12.5px;color:var(--muted)}.dist .rhm b{color:var(--ink)}
 .rmmbulk{font-size:13px}.rmmbulk summary{cursor:pointer;font-weight:600;color:var(--navy,#1d2a6b)}.rmmbulk[open]{display:grid;gap:6px}.rmmbulk textarea{font:13px var(--mono);width:100%;box-sizing:border-box}.rmmbulk .btn{justify-self:start}
+.rmmq{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--navy-soft,#eef1fb);border:1px solid var(--line)}.rmmq label{font:600 13px var(--body);white-space:nowrap}.rmmq input{flex:1;min-width:0;font:600 17px var(--mono);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}.rmmq .btn{min-height:40px;padding:0 16px}
 .dmap.cfg .dv,.dmap.cfg>.dnone{min-height:var(--cs);height:var(--cs)}.dmap.cfg .dv .pn{font-size:8px}
 .dlist{display:flex;flex-wrap:wrap;gap:8px}
 .dv.big{min-height:40px;padding:6px 12px}
@@ -738,7 +739,7 @@ function vDie(){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];const s=S.
        return cell._?devBtn(sid,cell._,sel,hl):`<span class="dnone"></span>`}).join("")}).join("")}</div></div>
      <p class="note">${hasCfg?"Dots show the pillar arrangement in each cell (from the SEM layout); the number is the pillar count when above 4. ":""}${m.colUnit?`Column header: ${esc(m.colUnit)}. `:""}${g.tr?"Map shown rotated (series as rows) to fit the screen. ":""}${g.sub?"Each cell shows its junctions left to right (J1 J2 J3 J4; rows A–D have J1 J2 only). ":""}Files indexed from sDrive on ${esc(fmtD(DEV.scanned))} (${`<a href="${RESCAN}" target="_blank" rel="noopener">rescan now ↗</a>`} to refresh).</p>`}
   const stk=S.dmode==="stack";const sw=`<div class="seg dseg" role="tablist" aria-label="Die view"><button type="button" role="tab" data-dmode="map" aria-selected="${!stk}"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Die map</button><button type="button" role="tab" data-dmode="stack" aria-selected="${stk}"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Stack &amp; pillar${sel?` · ${esc(sel)}`:""}</button></div>`;
-  return `${head}<div class="dwrap"><section class="dmain">${sw}${stk?stackSec(s,sid,sel):sbar(c,t)+leg+mapHTML+(m&&!m.list?(setTimeout(mountDist,0),distSec(sid)):"")}</section><aside class="dside" id="dside">${sel?devPanel(sid,sel):samplePanel(s)}</aside></div>`}
+  return `${head}<div class="dwrap"><section class="dmain">${sw}${stk?stackSec(s,sid,sel):sbar(c,t)+leg+mapHTML+(m&&!m.list&&!sel?(setTimeout(mountDist,0),distSec(sid)):"")}</section><aside class="dside" id="dside">${sel?devPanel(sid,sel):samplePanel(s)}</aside></div>`}
 function pillars(cfg,n,spc){cfg=String(cfg||"").toLowerCase();let sp=/far/.test(cfg)?0.85:/medium/.test(cfg)?0.6:0.42;if(spc)sp=0.3+0.6*Math.log(spc/150)/Math.log(2000/150);let P=[];
   const grid=(k,g)=>{const o=[];for(let i=0;i<k;i++)for(let j=0;j<k;j++)o.push([(i-(k-1)/2)*g,(j-(k-1)/2)*g]);return o};
   const ring=(k,r,c)=>{const o=c?[[0,0]]:[];for(let i=0;i<k;i++){const a=-Math.PI/2+i*2*Math.PI/k;o.push([r*Math.cos(a),r*Math.sin(a)])}return o};
@@ -789,6 +790,7 @@ function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"
   const typ=([dd,ss,ii])=>[dd&&dd+" data",ss&&ss+" slides",ii&&ii+" images"].filter(Boolean).join(" · ")||"empty folder";
   return `<div class="panel dpanel"><div class="row" style="justify-content:space-between"><h3>${esc(n)}</h3><div class="row" style="gap:6px">${S.dmode!=="stack"&&stackOf(S.samples.find(x=>x._id===sid)||{})?`<button type="button" class="btn ghost sm" data-dmode="stack"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>3D</button>`:""}<button type="button" class="btn ghost sm" data-dclose aria-label="Close device"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
   <div><span class="spill" style="--c:var(${STV[st]||"--idle"})">${esc(STL[st]||st)}</span>${d._by?` <span class="note">updated by ${esc(d._by)}${d._t?" · "+esc(ago(d._t)):""}</span>`:""}</div>
+  <form class="rmmq" id="rmmForm" data-sid="${esc(sid)}" data-n="${esc(n)}"><label for="rmmIn">R multimeter</label><input id="rmmIn" type="text" inputmode="decimal" autocomplete="off" value="${(r=>r&&r.v!=null&&r.src==="field"?esc(String(r.v)):"")(rmmOf(d))}" placeholder="${(r=>r&&r.src==="note"?(r.open?"open (note)":esc(fmtR(r.v))+" (note)"):"Ω, e.g. 52.3 or 1.2k")(rmmOf(d))}"><button class="btn primary sm" type="submit">Save</button></form>
   ${d.note?`<p class="dnote">${esc(d.note)}</p>`:""}
   ${facts.length?`<dl class="info">${facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
   ${d.sem?(setTimeout(semLoad,0),`<figure class="dsem"><img data-sem="${esc(n)}" alt="SEM image of ${esc(n)}"><figcaption>SEM, layout reference shared by S1–S3 (Tristan, 06/11/2026)</figcaption></figure>`):""}
@@ -796,7 +798,6 @@ function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"
   ${devFileSections(F,n,typ)}
   <form class="dform" id="devForm" data-sid="${esc(sid)}" data-n="${esc(n)}"><div class="lbl">Update</div>
    <label class="dfl">Status<select id="dvSt">${Object.entries(STL).map(([k,l])=>`<option value="${k}"${k===st?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
-   <label class="dfl">R multimeter (Ω) <span class="note">at wire-bonding</span><input id="dvRmm" type="number" step="any" min="0" inputmode="decimal" value="${d.rmm!=null?esc(String(d.rmm)):""}" placeholder="e.g. 52.3"></label>
    <label class="dfl">Note<textarea id="dvNote" rows="2" placeholder="e.g. R–H OK, died at 5 mA">${esc(d.note||"")}</textarea></label>
    ${myName()?"":`<label class="dfl">Your name<input id="dvName" maxlength="30" required></label>`}
    <button class="btn primary" type="submit">Save</button></form></div>`}
@@ -930,9 +931,14 @@ document.addEventListener("click",e=>{const ds=e.target.closest("[data-dsel]");i
     const sd=$("#dside");if(sd&&window.innerWidth<900)sd.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.closest("[data-dclose]")){S.dsel=null;render();return}
   const h=e.target.closest("[data-hl]");if(h){S.dhl=S.dhl===h.dataset.hl?"":h.dataset.hl;render()}});
+document.addEventListener("submit",async e=>{if(e.target.id!=="rmmForm")return;e.preventDefault();const f=e.target,sid=f.dataset.sid,n=f.dataset.n,inp=$("#rmmIn");
+  if(!myName()){const nm=prompt("Your name (saved on this device)");if(!nm||!nm.trim())return;setName(nm.trim())}
+  let v=inp.value.trim().replace(",",".");const m=v.match(/^([\d.]+)\s*([kKM])?/);if(v&&!m){toast("Write a number, e.g. 52.3 or 1.2k");inp.focus();return}
+  if(m)v=String(+m[1]*({k:1e3,K:1e3,M:1e6}[m[2]]||1));const b=f.querySelector("button");b.disabled=true;
+  const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:devItem(sid,n,rmmPatch(sid,n,v)),by:myName()});b.disabled=false;if(ok){toast(v?`${n}: ${fmtR(+v)} saved`:`${n}: R cleared`);inp.blur()}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="devForm")return;e.preventDefault();const f=e.target,sid=f.dataset.sid,n=f.dataset.n;const nm=$("#dvName");if(nm){if(!nm.value.trim()){nm.focus();return}setName(nm.value.trim())}
   const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Saving…";
-  const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:devItem(sid,n,{st:$("#dvSt").value,note:$("#dvNote").value.trim(),...rmmPatch(sid,n,$("#dvRmm").value)}),by:myName()});
+  const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:devItem(sid,n,{st:$("#dvSt").value,note:$("#dvNote").value.trim()}),by:myName()});
   if(ok)toast("Saved "+n);b.disabled=false;b.textContent="Save"});
 
 function runRow(r){return `<div class="entry"><div class="d">${fmtD(r.date)}</div><div class="main">${editBtn("runs",r._id,r.device)}<div class="row"><span class="dev">${esc(r.device)}</span><span class="pj">${esc(PJ[r.project]||r.project)}</span></div>
