@@ -334,6 +334,7 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 .d3leg{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px;font:600 11px var(--mono);color:var(--muted);background:rgba(255,255,255,.8);padding:3px 8px;border-radius:6px}.d3leg i{display:block;width:110px;height:8px;border-radius:4px}
 .dist .dhist{width:100%;max-width:620px;height:auto}.dist .rhm{font-size:12.5px;color:var(--muted)}.dist .rhm b{color:var(--ink)}
 .rmmbulk{font-size:13px}.rmmbulk summary{cursor:pointer;font-weight:600;color:var(--navy,#1d2a6b)}.rmmbulk[open]{display:grid;gap:6px}.rmmbulk textarea{font:13px var(--mono);width:100%;box-sizing:border-box}.rmmbulk .btn{justify-self:start}
+.stq{display:flex;flex-wrap:wrap;gap:6px}.stq button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:600 13px var(--body);color:var(--ink);cursor:pointer}.stq button b{width:10px;height:10px;border-radius:50%;background:var(--c)}.stq button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}.stq button[aria-pressed="true"] b{background:#fff}
 .rmmq{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--navy-soft,#eef1fb);border:1px solid var(--line)}.rmmq label{font:600 13px var(--body);white-space:nowrap}.rmmq input{flex:1;min-width:0;font:600 17px var(--mono);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}.rmmq .btn{min-height:40px;padding:0 16px}
 .dmap.cfg .dv,.dmap.cfg>.dnone{min-height:var(--cs);height:var(--cs)}.dmap.cfg .dv .pn{font-size:8px}
 .dlist{display:flex;flex-wrap:wrap;gap:8px}
@@ -791,13 +792,13 @@ function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"
   return `<div class="panel dpanel"><div class="row" style="justify-content:space-between"><h3>${esc(n)}</h3><div class="row" style="gap:6px">${S.dmode!=="stack"&&stackOf(S.samples.find(x=>x._id===sid)||{})?`<button type="button" class="btn ghost sm" data-dmode="stack"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>3D</button>`:""}<button type="button" class="btn ghost sm" data-dclose aria-label="Close device"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
   <div><span class="spill" style="--c:var(${STV[st]||"--idle"})">${esc(STL[st]||st)}</span>${d._by?` <span class="note">updated by ${esc(d._by)}${d._t?" · "+esc(ago(d._t)):""}</span>`:""}</div>
   <form class="rmmq" id="rmmForm" data-sid="${esc(sid)}" data-n="${esc(n)}"><label for="rmmIn">R multimeter</label><input id="rmmIn" type="text" inputmode="decimal" autocomplete="off" value="${(r=>r&&r.v!=null&&r.src==="field"?esc(String(r.v)):"")(rmmOf(d))}" placeholder="${(r=>r&&r.src==="note"?(r.open?"open":esc(fmtR(r.v))):"Ω, e.g. 52.3")(rmmOf(d))}"><button class="btn primary sm" type="submit">Save</button></form>
+  <div class="stq" role="group" aria-label="Status of ${esc(n)}" data-sid="${esc(sid)}" data-n="${esc(n)}">${Object.entries(STL).map(([k,l])=>`<button type="button" data-stq="${k}" aria-pressed="${k===st}" style="--c:var(${STV[k]||"--idle"})"><b></b>${esc(l)}</button>`).join("")}</div>
   ${d.note?`<p class="dnote">${esc(d.note)}</p>`:""}
   ${facts.length?`<dl class="info">${facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
   ${d.sem?(setTimeout(semLoad,0),`<figure class="dsem"><img data-sem="${esc(n)}" alt="SEM image of ${esc(n)}"><figcaption>SEM, layout reference shared by S1–S3 (Tristan, 06/11/2026)</figcaption></figure>`):""}
   ${(setTimeout(rhLoad,0),`<div class="rhbox" data-rh="${esc(sid)}|${esc(n)}" hidden></div>`)}
   ${devFileSections(F,n,typ)}
   <form class="dform" id="devForm" data-sid="${esc(sid)}" data-n="${esc(n)}"><div class="lbl">Update</div>
-   <label class="dfl">Status<select id="dvSt">${Object.entries(STL).map(([k,l])=>`<option value="${k}"${k===st?" selected":""}>${esc(l)}</option>`).join("")}</select></label>
    <label class="dfl">Note<textarea id="dvNote" rows="2" placeholder="e.g. R–H OK, died at 5 mA">${esc(d.note||"")}</textarea></label>
    ${myName()?"":`<label class="dfl">Your name<input id="dvName" maxlength="30" required></label>`}
    <button class="btn primary" type="submit">Save</button></form></div>`}
@@ -931,6 +932,9 @@ document.addEventListener("click",e=>{const ds=e.target.closest("[data-dsel]");i
     const sd=$("#dside");if(sd&&window.innerWidth<900)sd.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.closest("[data-dclose]")){S.dsel=null;render();return}
   const h=e.target.closest("[data-hl]");if(h){S.dhl=S.dhl===h.dataset.hl?"":h.dataset.hl;render()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-stq]");if(!b)return;const g=b.closest(".stq"),sid=g.dataset.sid,n=g.dataset.n,k=b.dataset.stq;if(b.getAttribute("aria-pressed")==="true")return;
+  if(!myName()){const nm=prompt("Your name (saved on this device)");if(!nm||!nm.trim())return;setName(nm.trim())}
+  g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:devItem(sid,n,{st:k}),by:myName()});if(ok)toast(`${n}: ${STL[k]}`)});
 document.addEventListener("submit",async e=>{if(e.target.id!=="rmmForm")return;e.preventDefault();const f=e.target,sid=f.dataset.sid,n=f.dataset.n,inp=$("#rmmIn");
   if(!myName()){const nm=prompt("Your name (saved on this device)");if(!nm||!nm.trim())return;setName(nm.trim())}
   let v=inp.value.trim().replace(",",".");const m=v.match(/^([\d.]+)\s*([kKM])?/);if(v&&!m){toast("Write a number, e.g. 52.3 or 1.2k");inp.focus();return}
@@ -938,7 +942,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="rmmForm")return;e
   const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:devItem(sid,n,rmmPatch(sid,n,v)),by:myName()});b.disabled=false;if(ok){toast(v?`${n}: ${fmtR(+v)} saved`:`${n}: R cleared`);inp.blur()}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="devForm")return;e.preventDefault();const f=e.target,sid=f.dataset.sid,n=f.dataset.n;const nm=$("#dvName");if(nm){if(!nm.value.trim()){nm.focus();return}setName(nm.value.trim())}
   const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Saving…";
-  const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:devItem(sid,n,{st:$("#dvSt").value,note:$("#dvNote").value.trim()}),by:myName()});
+  const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:devItem(sid,n,{note:$("#dvNote").value.trim()}),by:myName()});
   if(ok)toast("Saved "+n);b.disabled=false;b.textContent="Save"});
 
 function runRow(r){return `<div class="entry"><div class="d">${fmtD(r.date)}</div><div class="main">${editBtn("runs",r._id,r.device)}<div class="row"><span class="dev">${esc(r.device)}</span><span class="pj">${esc(PJ[r.project]||r.project)}</span></div>
