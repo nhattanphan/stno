@@ -326,6 +326,9 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 .dv[style*="--idle"] .pl,.dv[style*="--skip"] .pl{fill:#555b67}
 .dv[style*="--skip"] .pl{fill:#9aa1bd}
 .dv .pn{position:absolute;left:2px;bottom:0;font:700 9px var(--mono);color:inherit;opacity:.85}
+.dv .tmv{position:absolute;left:2px;top:1px;font:700 9px/1 var(--mono);color:#fff;background:rgba(21,23,28,.55);border-radius:3px;padding:1px 2px;pointer-events:none;z-index:1}
+.hasub .dv .tmv{font-size:8.5px}
+.tmrd{display:grid;gap:6px;margin-top:12px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.tmrd svg{width:100%;max-width:620px;height:auto}.tmrd .rhm{font-size:12.5px;color:var(--muted)}.tmrd .rhm b{color:var(--ink)}
 .dmap.cfg .dv,.dmap.cfg>.dnone{min-height:var(--cs);height:var(--cs)}.dmap.cfg .dv .pn{font-size:8px}
 .dlist{display:flex;flex-wrap:wrap;gap:8px}
 .dv.big{min-height:40px;padding:6px 12px}
@@ -718,7 +721,9 @@ function vDie(){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];const s=S.
   if(!DEV)return `<div class="empty">Loading the die map…</div>`;
   const m=DEV.maps[sid];const {c,t}=sampleCounts(s);const sel=S.dsel&&S.dsel[0]===sid?S.dsel[1]:null;const hl=S.dhl||"";
   const head=`<div class="dhead"><a class="btn ghost sm" href="#samples">← All samples</a><div><div class="row"><span class="pj">${esc(PJ[s.project]||s.project)}</span><span class="note">${t} devices</span></div><h2 class="dtitle">${esc(s.name)}</h2>${s.subtitle?`<div class="note">${esc(s.subtitle)}</div>`:""}</div></div>`;
-  const leg=`<div class="dleg" role="group" aria-label="Highlight devices by status">${Object.entries(STL).filter(([k])=>k==="skip"?Object.values((m||{}).dev||{}).some(d=>d.st==="skip"):c[k]).map(([k,l])=>`<button type="button" class="chip lchip" data-hl="${k}" aria-pressed="${hl===k}"><b style="background:var(${STV[k]})"></b>${esc(l)}${k!=="skip"?` <span class="cn">${c[k]||0}</span>`:""}</button>`).join("")}<span class="note lf"><i class="fdot"></i> has files on sDrive</span></div>`;
+  const leg=`<div class="dleg" role="group" aria-label="Highlight devices by status">${Object.entries(STL).filter(([k])=>k==="skip"?Object.values((m||{}).dev||{}).some(d=>d.st==="skip"):c[k]).map(([k,l])=>`<button type="button" class="chip lchip" data-hl="${k}" aria-pressed="${hl===k}"><b style="background:var(${STV[k]})"></b>${esc(l)}${k!=="skip"?` <span class="cn">${c[k]||0}</span>`:""}</button>`).join("")}<span class="note lf"><i class="fdot"></i> has files on sDrive</span>${""}</div>`;
+  if(!(sid in RH))rhGet(sid).then(o=>{if(o&&view()==="die")render()});const TMs=tmrOf(sid),hasT=TMs&&Object.keys(TMs).length;
+  const legT=hasT?leg.replace(/<\/div>$/,`<button type="button" class="chip" data-tmrt aria-pressed="${S.dtmr!==false}">TMR % on map</button></div>`):leg;
   let mapHTML="";
   if(!m||m.list){const names=devNames(sid);mapHTML=`<div class="dlist">${names.length?names.map(n=>devBtn(sid,n,sel,hl,1)).join(""):`<div class="empty">No device list for this sample yet.</div>`}</div>`}
   else{const g=geo(m);const hasCfg=Object.values(m.dev).some(d=>d.cfg);const cs=Math.max(24,Math.min(46,Math.floor((innerHeight-200)/(g.rows.length+1))-4));const cw=g.sub?0:hasCfg?cs:(g.cols.length>12?30:38);
@@ -729,7 +734,7 @@ function vDie(){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];const s=S.
        return cell._?devBtn(sid,cell._,sel,hl):`<span class="dnone"></span>`}).join("")}).join("")}</div></div>
      <p class="note">${hasCfg?"Dots show the pillar arrangement in each cell (from the SEM layout); the number is the pillar count when above 4. ":""}${m.colUnit?`Column header: ${esc(m.colUnit)}. `:""}${g.tr?"Map shown rotated (series as rows) to fit the screen. ":""}${g.sub?"Each cell shows its junctions left to right (J1 J2 J3 J4; rows A–D have J1 J2 only). ":""}Files indexed from sDrive on ${esc(fmtD(DEV.scanned))} (${`<a href="${RESCAN}" target="_blank" rel="noopener">rescan now ↗</a>`} to refresh).</p>`}
   const stk=S.dmode==="stack";const sw=`<div class="seg dseg" role="tablist" aria-label="Die view"><button type="button" role="tab" data-dmode="map" aria-selected="${!stk}"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Die map</button><button type="button" role="tab" data-dmode="stack" aria-selected="${stk}"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Stack &amp; pillar${sel?` · ${esc(sel)}`:""}</button></div>`;
-  return `${head}<div class="dwrap"><section class="dmain">${sw}${stk?stackSec(s,sid,sel):sbar(c,t)+leg+mapHTML}</section><aside class="dside" id="dside">${sel?devPanel(sid,sel):samplePanel(s)}</aside></div>`}
+  return `${head}<div class="dwrap"><section class="dmain">${sw}${stk?stackSec(s,sid,sel):sbar(c,t)+legT+mapHTML+(hasT?tmrDist(sid,m&&!m.list?Object.keys(m.dev):devNames(sid)):"")}</section><aside class="dside" id="dside">${sel?devPanel(sid,sel):samplePanel(s)}</aside></div>`}
 function pillars(cfg,n,spc){cfg=String(cfg||"").toLowerCase();let sp=/far/.test(cfg)?0.85:/medium/.test(cfg)?0.6:0.42;if(spc)sp=0.3+0.6*Math.log(spc/150)/Math.log(2000/150);let P=[];
   const grid=(k,g)=>{const o=[];for(let i=0;i<k;i++)for(let j=0;j<k;j++)o.push([(i-(k-1)/2)*g,(j-(k-1)/2)*g]);return o};
   const ring=(k,r,c)=>{const o=c?[[0,0]]:[];for(let i=0;i<k;i++){const a=-Math.PI/2+i*2*Math.PI/k;o.push([r*Math.cos(a),r*Math.sin(a)])}return o};
@@ -748,8 +753,8 @@ function pillars(cfg,n,spc){cfg=String(cfg||"").toLowerCase();let sp=/far/.test(
   else if(n)P=ring(n,.6,0);
   if(!P.length)return "";const k=P.length,r=k>=16?.1:k>=9?.13:k>=5?.17:.24;
   return `<svg class="pl" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true">${P.map(([x,y])=>`<circle cx="${x.toFixed(3)}" cy="${y.toFixed(3)}" r="${r}"/>`).join("")}</svg>`}
-function devBtn(sid,n,sel,hl,big){const d=devGet(sid,n)||{st:"untested"};const f=devFiles(sid,n).length;const st=d.st||"untested";
-  return `<button type="button" class="dv${big?" big":""}${sel===n?" on":""}${hl&&hl!==st?" dim":""}${f?" hasf":""}" style="--c:var(${STV[st]||"--idle"})" data-dev="${esc(n)}" title="${esc(n+" · "+(STL[st]||st)+(d.cfg?" · "+d.cfg:""))}" aria-label="${esc(n+", "+(STL[st]||st)+(d.cfg?", "+d.cfg:"")+(f?", has files":""))}">${big?esc(n):(d.cfg?pillars(d.cfg,d.n,+d.sp||0)+(d.n>4?`<span class="pn">${d.n}</span>`:""):"")}</button>`}
+function devBtn(sid,n,sel,hl,big){const d=devGet(sid,n)||{st:"untested"};const TMv=tmrOf(sid);const f=devFiles(sid,n).length;const st=d.st||"untested";
+  return `<button type="button" class="dv${big?" big":""}${sel===n?" on":""}${hl&&hl!==st?" dim":""}${f?" hasf":""}" style="--c:var(${STV[st]||"--idle"})" data-dev="${esc(n)}" title="${esc(n+" · "+(STL[st]||st)+(d.cfg?" · "+d.cfg:"")+(TMv&&TMv[n]?" · TMR "+TMv[n].v+" %":""))}" aria-label="${esc(n+", "+(STL[st]||st)+(d.cfg?", "+d.cfg:"")+(f?", has files":""))}">${big?esc(n):(d.cfg?pillars(d.cfg,d.n,+d.sp||0)+(d.n>4?`<span class="pn">${d.n}</span>`:""):"")}${TMv&&S.dtmr!==false&&TMv[n]?`<span class="tmv">${Math.round(TMv[n].v)}</span>`:""}</button>`}
 const AOre=/auto.?osc|AOmap|synchroni/i;
 function sampleSlides(s){const sid=s._id;if(!/^stvo-/.test(sid)||!DEV||!DEV.files)return "";const FS=DEV.files[sid]||{};const seen=new Map();
   for(const [dev,es] of Object.entries(FS))for(const e of es)for(const [n,id] of (e.sl||[])){if(/^~\$/.test(n))continue;const r=seen.get(n);if(r){if(!r.devs.includes(dev))r.devs.push(dev)}else seen.set(n,{n,id,devs:[dev]})}
@@ -919,7 +924,8 @@ document.addEventListener("click",e=>{const dm=e.target.closest("[data-dmode]");
 document.addEventListener("click",e=>{const ds=e.target.closest("[data-dsel]");if(ds){S.dsel=ds.dataset.dsel.split("|");return}const b=e.target.closest("[data-dev]");if(b){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];S.dsel=[sid,b.dataset.dev];render();
     const sd=$("#dside");if(sd&&window.innerWidth<900)sd.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.closest("[data-dclose]")){S.dsel=null;render();return}
-  const h=e.target.closest("[data-hl]");if(h){S.dhl=S.dhl===h.dataset.hl?"":h.dataset.hl;render()}});
+  const h=e.target.closest("[data-hl]");if(h){S.dhl=S.dhl===h.dataset.hl?"":h.dataset.hl;render()}
+  if(e.target.closest("[data-tmrt]")){S.dtmr=S.dtmr===false;render()}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="devForm")return;e.preventDefault();const f=e.target,sid=f.dataset.sid,n=f.dataset.n;const nm=$("#dvName");if(nm){if(!nm.value.trim()){nm.focus();return}setName(nm.value.trim())}
   const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Saving…";
   const ok=await saveItem("dev",sid+"__"+n,{coll:"dev",id:sid+"__"+n,item:{st:$("#dvSt").value,note:$("#dvNote").value.trim()},by:myName()});
@@ -1029,6 +1035,18 @@ async function figSrc(id,f){const k=id+"/"+f;if(FIGURL[k])return FIGURL[k];const
 /* R(H) curves: one encrypted Firestore doc per sample (pdoc/rh_<sampleId>), built from the lab-PC .nc files; loaded when a device panel opens */
 const RH={};
 async function rhGet(sid){if(sid in RH)return RH[sid];RH[sid]=null;try{const {fs,db}=FB;const d=await fs.getDoc(fs.doc(db,"pdoc","rh_"+sid));if(d.exists())RH[sid]=await decB(CR.k,d.data())}catch(e){}return RH[sid]}
+function tmrOf(sid){const o=RH[sid];if(!o||!o.dev)return null;if(o._tm)return o._tm;const t={};for(const [n,l] of Object.entries(o.dev)){const ip=(l||[]).filter(c=>c.th>=45&&c.tmr!=null&&isFinite(c.tmr));if(ip.length)t[n]={v:+ip[ip.length-1].tmr,d:ip[ip.length-1].d}}return o._tm=t}
+function tmrDist(sid,names){const TT=tmrOf(sid);if(!TT)return "";const pts=names.filter(n=>TT[n]).map(n=>({n,v:TT[n].v}));if(pts.length<2)return "";
+  const vs=pts.map(p=>p.v).sort((a,b)=>a-b),med=vs.length%2?vs[(vs.length-1)/2]:(vs[vs.length/2-1]+vs[vs.length/2])/2,mean=vs.reduce((a,b)=>a+b,0)/vs.length;
+  const bw=vs[vs.length-1]>60?10:5,mx=Math.ceil((vs[vs.length-1]+.001)/bw)*bw,nb=Math.max(1,mx/bw),bins=Array.from({length:nb},()=>[]);pts.forEach(p=>bins[Math.min(nb-1,Math.floor(p.v/bw))].push(p.n));
+  const W=460,H=150,L=28,R=8,T=10,B=28,cm=Math.max(...bins.map(x=>x.length)),X=i=>L+i*(W-L-R)/nb,Y=c=>T+(1-c/cm)*(H-T-B);
+  const yt=[...new Set([0,Math.ceil(cm/2),cm])];
+  return `<section class="tmrd"><div class="lbl">TMR distribution <span class="note">${pts.length} of ${names.length} devices with an in-plane R(H) · latest run per device</span></div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of TMR, ${pts.length} devices, median ${med.toFixed(0)} percent"><g font-size="10.5" fill="#5b6070">${yt.map(c=>`<line x1="${L}" x2="${W-R}" y1="${Y(c)}" y2="${Y(c)}" stroke="#e3e6ee"/><text x="${L-5}" y="${Y(c)+4}" text-anchor="end">${c}</text>`).join("")}
+  ${bins.map((d,i)=>d.length?`<rect x="${X(i)+1.5}" y="${Y(d.length)}" width="${(W-L-R)/nb-3}" height="${H-B-Y(d.length)}" rx="2" fill="#1d2a6b"><title>${i*bw}–${(i+1)*bw} %: ${d.length} device${d.length>1?"s":""} (${esc(d.join(", "))})</title></rect>`:"").join("")}
+  ${Array.from({length:nb+1},(_,i)=>i).filter(i=>nb<=12||i%2===0).map(i=>`<text x="${X(i)}" y="${H-B+13}" text-anchor="middle">${i*bw}</text>`).join("")}
+  <line x1="${L+med/mx*(W-L-R)}" x2="${L+med/mx*(W-L-R)}" y1="${T-4}" y2="${H-B}" stroke="#c2185b" stroke-width="1.6" stroke-dasharray="4 3"/><text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">TMR (%) · bin ${bw} %</text></g></svg>
+  <div class="rhm">Median <b>${med.toFixed(1)} %</b> (magenta line) · mean ${mean.toFixed(1)} % · range ${vs[0].toFixed(1)}–${vs[vs.length-1].toFixed(1)} %. Hover a bar to see its devices. TMR = (R<sub>max</sub>−R<sub>min</sub>)/R<sub>min</sub> of the latest in-plane R(H); a low value can also mean the sweep did not saturate.</div></section>`}
 function rhSvg(c){const W=460,H=230,L=46,R=10,T=10,B=34;const xs=c.H,ys=c.R;let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const py=(y1-y0)*.06||1;y0-=py;y1+=py;
   const X=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0||1))*(H-T-B),h=Math.floor(xs.length/2)||xs.length;
   const path=(a,b)=>xs.slice(a,b).map((v,i)=>(i?"L":"M")+X(v).toFixed(1)+" "+Y(ys[a+i]).toFixed(1)).join("");
