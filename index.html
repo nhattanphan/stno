@@ -1025,7 +1025,10 @@ document.addEventListener("input",e=>{if(e.target.id==="cq"){S.cq=e.target.value
 let PDFJS=null;const PCACHE={};const PV={doc:null,zoom:1,id:"",io:null,tok:0};
 function loadPdfjs(){return PDFJS||(PDFJS=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
   s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib)};s.onerror=()=>{PDFJS=null;rej(new Error("the PDF viewer could not load"))};document.head.appendChild(s)}))}
-async function getPdf(id,onp){if(PCACHE[id])return PCACHE[id];const r=await fetch("pdf/"+encodeURIComponent(id)+".bin");if(!r.ok)throw new Error("file not found ("+r.status+")");
+/* PDFs added after the key change live encrypted in Firestore phist/pdf_<id>_<k> (≤600 kB plaintext per chunk); figures in phist/fig_<id>_<nn> */
+async function fsBlob(name){const {fs,db}=FB;const d=await fs.getDoc(fs.doc(db,"phist",name));if(!d.exists())return null;const x=d.data();return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(x.iv)},CR.k,ub(x.ct)))}
+async function pdfFS(id,onp){const parts=[];let n=0;for(let k=0;k<64;k++){const b=await fsBlob("pdf_"+id+"_"+k);if(!b)break;parts.push(b);n+=b.length;if(onp)onp(n,0)}if(!parts.length)return null;const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+async function getPdf(id,onp){if(PCACHE[id])return PCACHE[id];const r=await fetch("pdf/"+encodeURIComponent(id)+".bin");if(!r.ok){const f=await pdfFS(id,onp).catch(()=>null);if(f)return PCACHE[id]=f;throw new Error("file not found ("+r.status+")")}
   const len=+r.headers.get("content-length")||0;let buf;
   if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(onp)onp(n,len)}buf=new Uint8Array(n);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}}
   else buf=new Uint8Array(await r.arrayBuffer());
@@ -1044,7 +1047,7 @@ async function layoutPdf(){const doc=PV.doc;if(!doc)return;const box=$("#pvPages
   box.scrollTop=keep*box.scrollHeight;pvPage()}
 /* Figures: cut out of each PDF offline (caption-anchored, rendered at 170 dpi), stored encrypted in figs/<pdf>/<nn>.bin */
 const FIGURL={};
-async function figSrc(id,f){const k=id+"/"+f;if(FIGURL[k])return FIGURL[k];const r=await fetch("figs/"+encodeURIComponent(id)+"/"+f+".bin");if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
+async function figSrc(id,f){const k=id+"/"+f;if(FIGURL[k])return FIGURL[k];const r=await fetch("figs/"+encodeURIComponent(id)+"/"+f+".bin");if(!r.ok){const fb=await fsBlob("fig_"+id+"_"+f).catch(()=>null);if(fb)return FIGURL[k]=URL.createObjectURL(new Blob([fb],{type:"image/webp"}));throw new Error(r.status)}const b=new Uint8Array(await r.arrayBuffer());
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},CR.k,b.subarray(12));return FIGURL[k]=URL.createObjectURL(new Blob([pt],{type:"image/webp"}))}
 /* R(H) curves: one encrypted Firestore doc per sample (pdoc/rh_<sampleId>), built from the lab-PC .nc files; loaded when a device panel opens */
 const RH={};
