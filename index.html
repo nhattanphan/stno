@@ -43,7 +43,7 @@ h1 .brand span{font-weight:800;letter-spacing:-.05em}
 h1 span,.lt span{background:linear-gradient(90deg,#EF8A6C 0%,#1E92FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .eyebrow{font:600 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--navy);margin-bottom:8px}
 .who{color:var(--muted);font-size:14.5px;margin-top:6px}
-.hbtns{display:flex;flex-wrap:wrap;gap:8px}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px}.btn.visio{color:#1b7a3d;border-color:rgba(27,122,61,.35)}.btn.visio[hidden]{display:none}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:10px;padding:8px 14px;font:600 14px var(--body);text-decoration:none;cursor:pointer;white-space:nowrap}
@@ -520,7 +520,7 @@ nav.tabs{overflow:hidden;gap:2px;margin:0;justify-content:stretch;-webkit-mask-i
     <div>
       <div class="eyebrow">Laboratoire Albert Fert / STNO</div><h1><a class="brand" href="#overview" id="homeLink" aria-label="LAF STNO Hub, home">LAF STNO<span>Hub</span></a></h1>
     </div>
-    <div class="hbtns"><a class="btn" href="drive.html" aria-label="Backup files on Google Drive (when sDrive is down)"><svg class="ic" aria-hidden="true"><use href="#i-lifebuoy"/></svg><span class="bl">Backup files</span></a><a class="btn primary" id="driveRoot" href="#" target="_blank" rel="noopener" aria-label="sDrive folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="bl">sDrive ↗</span></a></div>
+    <div class="hbtns"><a class="btn visio" id="visioBtn" href="#" target="_blank" rel="noopener" hidden aria-label="Join the team video meeting (Visio)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg><span class="bl">Meeting ↗</span></a><a class="btn" href="drive.html" aria-label="Backup files on Google Drive (when sDrive is down)"><svg class="ic" aria-hidden="true"><use href="#i-lifebuoy"/></svg><span class="bl">Backup files</span></a><a class="btn primary" id="driveRoot" href="#" target="_blank" rel="noopener" aria-label="sDrive folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="bl">sDrive ↗</span></a></div>
   </div>
 </header>
 <div class="tabbar"><div class="wrap">
@@ -590,7 +590,7 @@ function render(){
   if(MODE==="project"&&v==="die"){const s=S.samples.find(x=>x._id===(location.hash.match(/^#die-(.+)$/)||[])[1]);if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
   const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",phList().length);
-  const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;
+  const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;const vb=$("#visioBtn");if(vb){if(drive("visio")){vb.href=drive("visio");vb.hidden=false}else vb.hidden=true}
   const el=$("#view");if(!S.base){el.innerHTML=`<div class="empty">Loading…</div>`;return}
   const keep={};["chatIn","chatName","dvNote","dvSt"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
   const ae=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.id,sel=ae&&document.activeElement.selectionStart;
