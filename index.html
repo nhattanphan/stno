@@ -535,7 +535,7 @@ nav.tabs{overflow:hidden;gap:2px;margin:0;justify-content:stretch;-webkit-mask-i
     <div>
       <div class="eyebrow">Laboratoire Albert Fert / STNO</div><h1><a class="brand" href="#overview" id="homeLink" aria-label="LAF STNO Hub, home">LAF STNO<span>Hub</span></a></h1>
     </div>
-    <div class="hbtns"><a class="btn visio" id="visioBtn" href="#meet" aria-label="Meeting room: video, chat and shared files"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg><span class="bl">Meeting</span></a><a class="btn primary" id="driveRoot" href="#" target="_blank" rel="noopener" aria-label="sDrive folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="bl">sDrive ↗</span></a></div>
+    <div class="hbtns"><a class="btn visio" id="visioBtn" href="#meet" aria-label="Meeting room: video, chat and shared files"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg><span class="bl">Meeting</span></a><a class="btn" href="drive.html" aria-label="Backup files on Google Drive (when sDrive is down)"><svg class="ic" aria-hidden="true"><use href="#i-lifebuoy"/></svg><span class="bl">Backup files</span></a><a class="btn primary" id="driveRoot" href="#" target="_blank" rel="noopener" aria-label="sDrive folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="bl">sDrive ↗</span></a></div>
   </div>
 </header>
 <div class="tabbar"><div class="wrap">
@@ -1424,8 +1424,8 @@ const isAdmin=u=>!!u&&ADMINS.includes(String(u.email||"").toLowerCase());
 async function startLive(){try{const {fs,auth,db}=await fbInit();
   if(!isAdmin(auth.currentUser)){lockOut();return}drawAcct();
   LV.fs=fs;LV.db=db;LV.on=true;LV.err="";
-  const sub=(col,n,key)=>fs.onSnapshot(fs.query(fs.collection(LV.db,col),fs.orderBy("t","desc"),fs.limit(n)),async snap=>{const out=[];for(const d of snap.docs){const x=d.data();try{out.push({id:d.id,t:tms(x),...(await decB(CR.k,x))})}catch(e){}}LV[key]=out;drawLive()},()=>{LV.err="offline";drawLive()});
-  sub("updates",30,"updates");sub("chat",80,"chat");mtSub();
+  const sub=(col,n,key)=>fs.onSnapshot(fs.query(fs.collection(LV.db,col),fs.orderBy("t","desc"),fs.limit(n)),async snap=>{const out=[];for(const d of snap.docs){const x=d.data();try{out.push({id:d.id,t:tms(x),...(await decB(CR.k,x))})}catch(e){}}LV[key]=key==="chat"?out.filter(m=>m.t>=dayStart()):out;drawLive()},()=>{LV.err="offline";drawLive()});
+  sub("updates",30,"updates");sub("chat",200,"chat");mtSub();chatPurge();setInterval(chatPurge,10*60e3);
   fs.onSnapshot(fs.collection(LV.db,"items"),async snap=>{const it={};for(const d of snap.docs){const x=d.data();try{it[d.id]={t:tms(x),...(await decB(CR.k,x))}}catch(e){}}LV.items=it;merge();render()},()=>{LV.err="offline";drawLive()});
   drawLive()}catch(e){LV.err="offline";drawLive()}}
 async function livePost(col,obj){if(!LV.on){toast("Not connected yet. Try again in a few seconds.");return false}const {addDoc,collection,serverTimestamp}=LV.fs;try{await addDoc(collection(LV.db,col),{t:serverTimestamp(),...(await encB(CR.k,obj))});return true}catch(e){toast("Could not save");return false}}
@@ -1442,6 +1442,16 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 setInterval(()=>{if($("#chatList"))drawLive()},60000);
 
 
+
+/* chat is wiped every day: only today's messages are shown, and older ones (plus their file chunks) are deleted
+   by whichever team member opens the site first. Needs delete permission on "chat" and on "phist/mf_*" in the rules. */
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+let purging=false;
+async function chatPurge(){if(purging||!LV.on||!LV.fs.where)return;purging=true;const fs=LV.fs;
+  try{const snap=await fs.getDocs(fs.query(fs.collection(LV.db,"chat"),fs.where("t","<",fs.Timestamp.fromMillis(dayStart()))));
+    for(const d of snap.docs){try{const m=await decB(CR.k,d.data());if(m.kind==="file")for(let i=0;i<(m.n||0);i++)await fs.deleteDoc(fs.doc(LV.db,"phist",`mf_${m.fid}_${i}`))}catch(e){}
+      try{await fs.deleteDoc(fs.doc(LV.db,"chat",d.id))}catch(e){}}}catch(e){}
+  purging=false;if(LV.chat.some(m=>m.t<dayStart())){LV.chat=LV.chat.filter(m=>m.t>=dayStart());drawLive()}}
 /* ---------- Meeting tab: Visio link + live chat + shared files + follow-me (all encrypted with the hub key) ----------
    chat messages  -> Firestore "chat" (text, or {kind:"file"|"pdf"})
    file contents  -> Firestore "phist" docs "mf_<fid>_<i>" (AES-GCM ciphertext split in ~600 kB chunks; never listened to as a collection)
@@ -1495,7 +1505,7 @@ function msgBody(m){if(m.kind==="file")return `<button type="button" class="fchi
   return esc(m.text).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
 function vMeet(){mtSub();const v=drive("visio");const files=LV.chat.filter(m=>m.kind==="file"||m.kind==="pdf");const pdfs=(S.refs||[]).filter(r=>r.pdfx);
   setTimeout(()=>{mtCtl();drawLive()},0);
-  return `<section class="mtop card"><div><div class="eyebrow">Team meeting</div><div class="mth">Meeting room</div><p class="note">Video runs in Visio (new tab). Chat, files and the presenter's screen stay here.</p></div>
+  return `<section class="mtop card"><div><div class="eyebrow">Team meeting</div><div class="mth">Meeting room</div><p class="note">Video runs in Visio (new tab). Chat, files and the presenter's screen stay here. Chat and shared files are cleared every night at midnight.</p></div>
   <div class="mtbtns">${v?`<a class="btn primary" href="${esc(v)}" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg>Join video ↗</a>`:""}<span class="live" id="liveSt"><span class="d"></span><span>connecting…</span></span></div>
   <div class="mtctl" id="mtCtl"></div></section>
   <div class="mgrid"><section class="card mchat"><h3>Chat</h3><div class="chat" id="chatList" aria-live="polite"></div>
