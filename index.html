@@ -506,6 +506,7 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
 @keyframes mtb{50%{opacity:.35}}
 @media (max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}.mtop{grid-template-columns:1fr}.mchat .chat{height:46vh}}
 @media (max-width:600px){#mtPill{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:600px){.hbtns .bkp .bl{display:inline;font-size:13px}.hbtns .bkp .bx{display:none}.hbtns .bkp{gap:4px;padding-inline:8px!important}h1 .brand{white-space:nowrap}}@media (max-width:360px){.hbtns .bkp .bl{display:none}}
 /* mobile: tab bar docked at the bottom like an app */
 @media (max-width:600px){
 .tabbar{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:30;padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(246,246,247,.94);box-shadow:0 -6px 20px rgba(21,23,28,.08)}
@@ -535,7 +536,7 @@ nav.tabs{overflow:hidden;gap:2px;margin:0;justify-content:stretch;-webkit-mask-i
     <div>
       <div class="eyebrow">Laboratoire Albert Fert / STNO</div><h1><a class="brand" href="#overview" id="homeLink" aria-label="LAF STNO Hub, home">LAF STNO<span>Hub</span></a></h1>
     </div>
-    <div class="hbtns"><a class="btn visio" id="visioBtn" href="#meet" aria-label="Meeting room: video, chat and shared files"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg><span class="bl">Meeting</span></a><a class="btn" href="drive.html" aria-label="Backup files on Google Drive (when sDrive is down)"><svg class="ic" aria-hidden="true"><use href="#i-lifebuoy"/></svg><span class="bl">Backup files</span></a><a class="btn primary" id="driveRoot" href="#" target="_blank" rel="noopener" aria-label="sDrive folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="bl">sDrive ↗</span></a></div>
+    <div class="hbtns"><a class="btn visio" id="visioBtn" href="#meet" aria-label="Meeting room: video, chat and shared files"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg><span class="bl">Meeting</span></a><a class="btn bkp" href="drive.html" aria-label="Backup files on Google Drive (when sDrive is down)"><svg class="ic" aria-hidden="true"><use href="#i-lifebuoy"/></svg><span class="bl">Backup<span class="bx"> files</span></span></a><a class="btn primary" id="driveRoot" href="#" target="_blank" rel="noopener" aria-label="sDrive folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="bl">sDrive ↗</span></a></div>
   </div>
 </header>
 <div class="tabbar"><div class="wrap">
