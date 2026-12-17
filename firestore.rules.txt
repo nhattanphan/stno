@@ -16,10 +16,10 @@ service cloud.firestore {
     // the team data key: written once at setup, then read-only
     match /hub/key { allow read: if team(); allow create: if team() && !exists(/databases/$(database)/documents/hub/key); }
     match /updates/{id} { allow read, delete: if team(); allow create, update: if team() && okEntry(); }
-    match /chat/{id} { allow read: if team(); allow create, update: if team() && okEntry(); }
+    match /chat/{id} { allow read, delete: if team(); allow create, update: if team() && okEntry(); }
     match /items/{id} { allow read: if team(); allow create, update: if team() && okEntry(); }
     match /pdoc/{id} { allow read: if team(); allow create, update: if team() && okSized(900000); }
-    match /phist/{id} { allow read: if team(); allow create, update: if team() && okSized(900000); }
+    match /phist/{id} { allow read: if team(); allow create, update: if team() && okSized(900000); allow delete: if team() && id.matches('mf_.*'); }
     match /pcom/{id} { allow read: if team(); allow create, update: if team() && okEntry(); }
     match /plock/{id} { allow read: if team(); allow create, update: if team() && okSized(2000); }
   }
