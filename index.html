@@ -1629,15 +1629,23 @@ async function dxLoad(){DX.loading=true;try{const {fs,db}=FB;const ix=await fs.g
    ignoring separators, e.g. G3J4 = G3-J4 = G3_J4); Veeco-only devices stay out of the map and counts but open from the candidate list. */
 const dxKey=n=>{const m=String(n).toUpperCase().replace(/[^A-Z0-9]/g,"").match(/([A-I])([1-6])J?([1-4])$/);return m?m[1]+m[2]+m[3]:null};
 DX.ve={};DX.alias={};
-function dxApply(){if(!DEV||!DX.maps||DX.applied===DEV)return;DX.applied=DEV;DX.ve={};DX.alias={};
-  for(const [sid,nm] of Object.entries(DX.maps)){const old=DEV.maps[sid];
+/* If the import made a new sample for a die that already had one (name not recognised), the Veeco data goes onto the old sample
+   (same die code, a VB01 or spin-diode sample with its own map) and the new card is hidden. */
+DX.own={};
+function dxFindOld(sid){const D=sid.split("-").pop().toUpperCase();if(!/^[A-M][A-O]$/.test(D))return null;const tok=new RegExp("(^|[^A-Za-z])"+D+"([^A-Za-z]|$)","i");
+  const C=(S.samples||[]).filter(x=>x._id!==sid&&!(x._id in DX.maps)&&DEV.maps[x._id]&&tok.test([x.name,x._id,x.subtitle].join(" "))&&(/vb\W?0?1/i.test([x.name,x._id,x.subtitle].join(" "))||x.project==="sd"));return C.length===1?C[0]._id:null}
+function dxApply(){if(!DEV||!DX.maps||DX.applied===DEV)return;DX.applied=DEV;DX.ve={};DX.alias={};DX.own={};
+  for(const sid of Object.keys(DX.maps))if(!DEV.maps[sid]){const o=dxFindOld(sid);if(o)DX.own[sid]=o}
+  for(const [sid0,nm] of Object.entries(DX.maps)){const sid=DX.own[sid0]||sid0;const old=DEV.maps[sid];
     if(!old){const m={...nm,dev:{},fresh:true};for(const [n,d] of Object.entries(nm.dev))m.dev[n]={...d,st:dxSt(d)};DEV.maps[sid]=m;continue}
     const idx={};for(const n of Object.keys(old.dev||{})){const k=dxKey(n);if(k&&!idx[k])idx[k]=n}
     const ve=DX.ve[sid]={},al=DX.alias[sid]={};
     for(const [n,d] of Object.entries(nm.dev)){const {row,col,sub,vst,...vf}=d;const on=idx[dxKey(n)];
       if(on){const o=old.dev[on];for(const [k,v] of Object.entries(vf))if(o[k]==null)o[k]=v;al[n]=on}else ve[n]={...d,st:dxSt(d)}}
     old.sum=nm.sum}}
-rhGet=(o=>async function(sid){const had=sid in RH;const r=await o(sid);if(!had&&r&&r.dev&&DX.alias[sid])for(const [n,on] of Object.entries(DX.alias[sid]))if(n!==on&&r.dev[n]){r.dev[on]=[...r.dev[n],...(r.dev[on]||[])];delete r.dev[n]}return r})(rhGet);
+rhGet=(o=>async function(sid){const had=sid in RH;let r=await o(sid);
+  const src=Object.keys(DX.own).find(k=>DX.own[k]===sid);if(!had&&src){try{const {fs,db}=FB;const d=await fs.getDoc(fs.doc(db,"pdoc","rh_"+src));if(d.exists()){const v=await decB(CR.k,d.data());if(!r||!r.dev){r={any:1,dev:{}};RH[sid]=r}
+    for(const [n,L] of Object.entries(v.dev||{})){const V=L.filter(c=>c.src);if(V.length)r.dev[n]=[...V,...(r.dev[n]||[]).filter(c=>!c.src)]}}}catch(e){}}if(!had&&r&&r.dev&&DX.alias[sid])for(const [n,on] of Object.entries(DX.alias[sid]))if(n!==on&&r.dev[n]){r.dev[on]=[...r.dev[n],...(r.dev[on]||[])];delete r.dev[n]}return r})(rhGet);
 devGet=(o=>function(sid,n){const r=o(sid,n);if(r)return r;const v=DX.ve&&DX.ve[sid]&&DX.ve[sid][n];if(!v)return r;const it=LV.items["dev__"+sid+"__"+n];return it&&!it.del?{...v,...it.item,_by:it.by,_t:it.t}:v})(devGet);
 async function dxImport(file){const say=t=>{const e=document.getElementById("dxUp");if(e)e.textContent=t};
   try{say("Reading…");const raw=new Uint8Array(await file.arrayBuffer());const txt=raw[0]===0x1f&&raw[1]===0x8b?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(raw);
@@ -1664,7 +1672,7 @@ function dxCand(sid){const m=DEV&&DEV.maps[sid];if(!m||!m.sum)return "";const L=
    ${L.length?`<div class="dxgrid">${L.map(([n,d],i)=>{const nn=(DX.alias[sid]||{})[n]||n;const c=o&&o.dev&&((o.dev[n]||[]).find(x=>x.src)||(o.dev[nn]||[]).find(x=>x.src));const st=devGet(sid,nn)||d;return `<button type="button" class="dxcard t${d.tier}" data-dev="${esc(nn)}">${dxMini(c)}<span class="dxh"><span class="dxr">#${i+1}</span><b>${esc(n)}</b><span class="dxt">${d.tier}</span>${st.st&&st.st!=="untested"&&!m.fresh&&nn in m.dev?`<span class="note">${esc(STL[st.st]||st.st)} at LAF</span>`:""}</span><span class="note">TMR<sub>corr</sub> ${dxF(d.tmrc)} % · θ₀ ${dxF(d.thu)}/${dxF(d.thd)}° · R₀ ${dxF(d.r0/1000,2)} kΩ · score ${dxF(d.sc)}</span>${d.fails&&d.fails.length?`<span class="note dxm">misses: ${esc(d.fails[0])}</span>`:""}</button>`}).join("")}</div>`:`<div class="empty">No device passes five of the six criteria on this die.</div>`}</section>`}
 const dxCSS=document.createElement("style");dxCSS.textContent=`.dxc{margin:14px 0}.dxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.dxcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px;border:1px solid #dfe3ec;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit;min-width:0}.dxcard:hover{border-color:#c2185b}.dxcard svg{width:100%;height:80px}.dxh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dxt{font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#1d2a6b;color:#fff}.tB .dxt{background:#8a8d94}.dxm{color:#a0522d}.dxr{font-size:12px;font-weight:700;color:#c2185b}.dxcard .note{font-size:12px;line-height:1.35}`;document.head.appendChild(dxCSS);
 /* imported dies come first on Samples (EN, DM, IO, IN, FN order of the import) */
-function dxTop(){if(!DX.maps)return;const ids=Object.keys(DX.maps);for(const x of S.samples||[]){const i=ids.indexOf(x._id);if(i>=0)x.order=-100+i}}
+function dxTop(){if(!DX.maps)return;const ids=Object.keys(DX.maps).map(k=>DX.own[k]||k);if(S.samples)S.samples=S.samples.filter(x=>!(x._id in DX.own));for(const x of S.samples||[]){const i=ids.indexOf(x._id);if(i>=0)x.order=-100+i}}
 merge=(o=>function(){o.apply(this,arguments);dxTop()})(merge);
 render=(o=>function(){try{if(ACCESS==="admin"&&CR.k&&FB&&!DX.maps&&!DX.loading)dxLoad();dxApply();dxTop()}catch(e){console.warn("die maps",e)}return o.apply(this,arguments)})(render);
 vSamples=(o=>function(){const h=o.apply(this,arguments);if(ACCESS!=="admin")return h;return h.replace('<div class="row">',`<div class="row"><label class="btn ghost" title="Add or update dies from a die-data file (device map, R(H), candidates)">Import die data<input type="file" id="dxFile" accept=".gz,.json" hidden></label><span class="note" id="dxUp"></span>`)})(vSamples);
