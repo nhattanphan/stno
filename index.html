@@ -579,7 +579,7 @@ function fmtD(s,noYear){const [y,m,d]=String(s||"").split("-");if(!m)return esc(
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 let ACCESS=null; /* "admin" (team account, sees everything) or "guest" (Learn and Papers only) */
 const ADMINS=["nhat-tan.phan@cnrs-thales.fr","vincent.cros@cnrs-thales.fr","romain.lebrun@cnrs.fr"];
-function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");if(ACCESS==="guest")return v==="papers"?"papers":"learn";return ["overview","samples","die","wafer","meetings","talks","learn","papers","files","p","code","photos","meet"].includes(v)?v:"overview"}
+function view(){const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");if(ACCESS==="guest")return v==="papers"?"papers":"learn";return ["overview","samples","die","meetings","talks","learn","papers","files","p","code","photos","meet"].includes(v)?v:"overview"}
 function drive(k){return (S.config&&S.config[k])||""}
 function myName(){try{return localStorage.getItem("lafhub_name")||""}catch(e){return ""}}
 function setName(n){if(n)try{localStorage.setItem("lafhub_name",n)}catch(e){}}
@@ -602,7 +602,7 @@ function merge(){if(!S.base)return;
 function render(){
   const v=view();const nav=$("nav.tabs"),sig=(ACCESS||"")+MODE+"|"+S.projects.map(p=>p.key).join(",");if(nav.dataset.sig!==sig){nav.innerHTML=navHTML();nav.dataset.sig=sig}
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===MODE)));
-  let act=v==="die"||v==="wafer"?"samples":v==="talks"?"meetings":(v==="learn"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act="p-"+pkey();
+  let act=v==="die"?"samples":v==="talks"?"meetings":(v==="learn"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act="p-"+pkey();
   if(MODE==="project"&&v==="die"){const s=S.samples.find(x=>x._id===(location.hash.match(/^#die-(.+)$/)||[])[1]);if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
   const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",phList().length);
@@ -610,14 +610,13 @@ function render(){
   const el=$("#view");if(!S.base){el.innerHTML=`<div class="empty">Loading…</div>`;return}
   const keep={};["chatIn","chatName","dvNote","dvSt"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
   const ae=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.id,sel=ae&&document.activeElement.selectionStart;
-  el.innerHTML=({wafer:()=>typeof vWafer==="function"?vWafer():`<div class="empty">Loading…</div>`,meet:vMeet,photos:vPhotos,code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,learn:vLearn,papers:vPapers,files:vFiles})[v]();
+  el.innerHTML=({meet:vMeet,photos:vPhotos,code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,learn:vLearn,papers:vPapers,files:vFiles})[v]();
   if(MOD&&(v==="learn"||v==="papers"||(v==="p"&&psub())))try{MOD.mount(el)}catch(x){}
   if(v==="die"&&DEV){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1],s=S.samples.find(x=>x._id===sid);if(s&&stackOf(s))mountStack(s,sid,S.dsel&&S.dsel[0]===sid?S.dsel[1]:null)}
   for(const[id,val] of Object.entries(keep)){const e=document.getElementById(id);if(e)e.value=val}
   if(ae){const e=document.getElementById(ae);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
   if(v==="talks"){const t=document.getElementById("talks-sec");if(t)setTimeout(()=>t.scrollIntoView(),0)}
   if(v==="photos")phHydrate(el);
-  if(v==="wafer"&&typeof mountWafer==="function")mountWafer();
   if(/^(papers|learn)$/.test(v)||(v==="p"&&/papers|learn/.test(location.hash))){const go=()=>{try{loadPdfjs().catch(()=>{PDFJS=null});fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js").catch(()=>{})}catch(e){}};setTimeout(go,1500)} /* warm up the PDF reader while the list is read */
   drawLive()}
 
@@ -736,7 +735,7 @@ function sCard(s){const {c,t}=sampleCounts(s);const has=DEV&&DEV.maps[s._id];con
    <h3>${esc(s.name)}</h3>${s.subtitle?`<div class="sub">${esc(s.subtitle)}</div>`:""}</div></a>${cardBar(c,t)}</article>`}
 function vSamples(){
   const L=S.samples.filter(s=>S.sf==="all"||s.project===S.sf).sort((a,b)=>(a.order||99)-(b.order||99));
-  return `<section class="ptitle"><div><h2>Samples<span class="cn">${S.samples.length}</span></h2><p>One card per die. Open a die to see its layout; click a device for its status and its measurement files on sDrive.${DEV&&DEV.scanned?` File list from sDrive updated ${esc(fmtD(DEV.scanned))}; press Rescan to refresh it.`:""}</p></div><div class="row"><a class="btn" href="#wafer">VB01-23 wafer atlas</a>${rescanBtn()}${addBtn("samples","Add a sample")}</div></section>
+  return `<section class="ptitle"><div><h2>Samples<span class="cn">${S.samples.length}</span></h2><p>One card per die. Open a die to see its layout; click a device for its status and its measurement files on sDrive.${DEV&&DEV.scanned?` File list from sDrive updated ${esc(fmtD(DEV.scanned))}; press Rescan to refresh it.`:""}</p></div><div class="row">${rescanBtn()}${addBtn("samples","Add a sample")}</div></section>
   <div class="tools">${pjChips("sf")}</div>
   ${L.length?`<div class="dgrid">${L.map(sCard).join("")}</div>`:`<div class="empty">No samples for this project.</div>`}`}
 
@@ -1145,13 +1144,13 @@ function rhSvg(c){const W=460,H=230,L=46,R=10,T=10,B=34;const xs=c.H,ys=c.R;let 
   const path=(a,b)=>xs.slice(a,b).map((v,i)=>(i?"L":"M")+X(v).toFixed(1)+" "+Y(ys[a+i]).toFixed(1)).join("");
   const tk=(a,b,n)=>{const st=(b-a)/n;return Array.from({length:n+1},(_,i)=>a+i*st)};const f=v=>Math.abs(v)>=100?v.toFixed(0):v.toFixed(1);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="R(H) curve"><g font-size="11" fill="#5b6070">${tk(x0,x1,4).map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" stroke="#e3e6ee"/><text x="${X(v)}" y="${H-B+14}" text-anchor="middle">${f(v)}</text>`).join("")}${tk(y0,y1,4).map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e6ee"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${f(v)}</text>`).join("")}
-  <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">μ0H (mT) · ${c.any?"":c.th>=45?"in-plane ":"out-of-plane "}(θ = ${c.th}°)</text><text transform="translate(11 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">R (Ω)</text></g>
+  <text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">μ0H (mT) · ${c.src?esc(c.src)+" (from the Veeco image, 1 mT = 10 Oe)":`${c.any?"":c.th>=45?"in-plane ":"out-of-plane "}(θ = ${c.th}°)`}</text><text transform="translate(11 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">R (Ω)</text></g>
   <path d="${path(0,h)}" fill="none" stroke="#1b2a5c" stroke-width="1.8"/><path d="${path(h,xs.length)}" fill="none" stroke="#c8007a" stroke-width="1.6" stroke-dasharray="5 3"/></svg>`}
 function rhDraw(box,list,k){const c=list[k];box.querySelectorAll(".rhc button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===k)));
   box.querySelector(".rhp").innerHTML=rhSvg(c);box.querySelector(".rhm").innerHTML=`${esc(c.d)} · R<sub>min</sub> <b>${c.rp} Ω</b> · R<sub>max</sub> <b>${c.rap} Ω</b>${c.tmr==null?"":c.any||c.th>=45?` · TMR <b>${c.tmr} %</b>`:` · ΔR/R ${c.tmr} %`} · ${c.n} points · solid: first sweep, dashed: return<br><span style="word-break:break-all">${esc(c.f)}</span>`}
 function rhLoad(){document.querySelectorAll(".rhbox[data-rh]:not([data-done])").forEach(async box=>{box.dataset.done=1;const [sid,n]=box.dataset.rh.split("|");const o=await rhGet(sid);const list=o&&o.dev&&o.dev[n];
   if(!list||!list.length){box.hidden=true;return}box.hidden=false;
-  box.innerHTML=`<div class="lbl">R(H) curves <span class="note">${list.length} measurement${list.length>1?"s":""}${o.built?" · lab PC, "+esc(o.built):""}</span></div><div class="rhc">${list.map((c,i)=>`<button type="button" data-k="${i}">${esc(c.any?c.d.replace(/ · θ.*$/,"").slice(2):c.d.slice(5))} · ${c.any?"θ "+c.th+"°":c.th>=45?"IP":"OOP"}${(c.any||c.th>=45)&&c.tmr!=null?" · "+c.tmr+"%":""}</button>`).join("")}</div><div class="rhp"></div><div class="rhm"></div>`;
+  box.innerHTML=`<div class="lbl">R(H) curves <span class="note">${list.length} measurement${list.length>1?"s":""}${o.built?" · lab PC, "+esc(o.built):""}</span></div><div class="rhc">${list.map((c,i)=>`<button type="button" data-k="${i}">${c.src?esc(c.src):`${esc(c.any?c.d.replace(/ · θ.*$/,"").slice(2):c.d.slice(5))} · ${c.any?"θ "+c.th+"°":c.th>=45?"IP":"OOP"}`}${(c.any||c.th>=45)&&c.tmr!=null?" · "+c.tmr+"%":""}</button>`).join("")}</div><div class="rhp"></div><div class="rhm"></div>`;
   box.querySelectorAll(".rhc button").forEach(b=>b.onclick=()=>rhDraw(box,list,+b.dataset.k));let k=list.map(c=>c.any||c.th>=45).lastIndexOf(true);rhDraw(box,list,k<0?list.length-1:k)})}
 function semLoad(){document.querySelectorAll("img[data-sem]:not([src])").forEach(async i=>{try{i.src=await figSrc("stvo-sem",i.dataset.sem)}catch(x){i.closest("figure").hidden=true}})}
 function pvTab(t){document.querySelectorAll("[data-pvtab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pvtab===t)));$("#pvTocL").hidden=t!=="toc";$("#pvFigL").hidden=t!=="figs";PV.tab=t;if(t==="figs")figLazy()}
@@ -1613,264 +1612,52 @@ fetch("data.enc.json",{cache:"no-store"}).then(r=>r.json()).then(async e=>{ENC=e
   lockScreen()}).catch(()=>{$("#view").innerHTML='<div class="empty">Could not load the data.</div>'});
 </script>
 <script>
-/* ---------- VB01-23 wafer atlas (#wafer) ----------
-   Data: one gzip-compressed JSON bundle (kind "wafer-atlas") encrypted with the team key, stored in Firestore:
-   pdoc/wf_vb0123 = encB({kind:"wafer",n,iv,size,date}) and phist/wf_vb0123_<i> = ciphertext chunks (≤600 kB).
-   Team members update it with "Update data" (file picked in the browser, encrypted here). Nothing of it goes into git. */
-document.head.insertAdjacentHTML("beforeend",`<style id="wfcss">
-.wf h2{margin:0}.wf .sec{margin-top:26px}.wf .kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
-.wf .kp div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.wf .kp b{display:block;font:700 clamp(20px,2.4vw,28px)/1.1 var(--display)}.wf .kp span{font-size:12.5px;color:var(--muted)}
-@media(max-width:820px){.wf .kp{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.wf .stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:900px){.wf .stage{grid-template-columns:minmax(0,1fr)}}
-.wf #wfHost{position:relative;height:min(62vh,540px);min-height:330px;border-radius:14px;background:radial-gradient(120% 90% at 50% 20%,#f3f4f7,#dfe3ea);overflow:hidden;touch-action:none}
-.wf #wfHost canvas{display:block;width:100%;height:100%}.wf .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:5px 8px;border-radius:6px;display:none;white-space:nowrap;z-index:2}
-.wf .hint{position:absolute;left:12px;bottom:8px;font-size:12px;color:var(--muted)}
-.wf #wf2d{display:none;padding:12px;height:100%;overflow:auto}.wf #wf2d .g{display:grid;gap:3px;margin:auto;max-width:560px}
-.wf #wf2d button{min-height:0;aspect-ratio:1;padding:0;font-size:10px;border-radius:3px;border:0;color:#fff;text-shadow:0 0 2px #000;cursor:pointer}.wf #wf2d .ax{font-size:12px;text-align:center;align-self:center;color:var(--muted)}
-.wf .leg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.wf .ramp{height:10px;flex:1 1 160px;border-radius:5px}
-.wf .insp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}.wf .insp h3{margin:0;font:700 24px var(--display)}
-.wf .dg{display:grid;grid-template-columns:auto repeat(6,minmax(0,1fr));gap:4px;margin:12px 0 8px;font-size:12px;color:var(--muted)}
-.wf .cell{display:grid;grid-template-columns:1fr 1fr;gap:1px;aspect-ratio:1.4}.wf .cell i{display:block;border-radius:2px;cursor:pointer;background:var(--line)}.wf .cell i.sel{outline:2px solid var(--accent);outline-offset:1px}
-.wf .chips{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-top:6px}.wf .chips span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
-.wf dl.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:14px;margin:8px 0 0}.wf dl.kv dt{color:var(--muted)}.wf dl.kv dd{margin:0}
-.wf .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.wf .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}@media(max-width:900px){.wf .three,.wf .two{grid-template-columns:minmax(0,1fr)}}
-.wf h3{font-size:15.5px;margin:0 0 2px}.wf .fig{position:relative;min-height:230px}.wf .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.wf .crow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}.wf .crow div{height:13px;border-radius:3px;background:var(--c)}.wf .crow em{font-style:normal;text-align:right;color:var(--muted)}
-.wf table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.wf th,.wf td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-size:13.5px}.wf th{color:var(--muted);font-weight:600;font-size:12.5px}.wf .r{text-align:right}
-.wf .scroll{overflow:auto}.wf tbody tr[data-d],.wf tbody tr[data-k]{cursor:pointer}.wf tbody tr[data-d]:hover td,.wf tbody tr[data-k]:hover td,.wf tr.on td{background:var(--navy-soft)}
-.wf th button{all:unset;cursor:pointer}.wf .tier{display:inline-block;min-width:1.6em;text-align:center;border-radius:4px;font-weight:700;font-size:12px;padding:1px 4px}.wf .tA{background:var(--accent);color:#fff}.wf .tB{background:var(--line)}
-.wf .rhw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:900px){.wf .rhw{grid-template-columns:minmax(0,1fr)}}
-.wf .rhbig{min-height:290px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.wf .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
-.wf .gal figure{margin:0;background:var(--surface);border-radius:8px;padding:4px 4px 2px;cursor:pointer;border:2px solid transparent;content-visibility:auto;contain-intrinsic-size:auto 130px}.wf .gal figure.A{border-color:var(--accent)}.wf .gal figure.B{border-color:var(--faint)}.wf .gal figure.on{outline:3px solid var(--ink)}
-.wf .gal canvas{width:100%;height:96px;display:block}.wf .gal figcaption{font-size:12px;display:flex;justify-content:space-between;gap:4px;color:var(--muted)}.wf .gal figcaption b{color:var(--ink)}
-.wf select{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--raised)}
-.wf .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.wf .bar .btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-</style>`);
-const WF={data:null,loading:false,err:"",sel:null,dev:null,metric:"alive",view3:true,scope:"all",tmrc:false,ih:"EN",key:null,cand:false,sk:"y",sd:-1,g:null};
-const WROWS="ABCDEFGHIJKLM",WCOLS="ABCDEFGHIJKLMNO",WSITES="ABCDEFGHI";
-const WCC={OOP:"#2b5c8a",OOP_soft:"#7aa6d1",in_plane:"#c2185b",in_plane_soft:"#f48fb1",easy_cone:"#e8a200",rl_flip:"#6a51a3",step:"#a39bd0",unstable:"#7f8c8d",unclear:"#b8bcc4",low_TMR:"#d6d8dc",short:"#4a4d55",open:"#2a2c31",fail:"#8a8d94"};
-const WDEAD=new Set(["low_TMR","short","open","fail"]),WRAMP=["#00204c","#31446b","#666970","#958f78","#cbba69","#ffe945"];
-const wfRamp=t=>{t=Math.max(0,Math.min(1,t||0));const x=t*(WRAMP.length-1),i=Math.min(WRAMP.length-2,Math.floor(x)),f=x-i,p=h=>[1,3,5].map(k=>parseInt(h.substr(k,2),16)),a=p(WRAMP[i]),b=p(WRAMP[i+1]);return `rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
-const wfMed=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
-const wfF=(v,d=0)=>Number.isFinite(v)?v.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d}):"–";
-const tFL=c=>14+7.5*c/14,tPol=r=>17.3-6*r/12;
-const WMET={alive:["Alive yield","%",d=>100*d.alive/d.n,0,100],tmr:["Median TMR, alive","%",d=>d.tmr],inplane:["In-plane devices","",d=>d.ip],oop:["Out-of-plane devices","",d=>d.oop],cone:["Easy-cone devices","",d=>d.cone],theta:["Median θ₀, alive","°",d=>d.th],n:["Devices measured","",d=>d.n],tfl:["FL FeCoB (estimate)"," Å",d=>tFL(d.c),14,21.5],tpol:["Polarizer FeCoB (estimate)"," Å",d=>tPol(d.r),11.3,17.3]};
-
-async function wfFetch(){if(WF.data||WF.loading)return;WF.loading=true;WF.err="";
-  try{const {fs,db}=FB;const m=await fs.getDoc(fs.doc(db,"pdoc","wf_vb0123"));if(!m.exists()){WF.err="none";return}
-    const meta=await decB(CR.k,m.data());const parts=[];for(let i=0;i<meta.n;i++){const d=await fs.getDoc(fs.doc(db,"phist","wf_vb0123_"+i));parts.push(ub(d.data().ct))}
-    const ct=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;for(const p of parts){ct.set(p,o);o+=p.length}
-    const gz=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(meta.iv)},CR.k,ct);
-    const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-    wfBuild(JSON.parse(txt),meta)}catch(e){WF.err=e.message||String(e)}finally{WF.loading=false;render()}}
-function wfBuild(b,meta){const CL=b.cls,D=b.d.map(r=>({die:r[0],site:r[1],col:r[2],J:r[3],cls:CL[r[4]],TMR:r[5],TMRc:r[6],th:r[7],Hc:r[8],R:r[9],Hs:r[10],w:r[11]})),dies={};
-  for(const x of D){const d=dies[x.die]||(dies[x.die]={id:x.die,r:WROWS.indexOf(x.die[0]),c:WCOLS.indexOf(x.die[1]),dev:[],n:0,alive:0,ip:0,oop:0,cone:0});d.dev.push(x);d.n++;if(!WDEAD.has(x.cls))d.alive++;if(x.cls.startsWith("in_plane"))d.ip++;if(x.cls.startsWith("OOP"))d.oop++;if(x.cls==="easy_cone")d.cone++}
-  for(const d of Object.values(dies)){const a=d.dev.filter(x=>!WDEAD.has(x.cls));d.tmr=wfMed(a.map(x=>x.TMR).filter(Number.isFinite));d.th=wfMed(a.map(x=>x.th).filter(Number.isFinite))}
-  WF.data={b,meta,CL,D,dies,ih:b.inhand.dev,crit:b.inhand.criteria,curves:b.curves.curves,laf:b.laf||[],atLAF:b.atLAF||{}}}
-
-async function wfImport(file){const say=t=>{const e=document.getElementById("wfUp");if(e)e.textContent=t};
-  try{say("Reading "+file.name+"…");let raw=new Uint8Array(await file.arrayBuffer());const isGz=raw[0]===0x1f&&raw[1]===0x8b;
-    const gz=isGz?raw:new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
-    const chk=JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
-    if(chk.kind!=="wafer-atlas"){toast("This file is not a wafer-atlas bundle");say("");return}
-    const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},CR.k,gz)),CH=600000,n=Math.ceil(ct.length/CH);const {fs,db}=FB;
-    for(let i=0;i<n;i++){say(`Uploading… ${Math.round(i/n*100)} %`);await fs.setDoc(fs.doc(db,"phist","wf_vb0123_"+i),{t:fs.serverTimestamp(),iv:String(i),ct:eb(ct.subarray(i*CH,(i+1)*CH))})}
-    await fs.setDoc(fs.doc(db,"pdoc","wf_vb0123"),{t:fs.serverTimestamp(),...(await encB(CR.k,{kind:"wafer",n,iv:eb(iv),size:gz.length,date:chk.date||"",by:myName()||""}))});
-    WF.data=null;WF.g=null;say("");toast("Wafer data updated");wfFetch()}catch(e){toast("Upload failed ("+(e.code||e.message)+")");say("")}}
-
-function vWafer(){
-  const head=`<section class="ptitle"><div><a class="btn ghost sm" href="#samples">← All samples</a><h2 style="margin-top:8px">VB01-23 wafer atlas</h2><p class="note">SPINTEC pMTJ wafer with FL and polarizer FeCoB wedges · Veeco full-wafer R(H), every junction classified (veeco_rh.py v2, R<sub>s</sub> = 263 Ω) · R(H) loops and candidates for the dies at LAF${WF.data&&WF.data.meta.date?` · data of ${esc(WF.data.meta.date)}`:""}</p></div>
-   <div class="row"><label class="btn ghost">Update data<input type="file" id="wfFile" accept=".gz,.json,application/gzip,application/json" hidden></label><span class="note" id="wfUp"></span></div></section>`;
-  if(!WF.data){if(!WF.loading&&!WF.err)setTimeout(wfFetch,0);
-    return `<div class="wf">${head}<div class="empty" style="margin-top:16px">${WF.err==="none"?"No wafer data in the hub yet. Press <b>Update data</b> and pick the bundle <code>VB01-23_wafer_atlas_data.json.gz</code>.":WF.err?"Could not load the wafer data ("+esc(WF.err)+").":"Loading and decrypting the wafer data…"}</div></div>`}
-  const {D}=WF.data,N=D.length,al=D.filter(x=>!WDEAD.has(x.cls)),cnt=f=>D.filter(f).length;
-  const kp=[[wfF(N),"devices in 163 dies"],[wfF(al.length),`alive · ${wfF(100*al.length/N,1)} %`],[wfF(cnt(x=>x.cls.startsWith("in_plane"))),"in-plane (S-shaped)"],[wfF(cnt(x=>x.cls.startsWith("OOP"))),"out-of-plane (square)"],[wfF(cnt(x=>x.cls==="easy_cone")),"easy-cone (canted)"],[wfF(wfMed(al.map(x=>x.TMR).filter(Number.isFinite)),1)+" %","median TMR, alive"]];
-  return `<div class="wf">${head}<div class="kp">${kp.map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>
-  <div class="sec stage"><div><div class="bar"><select id="wfMet" aria-label="Colour dies by">${Object.entries(WMET).map(([k,m])=>`<option value="${k}"${k===WF.metric?" selected":""}>${m[0]}</option>`).join("")}</select>
-     <button class="btn sm" data-wv="3" aria-pressed="${WF.view3}">3D</button><button class="btn sm" data-wv="2" aria-pressed="${!WF.view3}">2D map</button><button class="btn ghost sm" id="wfReset">Reset view</button></div>
-    <div id="wfHost"><div id="wf2d"><div class="g" id="wfG2"></div></div><div class="tip" id="wfTip"></div><div class="hint" id="wfHint">Drag to turn · pinch or scroll to zoom · tap a die</div></div>
-    <div class="leg"><span id="wfLo"></span><div class="ramp" style="background:linear-gradient(90deg,${WRAMP.join(",")})"></div><span id="wfHi"></span><span id="wfLn"></span></div>
-    <p class="note">Die name = row letter (A–M, back to front) + column letter (A–O, left to right), e.g. EN = row E, column N. Outlined dies are at LAF (EN, DM measured; IO, IN, FN received Dec 2026). Wedges: free-layer FeCoB 14 → 21.5 Å along the columns, polarizer FeCoB 17.3 → 11.3 Å along the rows (linear estimate from SPINTEC's report).</p></div>
-   <aside class="insp" id="wfInsp"></aside></div>
-  <section class="sec"><div class="shead"><h2>Distributions</h2><div class="tools"><button class="btn sm" data-ws="all" aria-pressed="${WF.scope==="all"}">Whole wafer</button><button class="btn sm" data-ws="die" aria-pressed="${WF.scope==="die"}"${WF.sel?"":" disabled"}>Selected die</button><button class="btn sm" data-wt="0" aria-pressed="${!WF.tmrc}">TMR</button><button class="btn sm" data-wt="1" aria-pressed="${WF.tmrc}">TMR corrected</button></div></div>
-   <div class="three"><div><h3>TMR of alive devices</h3><p class="note" id="wfTN"></p><div class="fig"><svg id="wfHT"></svg></div></div><div><h3>Free-layer angle θ₀ at H = 0</h3><p class="note">From the normal, alive devices.</p><div class="fig"><svg id="wfHA"></svg></div></div><div><h3>R(H) classes</h3><p class="note">Grey classes count as dead.</p><div id="wfCls"></div></div></div></section>
-  <section class="sec"><div class="shead"><h2>Along the wedges</h2></div><div class="two"><div><h3>Free-layer wedge: share of each class</h3><p class="note"><span style="color:#2b5c8a">■</span> OOP · <span style="color:#c2185b">■</span> in-plane · <span style="color:#e8a200">■</span> easy-cone · <span style="color:#8a8d94">■</span> dead</p><div class="fig"><svg id="wfWF"></svg></div></div><div><h3>Polarizer wedge: yield and median TMR</h3><p class="note"><span style="color:var(--ink)">■</span> alive yield % · <span style="color:#c2185b">■</span> median TMR of alive devices %</p><div class="fig"><svg id="wfWP"></svg></div></div></div></section>
-  <section class="sec" id="wfIH"><div class="shead"><h2>Dies at LAF: R(H) curves and candidates</h2></div>
-   <p class="note">Veeco R(H) of every junction in the five dies at LAF (average loop digitised from SPINTEC's images; <span style="color:#c2185b">■</span> H increasing, <span style="color:#2b5c8a">■</span> H decreasing). <b>A</b> = passes all criteria, <b>B</b> = misses one. Criteria: ${esc(WF.data.crit.join(" · "))}. Score = TMR_corr × sin²θ₀ (sorting only).</p>
-   <div class="bar" id="wfTabs"></div><div class="rhw"><div class="scroll" style="max-height:460px"><table id="wfCand"></table></div><div><div class="fig rhbig"><svg id="wfRH"></svg></div><p class="note" id="wfRHi"></p></div></div>
-   <div class="bar" style="margin-top:14px"><span class="note">All junctions in this die:</span><button class="btn sm" data-wg="0" aria-pressed="${!WF.cand}">All</button><button class="btn sm" data-wg="1" aria-pressed="${WF.cand}">Candidates only</button><span class="note" id="wfGN"></span></div><div class="gal" id="wfGal"></div></section>
-  <section class="sec"><div class="shead"><h2>All 163 dies</h2><span class="note">Tap a header to sort, a row to inspect the die.</span></div><div class="scroll" style="max-height:480px"><table id="wfDT"></table></div></section>
-  <section class="sec"><div class="shead"><h2>Measured at LAF (RF)</h2></div><p class="note">Largest |V<sub>rect</sub>| at |H| ≤ 5 mT per device; θ from the film normal (0° = out of plane).</p><div class="scroll"><table id="wfLAF"></table></div></section>
-  <section class="sec"><details><summary><b>Definitions</b></summary><dl class="kv" style="font-size:14px;gap:6px 16px;margin-top:10px">
-   <dt>Alive</dt><dd>every class except short (R &lt; 300 Ω), open (R &gt; 50 kΩ), low_TMR (TMR &lt; 10 %) and fail.</dd><dt>In-plane</dt><dd>in_plane + in_plane_soft: S-shaped loop without hysteresis; soft if width ≤ 600 Oe.</dd>
-   <dt>Out-of-plane</dt><dd>OOP + OOP_soft: square loop (squareness &gt; 0.7), Hc above / below 150 Oe.</dd><dt>Easy-cone</dt><dd>two states at H = 0 with intermediate R, or ≥ 2 jumps per branch: intrinsic canted candidates.</dd>
-   <dt>θ₀</dt><dd>FL–RL angle at H = 0 from the normal, after subtracting R<sub>s</sub> = 263 Ω. TMR corrected = ΔR / (R<sub>min</sub> − R<sub>s</sub>).</dd><dt>Wedges</dt><dd>Per-die thicknesses are a linear estimate across the die grid, not measured values.</dd></dl></details></section></div>`}
-
-function mountWafer(){const f=document.getElementById("wfFile");if(f)f.onchange=e=>{const x=e.target.files[0];if(x)wfImport(x);e.target.value=""};
-  if(!WF.data)return;const el=document.querySelector(".wf");
-  el.addEventListener("click",e=>{const b=e.target.closest("button,[data-d],[data-k],i[data-c],figure[data-k]");if(!b)return;
-    if(b.dataset.wv){WF.view3=b.dataset.wv==="3";wfShow();el.querySelectorAll("[data-wv]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.wv==="3")===WF.view3)));return}
-    if(b.id==="wfReset"){if(WF.g&&WF.g.reset)WF.g.reset();return}
-    if(b.dataset.ws){if(b.dataset.ws==="die"&&!WF.sel)return;WF.scope=b.dataset.ws;el.querySelectorAll("[data-ws]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.ws===WF.scope)));wfCharts();return}
-    if(b.dataset.wt){WF.tmrc=b.dataset.wt==="1";el.querySelectorAll("[data-wt]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.wt==="1")===WF.tmrc)));wfCharts();return}
-    if(b.dataset.wg){WF.cand=b.dataset.wg==="1";el.querySelectorAll("[data-wg]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.wg==="1")===WF.cand)));wfGal();return}
-    if(b.dataset.ih){wfIH(b.dataset.ih);return}if(b.dataset.s){WF.sd=WF.sk===b.dataset.s?-WF.sd:-1;WF.sk=b.dataset.s;wfTable();return}
-    if(b.dataset.toih){const k=b.dataset.toih;wfIH(k.split("_")[0]);wfPick(k);document.getElementById("wfIH").scrollIntoView({behavior:"smooth"});return}
-    if(b.dataset.c){const [s,c,J]=b.dataset.c.split("-").map(Number);WF.dev=WF.sel.dev.find(x=>x.site===s&&x.col===c&&x.J===J);wfInsp();return}
-    if(b.dataset.k){wfPick(b.dataset.k);if(b.tagName==="FIGURE")document.getElementById("wfRH").scrollIntoView({behavior:"smooth",block:"center"});return}
-    if(b.dataset.d){wfSelect(b.dataset.d);if(b.tagName==="TR")document.getElementById("wfHost").scrollIntoView({behavior:"smooth",block:"center"})}});
-  document.getElementById("wfMet").onchange=e=>{WF.metric=e.target.value;wfColour()};
-  wfInsp();wfCharts();wfWedges();wfTabs();wfIH(WF.ih,WF.key);wfTable();wfLAF();wfColour();wfShow();wf3d()}
-
-function wfRange(){const M=WMET[WF.metric],v=Object.values(WF.data.dies).map(M[2]).filter(Number.isFinite);return [M[3]??Math.min(...v),M[4]??Math.max(...v)]}
-function wfColour(){const M=WMET[WF.metric],[lo,hi]=wfRange(),dg=/tfl|tpol/.test(WF.metric)?1:0,u=M[1];const s=id=>document.getElementById(id);if(!s("wfLo"))return;
-  s("wfLo").textContent=wfF(lo,dg)+u;s("wfHi").textContent=wfF(hi,dg)+u;s("wfLn").textContent=M[0];
-  let h=`<span></span>`+[...WCOLS].map(L=>`<b class="ax">${L}</b>`).join("");
-  for(let r=0;r<13;r++)for(let c=0;c<15;c++){if(c===0)h+=`<b class="ax">${WROWS[r]}</b>`;const d=WF.data.dies[WROWS[r]+WCOLS[c]];if(!d){h+="<span></span>";continue}const v=M[2](d);
-    h+=`<button data-d="${d.id}" style="background:${Number.isFinite(v)?wfRamp((v-lo)/((hi-lo)||1)):"#666"};${WF.data.atLAF[d.id]?"outline:2px solid var(--accent);":""}${d===WF.sel?"box-shadow:0 0 0 3px var(--ink);":""}">${d.id}</button>`}
-  s("wfG2").style.gridTemplateColumns="1.4em repeat(15,minmax(0,1fr))";s("wfG2").innerHTML=h;if(WF.g&&WF.g.colour)WF.g.colour()}
-function wfShow(){const c=WF.g&&WF.g.canvas,t=document.getElementById("wf2d");if(!t)return;const three=WF.view3&&!(WF.g&&WF.g.failed);t.style.display=three?"none":"block";if(c)c.style.display=three?"block":"none";document.getElementById("wfHint").style.display=three?"block":"none"}
-function wfSelect(id){WF.sel=WF.data.dies[id];WF.dev=null;const b=document.querySelector('[data-ws="die"]');if(b)b.disabled=false;wfInsp();wfColour();if(WF.scope==="die")wfCharts()}
-function wfInsp(){const el=document.getElementById("wfInsp");if(!el)return;const d=WF.sel;
-  if(!d){el.innerHTML=`<h3>Pick a die</h3><p class="note">Tap a tile on the wafer or a row in the die table to see all its junctions.</p>`;return}
-  const by={};d.dev.forEach(x=>by[x.site+"-"+x.col+"-"+x.J]=x);let g="<span></span>"+[1,2,3,4,5,6].map(c=>`<span style="text-align:center">${c}</span>`).join("");
-  for(let s=0;s<9;s++){g+=`<span>${WSITES[s]}</span>`;for(let c=1;c<=6;c++){g+='<div class="cell">';for(const J of [1,2,3,4]){const x=by[s+"-"+c+"-"+J];g+=x?`<i data-c="${s}-${c}-${J}" title="${WSITES[s]}${c}J${J} · ${x.cls}" style="background:${WCC[x.cls]}" class="${x===WF.dev?"sel":""}"></i>`:'<i style="opacity:.35"></i>'}g+="</div>"}}
-  const cnt={};d.dev.forEach(x=>cnt[x.cls]=(cnt[x.cls]||0)+1);const x=WF.dev,key=x&&d.id+"_"+WSITES[x.site]+x.col+"J"+x.J,has=key&&WF.data.curves[key];
-  const lafHere=WF.data.laf.filter(l=>l[0].startsWith(d.id+" "));
-  el.innerHTML=`<h3>Die ${esc(d.id)}${WF.data.atLAF[d.id]?` <span class="note">· at LAF, ${esc(WF.data.atLAF[d.id])}</span>`:""}</h3><p class="note" style="margin:2px 0 0">${d.alive} / ${d.n} alive (${wfF(100*d.alive/d.n)} %) · ${d.ip} in-plane · ${d.oop} OOP · ${d.cone} easy-cone · median TMR ${wfF(d.tmr,1)} %<br>Wedges (estimate): FL FeCoB ${wfF(tFL(d.c),1)} Å · polarizer FeCoB ${wfF(tPol(d.r),1)} Å</p>
-   <div class="dg">${g}</div><div class="chips">${WF.data.CL.filter(c=>cnt[c]).map(c=>`<span style="--c:${WCC[c]}">${c} ${cnt[c]}</span>`).join("")}</div>
-   ${x?`<dl class="kv"><dt>Device</dt><dd><b>${esc(d.id)} ${WSITES[x.site]}${x.col}J${x.J}</b> · ${esc(x.cls)}</dd><dt>R<sub>min</sub></dt><dd>${wfF(x.R)} Ω</dd><dt>TMR</dt><dd>${wfF(x.TMR,1)} % (corrected ${wfF(x.TMRc,1)} %)</dd><dt>θ₀</dt><dd>${wfF(x.th,1)}°</dd><dt>H<sub>c</sub> / H<sub>shift</sub></dt><dd>${wfF(x.Hc)} / ${wfF(x.Hs)} Oe</dd><dt>width</dt><dd>${wfF(x.w)} Oe</dd></dl>
-     ${has?`<div class="fig" style="min-height:170px;margin-top:8px"><svg id="wfRHm"></svg></div><button class="btn ghost sm" data-toih="${esc(key)}" style="margin-top:6px">Open in the R(H) section ↓</button>`:""}`:`<p class="note">Tap a junction square for its R(H) features. Each cell = one site, 2 × 2 squares = J1–J4.</p>`}
-   ${lafHere.length?`<p style="font-size:14px;margin:10px 0 0"><b>Measured at LAF:</b> ${lafHere.map(l=>esc(l[0].split(" ")[1])+" ("+wfF(l[3],2)+" mV)").join(", ")}</p>`:""}`;
-  if(has)wfRH(document.getElementById("wfRHm"),key,true)}
-
-function wfHist(svg,vals,lo,hi,bw,unit,col){if(!svg)return;const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,nb=Math.round((hi-lo)/bw),b=new Array(nb).fill(0);vals.forEach(v=>{if(v>=lo&&v<hi)b[Math.floor((v-lo)/bw)]++});
-  const mx=Math.max(1,...b),L=40,B=26,T=8,w=(W-L-6)/nb;let s="";for(let i=0;i<=3;i++){const y=H-B-(H-B-T)*i/3;s+=`<text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${wfF(mx*i/3)}</text><line x1="${L}" x2="${W-4}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".08"/>`}
-  b.forEach((c,i)=>{const h=(H-B-T)*c/mx;s+=`<rect x="${L+i*w+.5}" y="${H-B-h}" width="${Math.max(1,w-1)}" height="${h}" rx="1.5" fill="${col}"><title>${wfF(lo+i*bw)}–${wfF(lo+(i+1)*bw)}${unit}: ${c}</title></rect>`});
-  const st=W<420?(hi-lo)/2:(hi-lo)/4;for(let v=lo;v<=hi+1e-9;v+=st)s+=`<text x="${L+(v-lo)/bw*w}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${wfF(v)}${unit}</text>`;svg.innerHTML=s};
-  svg._ro&&svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw()}
-function wfCharts(){const src=WF.scope==="die"&&WF.sel?WF.sel.dev:WF.data.D,al=src.filter(x=>!WDEAD.has(x.cls)),k=WF.tmrc?"TMRc":"TMR",tv=al.map(x=>x[k]).filter(Number.isFinite);const e=document.getElementById("wfTN");if(!e)return;
-  e.textContent=`${WF.scope==="die"&&WF.sel?"Die "+WF.sel.id:"Whole wafer"} · n = ${wfF(tv.length)} · median ${wfF(wfMed(tv),1)} % · 5 % bins`;
-  wfHist(document.getElementById("wfHT"),tv,0,WF.tmrc?200:150,5,"%","#c2185b");wfHist(document.getElementById("wfHA"),al.map(x=>x.th).filter(Number.isFinite),0,180,5,"°","#2b5c8a");
-  const cnt={};src.forEach(x=>cnt[x.cls]=(cnt[x.cls]||0)+1);const mx=Math.max(...Object.values(cnt));
-  document.getElementById("wfCls").innerHTML=WF.data.CL.filter(c=>cnt[c]).sort((a,b)=>cnt[b]-cnt[a]).map(c=>`<div class="crow"><span>${c}</span><div style="--c:${WCC[c]};width:${100*cnt[c]/mx}%"></div><em>${wfF(cnt[c])}</em></div>`).join("")}
-function wfLines(svg,xs,series,xlab){if(!svg)return;const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,L=38,B=30,T=8,R=8,x0=xs[0],x1=xs[xs.length-1],X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(H-B-T)*v/100;
-  let s="";for(let i=0;i<=4;i++){const v=25*i;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`}
-  const nt=W<420?3:5;for(let i=0;i<nt;i++){const v=x0+(x1-x0)*i/(nt-1);s+=`<text x="${X(v)}" y="${H-14}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${wfF(v,1)}</text>`}
-  s+=`<text x="${W-R}" y="${H-1}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${xlab}</text>`;
-  for(const [ys,c] of series)s+=`<polyline fill="none" stroke="${c}" stroke-width="2" points="${ys.map((y,i)=>X(xs[i])+","+Y(y)).join(" ")}"/>`+ys.map((y,i)=>`<circle cx="${X(xs[i])}" cy="${Y(y)}" r="3.5" fill="${c}"><title>${wfF(xs[i],1)} Å: ${wfF(y,1)}</title></circle>`).join("");svg.innerHTML=s};
-  svg._ro&&svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw()}
-function wfWedges(){const byC=[...WCOLS].map(()=>[]),byR=[...WROWS].map(()=>[]);for(const x of WF.data.D){byC[WCOLS.indexOf(x.die[1])].push(x);byR[WROWS.indexOf(x.die[0])].push(x)}const fr=(a,f)=>100*a.filter(f).length/a.length;
-  wfLines(document.getElementById("wfWF"),byC.map((_,i)=>tFL(i)),[[byC.map(a=>fr(a,x=>x.cls.startsWith("OOP"))),"#2b5c8a"],[byC.map(a=>fr(a,x=>x.cls.startsWith("in_plane"))),"#c2185b"],[byC.map(a=>fr(a,x=>x.cls==="easy_cone")),"#e8a200"],[byC.map(a=>fr(a,x=>WDEAD.has(x.cls))),"#8a8d94"]],"t FL (Å)");
-  wfLines(document.getElementById("wfWP"),byR.map((_,i)=>tPol(i)),[[byR.map(a=>fr(a,x=>!WDEAD.has(x.cls))),"var(--ink)"],[byR.map(a=>wfMed(a.filter(x=>!WDEAD.has(x.cls)).map(x=>x.TMR).filter(Number.isFinite))),"#c2185b"]],"t pol (Å)")}
-
-function wfRH(svg,key,mini){if(!svg)return;const c=WF.data.curves[key];const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!c){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">No R(H) image for this junction</text>`;return}
-  const v=c[0].concat(c[1]).filter(x=>x!=null),lo=Math.min(...v),hi=Math.max(...v),pd=(hi-lo)*.06||1,y0=lo-pd,y1=hi+pd,L=mini?44:56,B=30,T=10,R=10,X=h=>L+(h+2400)/4800*(W-L-R),Y=r=>T+(y1-r)/(y1-y0)*(H-B-T);
-  let s="";for(let i=0;i<=4;i++){const r=y0+(y1-y0)*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(r)}" y2="${Y(r)}" stroke="currentColor" opacity=".08"/><text x="${L-5}" y="${Y(r)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${wfF(r)}</text>`}
-  for(const h of [-2000,-1000,0,1000,2000])s+=`<text x="${X(h)}" y="${H-12}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${W<380&&h%2000?"":h}</text>`;
-  s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${H-B}" stroke="currentColor" opacity=".15"/><text x="${W-R}" y="${H-1}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">H (Oe) · R (Ω)</text>`;
-  c.forEach((br,j)=>{let p="",on=false;br.forEach((r,i)=>{if(r==null){on=false;return}p+=(on?"L":"M")+X(-2400+20*i).toFixed(1)+","+Y(r).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${j?"#2b5c8a":"#c2185b"}" stroke-width="${mini?1.6:2}"${j?' stroke-dasharray="5 3"':""}/>`});svg.innerHTML=s};
-  svg._ro&&svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);draw()}
-function wfMini(cv,key){const c=WF.data.curves[key],r=devicePixelRatio||1,W=cv.clientWidth||150,H=cv.clientHeight||96;cv.width=W*r;cv.height=H*r;const g=cv.getContext("2d");g.scale(r,r);if(!c){g.fillStyle="#999";g.font="11px sans-serif";g.fillText("no image",8,H/2);return}
-  const v=c[0].concat(c[1]).filter(x=>x!=null),lo=Math.min(...v),hi=Math.max(...v);c.forEach((br,j)=>{g.beginPath();let on=false;br.forEach((y,i)=>{if(y==null){on=false;return}const px=3+i/(br.length-1)*(W-6),py=3+(hi-y)/((hi-lo)||1)*(H-6);on?g.lineTo(px,py):g.moveTo(px,py);on=true});g.strokeStyle=j?"#2b5c8a":"#c2185b";g.lineWidth=1.2;g.stroke()})}
-const wfLAFV=()=>Object.fromEntries(WF.data.laf.map(l=>[l[0].replace(" ","_"),l]));
-function wfTabs(){const t=document.getElementById("wfTabs");if(t)t.innerHTML=Object.keys(WF.data.atLAF).map(d=>`<button class="btn sm" data-ih="${d}" aria-pressed="${d===WF.ih}">${d} · ${WF.data.ih.filter(x=>x.die===d&&x.tier==="A").length} A</button>`).join("")}
-function wfIH(die,keep){WF.ih=die;wfTabs();const LV=wfLAFV(),L=WF.data.ih.filter(x=>x.die===die),cand=L.filter(x=>x.tier).sort((a,b)=>a.tier.localeCompare(b.tier)||(b.sc??-1)-(a.sc??-1)),nm=k=>k.replace("_"," ");
-  document.getElementById("wfCand").innerHTML=cand.length?`<thead><tr><th>Device</th><th>Tier</th><th class="r">TMR<sub>c</sub> %</th><th class="r">θ₀ ↑/↓ °</th><th class="r">width Oe</th><th class="r">H<sub>shift</sub></th><th class="r">R₀ Ω</th><th class="r">Score</th><th>Note</th></tr></thead><tbody>`+
-    cand.map(x=>`<tr data-k="${esc(x.k)}"><td><b>${esc(nm(x.k))}</b></td><td><span class="tier t${x.tier}">${x.tier}</span></td><td class="r">${wfF(x.TMRc,1)}</td><td class="r">${wfF(x.thu)}/${wfF(x.thd)}</td><td class="r">${wfF(x.w)}</td><td class="r">${wfF(x.Hs)}</td><td class="r">${wfF(x.R0)}</td><td class="r">${wfF(x.sc,1)}</td><td style="white-space:normal;min-width:10em">${x.tier==="B"?"misses: "+esc(x.fails[0]):""}${LV[x.k]?` <span style="color:var(--accent)">● LAF ${wfF(LV[x.k][3],2)} mV</span>`:""}</td></tr>`).join("")+"</tbody>":`<tbody><tr><td>No candidate in this die.</td></tr></tbody>`;
-  wfGal();const k=keep&&keep.startsWith(die+"_")?keep:(cand[0]||L[0]||{}).k;if(k)wfPick(k)}
-function wfGal(){const L=WF.data.ih.filter(x=>x.die===WF.ih&&(!WF.cand||x.tier)).sort((a,b)=>a.k.localeCompare(b.k)),g=document.getElementById("wfGal");if(!g)return;document.getElementById("wfGN").textContent=L.length+" junctions";
-  g.innerHTML=L.map(x=>`<figure class="${x.tier}${x.k===WF.key?" on":""}" data-k="${esc(x.k)}"><canvas></canvas><figcaption><b>${esc(x.k.split("_")[1])}</b><span>${esc(x.cls)}</span><span>${wfF(x.TMR)}%</span></figcaption></figure>`).join("");
-  g.querySelectorAll("figure").forEach(f=>wfMini(f.querySelector("canvas"),f.dataset.k))}
-function wfPick(k){WF.key=k;const x=WF.data.ih.find(d=>d.k===k);wfRH(document.getElementById("wfRH"),k,false);
-  document.getElementById("wfRHi").innerHTML=x?`<b>${esc(k.replace("_"," "))}</b> · ${esc(x.cls)} · TMR ${wfF(x.TMR,1)} % (corr. ${wfF(x.TMRc,1)} %) · θ₀ ${wfF(x.thu)}°/${wfF(x.thd)}° · H<sub>c</sub> ${wfF(x.Hc)} Oe · width ${wfF(x.w)} Oe · H<sub>shift</sub> ${wfF(x.Hs)} Oe · R<sub>min</sub> ${wfF(x.Rmin)} Ω${x.tier?" · tier "+x.tier:""}${x.tier==="B"?" (misses "+esc(x.fails[0])+")":""}`:"";
-  document.querySelectorAll("#wfCand tr").forEach(t=>t.classList.toggle("on",t.dataset.k===k));document.querySelectorAll("#wfGal figure").forEach(f=>f.classList.toggle("on",f.dataset.k===k))}
-const WDT=[["id","Die",0],["n","Measured",0],["alive","Alive",0],["y","Yield %",0],["ip","In-plane",0],["oop","OOP",0],["cone","Easy-cone",0],["tmr","Median TMR %",1],["th","Median θ₀ °",1],["tfl","t FL Å",1],["tpol","t Pol Å",1]];
-function wfTable(){const rows=Object.values(WF.data.dies).map(d=>({...d,y:100*d.alive/d.n,tfl:tFL(d.c),tpol:tPol(d.r)})).sort((a,b)=>{const x=a[WF.sk],y=b[WF.sk];return (typeof x==="string"?x.localeCompare(y):((Number.isFinite(x)?x:-1e9)-(Number.isFinite(y)?y:-1e9)))*WF.sd});
-  document.getElementById("wfDT").innerHTML="<thead><tr>"+WDT.map(c=>`<th class="${c[0]==="id"?"":"r"}"><button data-s="${c[0]}">${c[1]}${WF.sk===c[0]?(WF.sd<0?" ↓":" ↑"):""}</button></th>`).join("")+"</tr></thead><tbody>"+
-    rows.map(d=>`<tr data-d="${d.id}">`+WDT.map(c=>c[0]==="id"?`<td><b>${d.id}</b>${WF.data.atLAF[d.id]?' <span style="color:var(--accent)">● LAF</span>':""}</td>`:`<td class="r">${wfF(d[c[0]],c[2])}</td>`).join("")+"</tr>").join("")+"</tbody>"}
-function wfLAF(){const find=n=>{const[die,dv]=n.split(" "),s=WSITES.indexOf(dv[0]),c=+dv[1],J=+dv[3];return WF.data.D.find(x=>x.die===die&&x.site===s&&x.col===c&&x.J===J)};
-  document.getElementById("wfLAF").innerHTML=`<thead><tr><th>Device</th><th>Date</th><th class="r">P (dBm)</th><th class="r">V<sub>rect</sub> (mV)</th><th class="r">f (GHz)</th><th class="r">θ (°)</th><th class="r">R (Ω)</th><th>Veeco class</th><th class="r">Veeco TMR %</th></tr></thead><tbody>`+
-   WF.data.laf.map(l=>{const v=find(l[0]);return `<tr><td><b>${esc(l[0])}</b></td><td>${esc(l[1])}</td><td class="r">${wfF(l[2])}</td><td class="r">${wfF(l[3],2)}</td><td class="r">${wfF(l[4],2)}</td><td class="r">${wfF(l[5])}</td><td class="r">${wfF(l[6])}</td><td>${v?`<span style="color:${WCC[v.cls]}">■</span> ${esc(v.cls)}`:"–"}</td><td class="r">${v?wfF(v.TMR,1):"–"}</td></tr>`}).join("")+"</tbody>"}
-
-/* 3D wafer: built once, its canvas is re-attached after each render (like the stack view) */
-async function wf3d(){const host=document.getElementById("wfHost");if(!host)return;
-  if(WF.g){if(WF.g.canvas){host.prepend(WF.g.canvas);WF.g.ro.disconnect();WF.g.ro.observe(host);WF.g.resize();WF.g.colour()}wfShow();return}
-  WF.g={failed:false};let T;try{T=await loadThree()}catch(e){WF.g.failed=true;WF.view3=false;wfShow();return}
-  const h2=document.getElementById("wfHost");if(!h2)return;let R;try{R=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){WF.g.failed=true;WF.view3=false;wfShow();return}
-  R.setPixelRatio(Math.min(2,devicePixelRatio));const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,200);scene.add(new T.HemisphereLight(0xffffff,0x445566,1.1));const dl=new T.DirectionalLight(0xffffff,1.2);dl.position.set(-8,16,10);scene.add(dl);
-  const X0=7,Z0=6,rad=Math.hypot(X0+.5,Z0+.5)*.93;const disc=new T.Mesh(new T.CylinderGeometry(rad,rad,.35,96),new T.MeshStandardMaterial({color:0xb9bdc6,metalness:.5,roughness:.35}));disc.position.y=-.18;scene.add(disc);
-  const sprite=(txt,col,font,sx,sy)=>{const c=document.createElement("canvas");c.width=sx>1.5?1024:128;c.height=128;const g=c.getContext("2d");g.font=font;g.textAlign="center";g.textBaseline="middle";g.fillStyle=col;g.fillText(txt,c.width/2,68);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(sx,sy,1);return s};
-  scene.add(new T.ArrowHelper(new T.Vector3(1,0,0),new T.Vector3(-X0-.5,.02,Z0+1.6),15,0xc2185b,.6,.4));const l1=sprite("Free layer FeCoB  14 → 21.5 Å  (OOP → in-plane)","#c2185b","700 54px Inter, sans-serif",8,1);l1.position.set(0,.4,Z0+2.5);scene.add(l1);
-  scene.add(new T.ArrowHelper(new T.Vector3(0,0,1),new T.Vector3(X0+1.6,.02,-Z0-.5),13,0x2b5c8a,.6,.4));const l2=sprite("Polarizer FeCoB  17.3 → 11.3 Å","#2b5c8a","700 54px Inter, sans-serif",8,1);l2.position.set(X0+2.6,.4,0);l2.material.rotation=Math.PI/2;scene.add(l2);
-  [...WCOLS].forEach((L,c)=>[Z0+.95,-Z0-.95].forEach(z=>{const a=sprite(L,"#15171c","800 92px Inter, sans-serif",.62,.62);a.position.set(c-X0,.15,z);scene.add(a)}));
-  [...WROWS].forEach((L,r)=>[-X0-.95,X0+.95].forEach(x=>{const a=sprite(L,"#15171c","800 92px Inter, sans-serif",.62,.62);a.position.set(x,.15,r-Z0);scene.add(a)}));
-  const tiles=[];for(const d of Object.values(WF.data.dies)){const m=new T.Mesh(new T.BoxGeometry(.86,1,.86),new T.MeshStandardMaterial({color:0x888888,roughness:.55}));m.position.set(d.c-X0,0,d.r-Z0);m.userData.d=d;scene.add(m);tiles.push(m);
-    if(WF.data.atLAF[d.id])m.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.98,1,.98)),new T.LineBasicMaterial({color:0xc9532c})));
-    const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.font="800 64px Inter, sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.lineWidth=12;g.strokeStyle="rgba(0,0,0,.75)";g.strokeText(d.id,64,68);g.fillStyle="#fff";g.fillText(d.id,64,68);
-    const lab=new T.Mesh(new T.PlaneGeometry(.82,.82),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));lab.rotation.x=-Math.PI/2;lab.position.set(m.position.x,.01,m.position.z);scene.add(lab);m.userData.lab=lab}
-  const O={th:.85,ph:0,r:23};const place=()=>{cam.position.set(O.r*Math.sin(O.th)*Math.sin(O.ph),O.r*Math.cos(O.th),O.r*Math.sin(O.th)*Math.cos(O.ph));cam.lookAt(0,0,0)};
-  const cv=R.domElement,ray=new T.Raycaster(),pt=new T.Vector2(),P=new Map();let down=null,pinch=0;
-  const pick=e=>{const b=cv.getBoundingClientRect();pt.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pt,cam);const i=ray.intersectObjects(tiles,false)[0];return i?i.object.userData.d:null};
-  cv.addEventListener("pointerdown",e=>{P.set(e.pointerId,[e.clientX,e.clientY]);down=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener("pointermove",e=>{const p=P.get(e.pointerId);if(p){if(P.size===2){const [a,b]=[...P.values()];const d0=Math.hypot(a[0]-b[0],a[1]-b[1]);P.set(e.pointerId,[e.clientX,e.clientY]);const [c,d]=[...P.values()];const d1=Math.hypot(c[0]-d[0],c[1]-d[1]);O.r=Math.max(9,Math.min(45,O.r*d0/(d1||1)));pinch=1}
-      else{O.ph-=(e.clientX-p[0])*.008;O.th=Math.max(.12,Math.min(1.45,O.th-(e.clientY-p[1])*.006));P.set(e.pointerId,[e.clientX,e.clientY])}place();return}
-    if(e.pointerType==="mouse"){const d=pick(e),t=document.getElementById("wfTip");if(!t)return;if(!d){t.style.display="none";return}const M=WMET[WF.metric],b=cv.getBoundingClientRect();t.textContent=`${d.id} · ${M[0]} ${wfF(M[2](d),/n|inplane|oop|cone/.test(WF.metric)&&!/tfl|tpol/.test(WF.metric)?0:1)}${M[1]} · ${d.alive}/${d.n} alive`;t.style.display="block";t.style.left=Math.min(e.clientX-b.left+12,b.width-t.offsetWidth-6)+"px";t.style.top=(e.clientY-b.top+12)+"px"}});
-  const up=e=>{P.delete(e.pointerId);if(down&&!pinch&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const d=pick(e);if(d)wfSelect(d.id)}if(!P.size){down=null;pinch=0}};
-  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",e=>{P.delete(e.pointerId);down=null});cv.addEventListener("pointerleave",()=>{const t=document.getElementById("wfTip");if(t)t.style.display="none"});
-  cv.addEventListener("wheel",e=>{e.preventDefault();O.r=Math.max(9,Math.min(45,O.r*(1+e.deltaY*.001)));place()},{passive:false});
-  const resize=()=>{const h=cv.parentElement;if(!h)return;R.setSize(h.clientWidth,h.clientHeight,false);cam.aspect=h.clientWidth/Math.max(1,h.clientHeight);cam.updateProjectionMatrix()};
-  const colour=()=>{const M=WMET[WF.metric],[lo,hi]=wfRange();for(const m of tiles){const v=M[2](m.userData.d),t=Number.isFinite(v)?(v-lo)/((hi-lo)||1):0;m.material.color.set(Number.isFinite(v)?wfRamp(t):"#666");const h=.12+1.1*Math.max(0,Math.min(1,t));m.scale.y=h;m.position.y=h/2;m.userData.lab.position.y=h+.006;m.material.emissive=new T.Color(m.userData.d===WF.sel?0x5a0a28:0x000000)}};
-  const ro=new ResizeObserver(resize);WF.g={canvas:cv,resize,colour,ro,reset:()=>{O.th=.85;O.ph=0;O.r=23;place()},failed:false};
-  h2.prepend(cv);ro.observe(h2);resize();place();colour();wfShow();
-  (function loop(){requestAnimationFrame(loop);if(cv.isConnected&&cv.style.display!=="none")R.render(scene,cam)})()}
-
-/* ---------- VB01-23 dies as samples (like STVO S1–S3): die map, device facts, Veeco R(H), spin-diode candidates.
-   Everything is derived in the browser from the encrypted wafer bundle; nothing extra is stored. ---------- */
-const VB={sid:{},die:{},mapsFor:null,samplesFor:null};
-const vbName=k=>k.slice(k.indexOf("_")+1);
-const vbLive=s=>WDEAD.has(s)?(s==="short"?"short":s==="open"?"open":"dead"):"alive";
-function vbSid(D){const re=new RegExp("(^|[^A-Za-z])"+D+"([^A-Za-z]|$)");const s=(S.base&&S.base.samples||[]).concat(S.samples||[]).find(x=>!x._vb&&/VB0?1/i.test(x.name||x._id||"")&&re.test(x.name||""));return s?s._id:"vb0123-"+D.toLowerCase()}
-function vbBridge(){if(ACCESS!=="admin")return;
-  if(!WF.data){if(CR.k&&FB&&!WF.loading&&!WF.err)wfFetch();return}
-  const dies=Object.keys(WF.data.atLAF);
-  if(S.base&&VB.samplesFor!==S.base){VB.samplesFor=S.base;VB.sid={};VB.die={};
-    dies.forEach((D,i)=>{const sid=vbSid(D);VB.sid[D]=sid;VB.die[sid]=D;
-      if(sid.startsWith("vb0123-")&&!S.base.samples.some(x=>x._id===sid)){const dd=WF.data.dies[D]||{};
-        S.base.samples.push({_id:sid,_vb:1,name:"VB01-23 "+D,project:"sd",order:60+i,subtitle:`SPINTEC MTJ die (FeCoB wedges) · ${WF.data.atLAF[D]} · Veeco R(H) of ${dd.n||0} junctions`})}});
-    merge()}
-  if(DEV&&VB.mapsFor!==DEV){VB.mapsFor=DEV;
-    for(const D of dies){const sid=VB.sid[D];if(!sid)continue;const old=DEV.maps[sid];const L=WF.data.ih.filter(x=>x.die===D);
-      const grid=!old||old.list||(old.rows||[]).every(r=>WSITES.includes(r))&&(old.cols||[]).every(c=>/^[1-6]$/.test(String(c)));
-      const m=grid?{rows:[...WSITES],cols:["1","2","3","4","5","6"],sub:["J1","J2","J3","J4"],dev:{},vb:1}:old;
-      if(grid&&old)for(const [n,d] of Object.entries(old.dev||{}))m.dev[n]={...d};
-      for(const x of L){const n=vbName(x.k),mm=n.match(/^([A-I])(\d)J(\d)$/);if(!mm)continue;const e=m.dev[n];
-        if(!e&&!grid)continue;const base=e||{st:old?"untested":vbLive(x.cls)};
-        m.dev[n]={...base,row:mm[1],col:mm[2],sub:"J"+mm[3],tmr:base.tmr??x.TMR,rmin:base.rmin??x.Rmin,cls2:base.cls2??x.cls.replace(/_/g," "),th:base.th??(Number.isFinite(x.th)?+x.th.toFixed(1):undefined),vbk:x.k}}
-      if(grid)for(const [n,d] of Object.entries(m.dev))if(!d.vbk&&!/^[A-I]\dJ\d$/.test(n))d.extra=1;
-      m.vbst=!old;DEV.maps[sid]=m}}}
-const vbRow=(sid,n)=>{const D=VB.die[sid];return D&&WF.data?WF.data.ih.find(x=>x.k===D+"_"+n):null};
-function vbCurveBox(sid,n){const x=vbRow(sid,n);if(!x)return "";const key=x.k,has=WF.data.curves[key],f=wfF,L=wfLAFV()[key];
-  setTimeout(()=>wfRH(document.getElementById("vbRH"),key),0);
-  return `<div class="rhbox vbrh"><div class="lbl">R(H) · SPINTEC Veeco wafer test <span class="note">H in Oe, field direction of the Veeco prober</span></div>${has?`<svg id="vbRH" class="vbsvg" role="img" aria-label="Veeco R(H) of ${esc(n)}"></svg>`:`<p class="note">No Veeco image for this junction.</p>`}
-   <div class="rhm">Class <b>${esc(x.cls.replace(/_/g," "))}</b> · TMR <b>${f(x.TMR,1)} %</b> (corrected ${f(x.TMRc,1)} %) · θ₀ ↑/↓ ${f(x.thu)}/${f(x.thd)}° · H<sub>c</sub> ${f(x.Hc)} Oe · width ${f(x.w)} Oe · H<sub>shift</sub> ${f(x.Hs)} Oe · R<sub>min</sub> ${f(x.Rmin)} Ω · R₀ ${f(x.R0)} Ω</div>
-   <div class="rhm">${x.tier?`Spin-diode candidate <b>tier ${x.tier}</b>${x.fails.length?" · misses: "+esc(x.fails.join(", ")):" · passes all six criteria"}`:`Not a candidate · fails: ${esc(x.fails.join(", "))}`}${L?` · <b>measured at LAF</b> (${esc(L[1])}, V<sub>rect</sub> ${f(L[3],1)} mV at ${L[2]} dBm)`:""}</div></div>`}
-function vbCand(sid){const D=VB.die[sid];if(!D||!WF.data)return "";const LV=wfLAFV(),L=WF.data.ih.filter(x=>x.die===D&&x.tier).sort((a,b)=>a.tier.localeCompare(b.tier)||(b.sc??-1)-(a.sc??-1));const nA=L.filter(x=>x.tier==="A").length,f=wfF;
-  setTimeout(()=>document.querySelectorAll("canvas[data-vbmini]").forEach(c=>wfMini(c,c.dataset.vbmini)),0);
-  return `<section class="panel vbc"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3>Potential spin-diode devices on ${esc(D)} <span class="cn">${nA} A · ${L.length-nA} B</span></h3><a class="btn ghost sm" href="#wafer">Wafer atlas →</a></div>
-   <p class="note">From the SPINTEC Veeco R(H) of every junction. Criteria: ${esc(WF.data.crit.join(" · "))}. <b>A</b> = passes all six, <b>B</b> = misses one. Score = TMR<sub>c</sub>·sin²θ₀. Click a card to open the device.</p>
-   ${L.length?`<div class="vbgrid">${L.map(x=>{const n=vbName(x.k),l=LV[x.k];return `<button type="button" class="vbcard t${x.tier}" data-dev="${esc(n)}"><canvas data-vbmini="${esc(x.k)}" aria-hidden="true"></canvas><span class="vbh"><b>${esc(n)}</b><span class="vbt">${x.tier}</span>${l?'<span class="vbl">LAF RF</span>':""}</span><span class="note">TMR<sub>c</sub> ${f(x.TMRc)} % · θ₀ ${f(x.thu)}/${f(x.thd)}° · R₀ ${f(x.R0/1000,2)} kΩ · score ${f(x.sc)}</span>${x.fails.length?`<span class="note vbm">misses: ${esc(x.fails[0])}</span>`:""}</button>`}).join("")}</div>`:`<div class="empty">No device passes five of the six criteria on this die.</div>`}</section>`}
-function vbSummary(s){const D=VB.die[s._id];if(!D||!WF.data)return "";const d=WF.data.dies[D]||{},L=WF.data.ih.filter(x=>x.die===D),f=wfF,a=L.filter(x=>!WDEAD.has(x.cls)),ip=L.filter(x=>x.cls.startsWith("in_plane")).length;
-  return `<div class="panel"><h3>VB01-23 ${esc(D)} · SPINTEC wafer test</h3><dl class="info"><dt>Position on wafer</dt><dd>row ${esc(D[0])}, column ${esc(D[1])}</dd><dt>Free layer FeCoB</dt><dd>≈ ${f(tFL(d.c),1)} Å (wedge, estimate)</dd><dt>Polarizer FeCoB</dt><dd>≈ ${f(tPol(d.r),1)} Å (wedge, estimate)</dd><dt>Junctions with R(H)</dt><dd>${L.length}</dd><dt>Alive</dt><dd>${a.length} (${f(100*a.length/(L.length||1))} %)</dd><dt>In-plane</dt><dd>${ip}</dd><dt>Median TMR, alive</dt><dd>${f(wfMed(a.map(x=>x.TMR).filter(Number.isFinite)),1)} %</dd><dt>Candidates</dt><dd>${L.filter(x=>x.tier==="A").length} A · ${L.filter(x=>x.tier==="B").length} B</dd><dt>At LAF</dt><dd>${esc(WF.data.atLAF[D])}</dd></dl>
-   <p class="note" style="margin:6px 0 0">${DEV&&DEV.maps[s._id]&&DEV.maps[s._id].vbst?"Map colours = status from the Veeco test (alive / short / open / dead), until the die is measured here. ":""}Device facts (TMR, R<sub>min</sub>, R–H class, θ₀) come from the Veeco R(H) unless measured at LAF. <a href="#wafer">Open the wafer atlas</a>.</p></div>`}
-const vbCSS=document.createElement("style");vbCSS.textContent=`.vbsvg{display:block;width:100%;height:220px;color:var(--ink,#1b2a5c)}.vbc{margin-top:16px}.vbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.vbcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px;border:1px solid #dfe3ec;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit;min-width:0}.vbcard:hover{border-color:#c2185b}.vbcard canvas{width:100%;height:90px}.vbh{display:flex;align-items:center;gap:6px}.vbt{font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#1d2a6b;color:#fff}.tB .vbt{background:#8a8d94}.vbl{font-size:11px;padding:0 6px;border-radius:8px;background:#c2185b;color:#fff}.vbm{color:#a0522d}.vbcard .note{font-size:12px;line-height:1.35}`;document.head.appendChild(vbCSS);
-render=(o=>function(){try{vbBridge()}catch(e){console.warn("VB bridge",e)}return o.apply(this,arguments)})(render);
-vDie=(o=>function(){let h=o.apply(this,arguments);const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];if(VB.die[sid]&&DEV)h+=vbCand(sid);return h})(vDie);
-devPanel=(o=>function(sid,n){let h=o(sid,n);if(VB.die[sid]){const b=vbCurveBox(sid,n);h=h.replace(/(<div class="rhbox" data-rh="[^"]*" hidden><\/div>)/,"$1"+b)}return h})(devPanel);
-samplePanel=(o=>function(s){return vbSummary(s)+o(s)})(samplePanel);
-distVals=(o=>function(sid,q){const v=o(sid,q);const D=VB.die[sid];if(!D||!WF.data||(q!=="tmr"&&q!=="rrh"))return v;for(const x of WF.data.ih)if(x.die===D){const n=vbName(x.k);if(v[n]==null&&!WDEAD.has(x.cls)){const y=q==="tmr"?x.TMR:x.Rmin;if(Number.isFinite(y)&&y>0)v[n]=y}}return v})(distVals);
-document.addEventListener("click",e=>{if(!e.target.closest(".vbcard"))return;setTimeout(()=>{const sd=document.getElementById("dside");if(sd)sd.scrollIntoView({behavior:"smooth",block:"start"})},60)});
-
+/* ---------- Dies added from the browser (first: VB01-23 EN, DM, IO, IN, FN from the SPINTEC Veeco test).
+   Import file = gzip JSON {kind:"die-import", dies:[{die,name,subtitle,info,map,rh}]}; stored encrypted with the team key:
+   pdoc/dmap_idx {sids}, pdoc/dmap_<sid> (device map), pdoc/rh_<sid> (Veeco curves merged in front of the lab-PC curves),
+   items samples__<sid> (only for dies without a sample record). ---------- */
+const DX={maps:null,loading:false,applied:null};
+const dxRe=D=>new RegExp("(^|[^A-Za-z])"+D+"([^A-Za-z]|$)");
+function dxSid(w,D){const s=(S.samples||[]).find(x=>new RegExp(w.replace(/-.*/,""),"i").test(x.name||"")&&dxRe(D).test(x.name||""));return s?s._id:(w+"-"+D).toLowerCase()}
+async function dxLoad(){DX.loading=true;try{const {fs,db}=FB;const ix=await fs.getDoc(fs.doc(db,"pdoc","dmap_idx"));const M={};
+  if(ix.exists()){const {sids}=await decB(CR.k,ix.data());for(const sid of sids||[]){const d=await fs.getDoc(fs.doc(db,"pdoc","dmap_"+sid));if(d.exists())M[sid]=await decB(CR.k,d.data())}}
+  DX.maps=M;DX.applied=null}catch(e){DX.maps={};console.warn("die maps",e)}finally{DX.loading=false;render()}}
+function dxApply(){if(!DEV||!DX.maps||DX.applied===DEV)return;DX.applied=DEV;
+  for(const [sid,nm] of Object.entries(DX.maps)){const old=DEV.maps[sid];const grid=!old||old.list||(old.rows||[]).every(r=>nm.rows.includes(r))&&(old.cols||[]).every(c=>nm.cols.includes(String(c)));
+    if(!grid){for(const [n,d] of Object.entries(nm.dev))if(old.dev[n])old.dev[n]={...d,...old.dev[n]};old.sum=nm.sum;continue}
+    const m={...nm,dev:{},fresh:!old};for(const [n,d] of Object.entries(nm.dev)){const o=old&&old.dev[n];const x={...d,...(o||{}),row:d.row,col:d.col,sub:d.sub};delete x.extra;if(!o)x.st=old?"untested":d.vst;m.dev[n]=x}
+    if(old)for(const [n,o] of Object.entries(old.dev||{}))if(!m.dev[n])m.dev[n]={...o,extra:1};DEV.maps[sid]=m}}
+async function dxImport(file){const say=t=>{const e=document.getElementById("dxUp");if(e)e.textContent=t};
+  try{say("Reading…");const raw=new Uint8Array(await file.arrayBuffer());const txt=raw[0]===0x1f&&raw[1]===0x8b?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(raw);
+    const B=JSON.parse(txt);if(B.kind!=="die-import"||!Array.isArray(B.dies)){toast("This file is not a die-data file");say("");return}
+    const {fs,db}=FB;const put=async(id,o)=>{const e=await encB(CR.k,o);if(e.ct.length>890000)throw new Error(id+" too large");await fs.setDoc(fs.doc(db,"pdoc",id),{t:fs.serverTimestamp(),...e})};
+    const ix=await fs.getDoc(fs.doc(db,"pdoc","dmap_idx"));const sids=new Set(ix.exists()?(await decB(CR.k,ix.data())).sids||[]:[]);let i=0;
+    for(const D of B.dies){say(`Uploading ${D.name}… (${++i}/${B.dies.length})`);const sid=dxSid(B.wafer||"die",D.die);
+      if(!S.samples.some(x=>x._id===sid))await saveItem("samples",sid,{coll:"samples",id:sid,item:{name:D.name,project:"sd",subtitle:D.subtitle,info:D.info,order:60+i},by:myName()||""});
+      await put("dmap_"+sid,{...D.map,src:B.source,date:B.date});sids.add(sid);
+      const cur=await fs.getDoc(fs.doc(db,"pdoc","rh_"+sid));const o=cur.exists()?await decB(CR.k,cur.data()):{any:1,dev:{}};o.dev=o.dev||{};
+      for(const n of Object.keys(o.dev))o.dev[n]=(o.dev[n]||[]).filter(c=>!c.src);
+      for(const [n,L] of Object.entries(D.rh||{}))o.dev[n]=[...L,...(o.dev[n]||[])];
+      try{await put("rh_"+sid,o)}catch(e){for(const L of Object.values(D.rh||{}))for(const c of L){const k=c.H.length/2,keep=j=>j%2===0;const h0=c.H.slice(0,k).filter((_,j)=>keep(j));c.R=[...c.R.slice(0,k).filter((_,j)=>keep(j)),...c.R.slice(k).filter((_,j)=>keep(k-1-j))];c.H=[...h0,...h0.slice().reverse()];c.n=c.R.length}await put("rh_"+sid,o)}
+      delete RH[sid]}
+    await put("dmap_idx",{sids:[...sids]});say("");toast(`Imported ${B.dies.length} dies`);DX.maps=null;dxLoad()}catch(e){toast("Import failed ("+(e.code||e.message)+")");say("")}}
+document.addEventListener("change",e=>{if(e.target.id==="dxFile"&&e.target.files[0])dxImport(e.target.files[0])});
+function dxMini(c){if(!c||!c.H)return "";const W=160,H=80,xs=c.H,ys=c.R,x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=xs.length/2;
+  const P=(a,b)=>xs.slice(a,b).map((v,i)=>(i?"L":"M")+(3+(v-x0)/((x1-x0)||1)*(W-6)).toFixed(1)+" "+(3+(y1-ys[a+i])/((y1-y0)||1)*(H-6)).toFixed(1)).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${P(0,k)}" fill="none" stroke="#1b2a5c" stroke-width="1.4"/><path d="${P(k,xs.length)}" fill="none" stroke="#c8007a" stroke-width="1.2" stroke-dasharray="4 2"/></svg>`}
+const dxF=(v,d=0)=>v==null||!isFinite(v)?"–":(+v).toFixed(d);
+function dxCand(sid){const m=DEV&&DEV.maps[sid];if(!m||!m.sum)return "";const L=Object.entries(m.dev).filter(([,d])=>d.tier).sort((a,b)=>a[1].tier.localeCompare(b[1].tier)||(b[1].sc??-1)-(a[1].sc??-1));const nA=L.filter(x=>x[1].tier==="A").length;const o=RH[sid];
+  return `<section class="panel dxc"><h3>Potential spin-diode devices <span class="cn">${nA} A · ${L.length-nA} B</span></h3>
+   <p class="note">From the SPINTEC Veeco R(H) of each junction. Criteria: S-shaped loop · TMR<sub>corr</sub> ≥ 75 % · θ₀ 50–72° on both branches · H<sub>c</sub> &lt; 60 Oe · width &gt; 1.3·|H<sub>shift</sub>| · R₀ 0.8–3 kΩ. <b>A</b> = all six, <b>B</b> = misses one. Score = TMR<sub>corr</sub>·sin²θ₀. Click a card to open the device.</p>
+   ${L.length?`<div class="dxgrid">${L.map(([n,d])=>{const c=o&&o.dev&&(o.dev[n]||[]).find(x=>x.src);const st=devGet(sid,n)||d;return `<button type="button" class="dxcard t${d.tier}" data-dev="${esc(n)}">${dxMini(c)}<span class="dxh"><b>${esc(n)}</b><span class="dxt">${d.tier}</span>${st.st&&st.st!=="untested"&&!m.fresh?`<span class="note">${esc(STL[st.st]||st.st)} at LAF</span>`:""}</span><span class="note">TMR<sub>corr</sub> ${dxF(d.tmrc)} % · θ₀ ${dxF(d.thu)}/${dxF(d.thd)}° · R₀ ${dxF(d.r0/1000,2)} kΩ · score ${dxF(d.sc)}</span>${d.fails&&d.fails.length?`<span class="note dxm">misses: ${esc(d.fails[0])}</span>`:""}</button>`}).join("")}</div>`:`<div class="empty">No device passes five of the six criteria on this die.</div>`}</section>`}
+const dxCSS=document.createElement("style");dxCSS.textContent=`.dxc{margin-top:16px}.dxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.dxcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px;border:1px solid #dfe3ec;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit;min-width:0}.dxcard:hover{border-color:#c2185b}.dxcard svg{width:100%;height:80px}.dxh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dxt{font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#1d2a6b;color:#fff}.tB .dxt{background:#8a8d94}.dxm{color:#a0522d}.dxcard .note{font-size:12px;line-height:1.35}`;document.head.appendChild(dxCSS);
+render=(o=>function(){try{if(ACCESS==="admin"&&CR.k&&FB&&!DX.maps&&!DX.loading)dxLoad();dxApply()}catch(e){console.warn("die maps",e)}return o.apply(this,arguments)})(render);
+vSamples=(o=>function(){const h=o.apply(this,arguments);if(ACCESS!=="admin")return h;return h.replace('<div class="row">',`<div class="row"><label class="btn ghost" title="Add or update dies from a die-data file (device map, R(H), candidates)">Import die data<input type="file" id="dxFile" accept=".gz,.json" hidden></label><span class="note" id="dxUp"></span>`)})(vSamples);
+vDie=(o=>function(){let h=o.apply(this,arguments);const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];return sid&&DEV&&DEV.maps[sid]&&DEV.maps[sid].sum?h+dxCand(sid):h})(vDie);
+samplePanel=(o=>function(s){const m=DEV&&DEV.maps[s._id];const h=o(s);if(!m||!m.sum)return h;return `<div class="panel"><h3>SPINTEC wafer test (Veeco)</h3><dl class="info">${m.sum.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="note" style="margin:6px 0 0">${m.fresh?"Map colours = status from the Veeco test until the die is measured here. ":""}TMR, R<sub>min</sub>, R–H class and θ₀ of a device come from the Veeco R(H) unless measured at LAF.</p></div>`+h})(samplePanel);
+devPanel=(o=>function(sid,n){const h=o(sid,n);const d=devGet(sid,n);if(!d||!d.cls2||d.tier==null)return h;
+  const line=`<p class="rhm">Veeco: TMR<sub>corr</sub> ${dxF(d.tmrc,1)} % · θ₀ ↑/↓ ${dxF(d.thu)}/${dxF(d.thd)}° · H<sub>c</sub> ${dxF(d.hc)} Oe · width ${dxF(d.w)} Oe · H<sub>shift</sub> ${dxF(d.hs)} Oe · R₀ ${dxF(d.r0)} Ω<br>${d.tier?`Spin-diode candidate <b>tier ${d.tier}</b>${d.fails.length?" · misses: "+esc(d.fails.join(", ")):" · passes all six criteria"}`:`Not a spin-diode candidate · fails: ${esc((d.fails||[]).join(", "))}`}</p>`;
+  return h.replace(/(<div class="rhbox" data-rh)/,line+"$1")})(devPanel);
+document.addEventListener("click",e=>{if(!e.target.closest(".dxcard"))return;setTimeout(()=>{const sd=document.getElementById("dside");if(sd&&innerWidth<900)sd.scrollIntoView({behavior:"smooth",block:"start"})},60)});
 </script>
 </body></html>
