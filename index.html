@@ -1625,11 +1625,20 @@ function dxSid(w,D){const s=(S.samples||[]).find(x=>new RegExp(w.replace(/-.*/,"
 async function dxLoad(){DX.loading=true;try{const {fs,db}=FB;const ix=await fs.getDoc(fs.doc(db,"pdoc","dmap_idx"));const M={};
   if(ix.exists()){const {sids}=await decB(CR.k,ix.data());for(const sid of sids||[]){const d=await fs.getDoc(fs.doc(db,"pdoc","dmap_"+sid));if(d.exists())M[sid]=await decB(CR.k,d.data())}}
   DX.maps=M;DX.applied=null}catch(e){DX.maps={};console.warn("die maps",e)}finally{DX.loading=false;render()}}
-function dxApply(){if(!DEV||!DX.maps||DX.applied===DEV)return;DX.applied=DEV;
-  for(const [sid,nm] of Object.entries(DX.maps)){const old=DEV.maps[sid];const grid=!old||old.list||(old.rows||[]).every(r=>nm.rows.includes(r))&&(old.cols||[]).every(c=>nm.cols.includes(String(c)));
-    if(!grid){for(const [n,d] of Object.entries(nm.dev))if(old.dev[n])old.dev[n]={...d,...old.dev[n]};old.sum=nm.sum;continue}
-    const m={...nm,dev:{},fresh:!old};for(const [n,d] of Object.entries(nm.dev)){const o=old&&old.dev[n];const x={...d,...(o||{}),row:d.row,col:d.col,sub:d.sub};delete x.extra;if(!o)x.st=dxSt(d);m.dev[n]=x}
-    if(old)for(const [n,o] of Object.entries(old.dev||{}))if(!m.dev[n])m.dev[n]={...o,extra:1};DEV.maps[sid]=m}}
+/* Existing die maps (EN, DM measured at LAF) are never reshaped: Veeco fields are only added to the devices already on them (name match
+   ignoring separators, e.g. G3J4 = G3-J4 = G3_J4); Veeco-only devices stay out of the map and counts but open from the candidate list. */
+const dxKey=n=>{const m=String(n).toUpperCase().replace(/[^A-Z0-9]/g,"").match(/([A-I])([1-6])J?([1-4])$/);return m?m[1]+m[2]+m[3]:null};
+DX.ve={};DX.alias={};
+function dxApply(){if(!DEV||!DX.maps||DX.applied===DEV)return;DX.applied=DEV;DX.ve={};DX.alias={};
+  for(const [sid,nm] of Object.entries(DX.maps)){const old=DEV.maps[sid];
+    if(!old){const m={...nm,dev:{},fresh:true};for(const [n,d] of Object.entries(nm.dev))m.dev[n]={...d,st:dxSt(d)};DEV.maps[sid]=m;continue}
+    const idx={};for(const n of Object.keys(old.dev||{})){const k=dxKey(n);if(k&&!idx[k])idx[k]=n}
+    const ve=DX.ve[sid]={},al=DX.alias[sid]={};
+    for(const [n,d] of Object.entries(nm.dev)){const {row,col,sub,vst,...vf}=d;const on=idx[dxKey(n)];
+      if(on){const o=old.dev[on];for(const [k,v] of Object.entries(vf))if(o[k]==null)o[k]=v;al[n]=on}else ve[n]={...d,st:dxSt(d)}}
+    old.sum=nm.sum}}
+rhGet=(o=>async function(sid){const had=sid in RH;const r=await o(sid);if(!had&&r&&r.dev&&DX.alias[sid])for(const [n,on] of Object.entries(DX.alias[sid]))if(n!==on&&r.dev[n]){r.dev[on]=[...r.dev[n],...(r.dev[on]||[])];delete r.dev[n]}return r})(rhGet);
+devGet=(o=>function(sid,n){const r=o(sid,n);if(r)return r;const v=DX.ve&&DX.ve[sid]&&DX.ve[sid][n];if(!v)return r;const it=LV.items["dev__"+sid+"__"+n];return it&&!it.del?{...v,...it.item,_by:it.by,_t:it.t}:v})(devGet);
 async function dxImport(file){const say=t=>{const e=document.getElementById("dxUp");if(e)e.textContent=t};
   try{say("Reading…");const raw=new Uint8Array(await file.arrayBuffer());const txt=raw[0]===0x1f&&raw[1]===0x8b?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(raw);
     const B=JSON.parse(txt);if(B.kind!=="die-import"||!Array.isArray(B.dies)){toast("This file is not a die-data file");say("");return}
@@ -1649,10 +1658,10 @@ function dxMini(c){if(!c||!c.H)return "";const W=160,H=80,xs=c.H,ys=c.R,x0=Math.
   const P=(a,b)=>xs.slice(a,b).map((v,i)=>(i?"L":"M")+(3+(v-x0)/((x1-x0)||1)*(W-6)).toFixed(1)+" "+(3+(y1-ys[a+i])/((y1-y0)||1)*(H-6)).toFixed(1)).join("");
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${P(0,k)}" fill="none" stroke="#1b2a5c" stroke-width="1.4"/><path d="${P(k,xs.length)}" fill="none" stroke="#c8007a" stroke-width="1.2" stroke-dasharray="4 2"/></svg>`}
 const dxF=(v,d=0)=>v==null||!isFinite(v)?"–":(+v).toFixed(d);
-function dxCand(sid){const m=DEV&&DEV.maps[sid];if(!m||!m.sum)return "";const L=Object.entries(m.dev).filter(([,d])=>dxOk(d)).sort((a,b)=>a[1].tier.localeCompare(b[1].tier)||(b[1].sc??-1)-(a[1].sc??-1));const nA=L.filter(x=>x[1].tier==="A").length;const o=RH[sid];
+function dxCand(sid){const m=DEV&&DEV.maps[sid];if(!m||!m.sum)return "";const L=[...Object.entries(m.dev),...Object.entries(DX.ve[sid]||{})].filter(([,d])=>dxOk(d)).sort((a,b)=>a[1].tier.localeCompare(b[1].tier)||(b[1].sc??-1)-(a[1].sc??-1));const nA=L.filter(x=>x[1].tier==="A").length;const o=RH[sid];
   return `<section class="panel dxc"><h3>Potential spin-diode devices <span class="cn">${nA} A · ${L.length-nA} B</span></h3>
    <p class="note">From the SPINTEC Veeco R(H) of each junction. Criteria: S-shaped loop · TMR<sub>corr</sub> ≥ 75 % · θ₀ 50–72° on both branches · H<sub>c</sub> &lt; 60 Oe · width &gt; 1.3·|H<sub>shift</sub>| · R₀ 0.8–3 kΩ. <b>A</b> = all six, <b>B</b> = misses one; devices with TMR &lt; 50 % are left out (counted as dead). Ranked: all A first, then B, each by score = TMR<sub>corr</sub>·sin²θ₀. Click a card to open the device.</p>
-   ${L.length?`<div class="dxgrid">${L.map(([n,d],i)=>{const c=o&&o.dev&&(o.dev[n]||[]).find(x=>x.src);const st=devGet(sid,n)||d;return `<button type="button" class="dxcard t${d.tier}" data-dev="${esc(n)}">${dxMini(c)}<span class="dxh"><span class="dxr">#${i+1}</span><b>${esc(n)}</b><span class="dxt">${d.tier}</span>${st.st&&st.st!=="untested"&&!m.fresh?`<span class="note">${esc(STL[st.st]||st.st)} at LAF</span>`:""}</span><span class="note">TMR<sub>corr</sub> ${dxF(d.tmrc)} % · θ₀ ${dxF(d.thu)}/${dxF(d.thd)}° · R₀ ${dxF(d.r0/1000,2)} kΩ · score ${dxF(d.sc)}</span>${d.fails&&d.fails.length?`<span class="note dxm">misses: ${esc(d.fails[0])}</span>`:""}</button>`}).join("")}</div>`:`<div class="empty">No device passes five of the six criteria on this die.</div>`}</section>`}
+   ${L.length?`<div class="dxgrid">${L.map(([n,d],i)=>{const nn=(DX.alias[sid]||{})[n]||n;const c=o&&o.dev&&((o.dev[n]||[]).find(x=>x.src)||(o.dev[nn]||[]).find(x=>x.src));const st=devGet(sid,nn)||d;return `<button type="button" class="dxcard t${d.tier}" data-dev="${esc(nn)}">${dxMini(c)}<span class="dxh"><span class="dxr">#${i+1}</span><b>${esc(n)}</b><span class="dxt">${d.tier}</span>${st.st&&st.st!=="untested"&&!m.fresh&&nn in m.dev?`<span class="note">${esc(STL[st.st]||st.st)} at LAF</span>`:""}</span><span class="note">TMR<sub>corr</sub> ${dxF(d.tmrc)} % · θ₀ ${dxF(d.thu)}/${dxF(d.thd)}° · R₀ ${dxF(d.r0/1000,2)} kΩ · score ${dxF(d.sc)}</span>${d.fails&&d.fails.length?`<span class="note dxm">misses: ${esc(d.fails[0])}</span>`:""}</button>`}).join("")}</div>`:`<div class="empty">No device passes five of the six criteria on this die.</div>`}</section>`}
 const dxCSS=document.createElement("style");dxCSS.textContent=`.dxc{margin:14px 0}.dxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.dxcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px;border:1px solid #dfe3ec;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit;min-width:0}.dxcard:hover{border-color:#c2185b}.dxcard svg{width:100%;height:80px}.dxh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dxt{font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#1d2a6b;color:#fff}.tB .dxt{background:#8a8d94}.dxm{color:#a0522d}.dxr{font-size:12px;font-weight:700;color:#c2185b}.dxcard .note{font-size:12px;line-height:1.35}`;document.head.appendChild(dxCSS);
 /* imported dies come first on Samples (EN, DM, IO, IN, FN order of the import) */
 function dxTop(){if(!DX.maps)return;const ids=Object.keys(DX.maps);for(const x of S.samples||[]){const i=ids.indexOf(x._id);if(i>=0)x.order=-100+i}}
