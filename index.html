@@ -1663,7 +1663,7 @@ async function wfFetch(){if(WF.data||WF.loading)return;WF.loading=true;WF.err=""
     const ct=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;for(const p of parts){ct.set(p,o);o+=p.length}
     const gz=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(meta.iv)},CR.k,ct);
     const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-    wfBuild(JSON.parse(txt),meta)}catch(e){WF.err=e.message||String(e)}finally{WF.loading=false;if(view()==="wafer")render()}}
+    wfBuild(JSON.parse(txt),meta)}catch(e){WF.err=e.message||String(e)}finally{WF.loading=false;render()}}
 function wfBuild(b,meta){const CL=b.cls,D=b.d.map(r=>({die:r[0],site:r[1],col:r[2],J:r[3],cls:CL[r[4]],TMR:r[5],TMRc:r[6],th:r[7],Hc:r[8],R:r[9],Hs:r[10],w:r[11]})),dies={};
   for(const x of D){const d=dies[x.die]||(dies[x.die]={id:x.die,r:WROWS.indexOf(x.die[0]),c:WCOLS.indexOf(x.die[1]),dev:[],n:0,alive:0,ip:0,oop:0,cone:0});d.dev.push(x);d.n++;if(!WDEAD.has(x.cls))d.alive++;if(x.cls.startsWith("in_plane"))d.ip++;if(x.cls.startsWith("OOP"))d.oop++;if(x.cls==="easy_cone")d.cone++}
   for(const d of Object.values(dies)){const a=d.dev.filter(x=>!WDEAD.has(x.cls));d.tmr=wfMed(a.map(x=>x.TMR).filter(Number.isFinite));d.th=wfMed(a.map(x=>x.th).filter(Number.isFinite))}
@@ -1825,6 +1825,52 @@ async function wf3d(){const host=document.getElementById("wfHost");if(!host)retu
   const ro=new ResizeObserver(resize);WF.g={canvas:cv,resize,colour,ro,reset:()=>{O.th=.85;O.ph=0;O.r=23;place()},failed:false};
   h2.prepend(cv);ro.observe(h2);resize();place();colour();wfShow();
   (function loop(){requestAnimationFrame(loop);if(cv.isConnected&&cv.style.display!=="none")R.render(scene,cam)})()}
+
+/* ---------- VB01-23 dies as samples (like STVO S1–S3): die map, device facts, Veeco R(H), spin-diode candidates.
+   Everything is derived in the browser from the encrypted wafer bundle; nothing extra is stored. ---------- */
+const VB={sid:{},die:{},mapsFor:null,samplesFor:null};
+const vbName=k=>k.slice(k.indexOf("_")+1);
+const vbLive=s=>WDEAD.has(s)?(s==="short"?"short":s==="open"?"open":"dead"):"alive";
+function vbSid(D){const re=new RegExp("(^|[^A-Za-z])"+D+"([^A-Za-z]|$)");const s=(S.base&&S.base.samples||[]).concat(S.samples||[]).find(x=>!x._vb&&/VB0?1/i.test(x.name||x._id||"")&&re.test(x.name||""));return s?s._id:"vb0123-"+D.toLowerCase()}
+function vbBridge(){if(ACCESS!=="admin")return;
+  if(!WF.data){if(CR.k&&FB&&!WF.loading&&!WF.err)wfFetch();return}
+  const dies=Object.keys(WF.data.atLAF);
+  if(S.base&&VB.samplesFor!==S.base){VB.samplesFor=S.base;VB.sid={};VB.die={};
+    dies.forEach((D,i)=>{const sid=vbSid(D);VB.sid[D]=sid;VB.die[sid]=D;
+      if(sid.startsWith("vb0123-")&&!S.base.samples.some(x=>x._id===sid)){const dd=WF.data.dies[D]||{};
+        S.base.samples.push({_id:sid,_vb:1,name:"VB01-23 "+D,project:"sd",order:60+i,subtitle:`SPINTEC MTJ die (FeCoB wedges) · ${WF.data.atLAF[D]} · Veeco R(H) of ${dd.n||0} junctions`})}});
+    merge()}
+  if(DEV&&VB.mapsFor!==DEV){VB.mapsFor=DEV;
+    for(const D of dies){const sid=VB.sid[D];if(!sid)continue;const old=DEV.maps[sid];const L=WF.data.ih.filter(x=>x.die===D);
+      const grid=!old||old.list||(old.rows||[]).every(r=>WSITES.includes(r))&&(old.cols||[]).every(c=>/^[1-6]$/.test(String(c)));
+      const m=grid?{rows:[...WSITES],cols:["1","2","3","4","5","6"],sub:["J1","J2","J3","J4"],dev:{},vb:1}:old;
+      if(grid&&old)for(const [n,d] of Object.entries(old.dev||{}))m.dev[n]={...d};
+      for(const x of L){const n=vbName(x.k),mm=n.match(/^([A-I])(\d)J(\d)$/);if(!mm)continue;const e=m.dev[n];
+        if(!e&&!grid)continue;const base=e||{st:old?"untested":vbLive(x.cls)};
+        m.dev[n]={...base,row:mm[1],col:mm[2],sub:"J"+mm[3],tmr:base.tmr??x.TMR,rmin:base.rmin??x.Rmin,cls2:base.cls2??x.cls.replace(/_/g," "),th:base.th??(Number.isFinite(x.th)?+x.th.toFixed(1):undefined),vbk:x.k}}
+      if(grid)for(const [n,d] of Object.entries(m.dev))if(!d.vbk&&!/^[A-I]\dJ\d$/.test(n))d.extra=1;
+      m.vbst=!old;DEV.maps[sid]=m}}}
+const vbRow=(sid,n)=>{const D=VB.die[sid];return D&&WF.data?WF.data.ih.find(x=>x.k===D+"_"+n):null};
+function vbCurveBox(sid,n){const x=vbRow(sid,n);if(!x)return "";const key=x.k,has=WF.data.curves[key],f=wfF,L=wfLAFV()[key];
+  setTimeout(()=>wfRH(document.getElementById("vbRH"),key),0);
+  return `<div class="rhbox vbrh"><div class="lbl">R(H) · SPINTEC Veeco wafer test <span class="note">H in Oe, field direction of the Veeco prober</span></div>${has?`<svg id="vbRH" class="vbsvg" role="img" aria-label="Veeco R(H) of ${esc(n)}"></svg>`:`<p class="note">No Veeco image for this junction.</p>`}
+   <div class="rhm">Class <b>${esc(x.cls.replace(/_/g," "))}</b> · TMR <b>${f(x.TMR,1)} %</b> (corrected ${f(x.TMRc,1)} %) · θ₀ ↑/↓ ${f(x.thu)}/${f(x.thd)}° · H<sub>c</sub> ${f(x.Hc)} Oe · width ${f(x.w)} Oe · H<sub>shift</sub> ${f(x.Hs)} Oe · R<sub>min</sub> ${f(x.Rmin)} Ω · R₀ ${f(x.R0)} Ω</div>
+   <div class="rhm">${x.tier?`Spin-diode candidate <b>tier ${x.tier}</b>${x.fails.length?" · misses: "+esc(x.fails.join(", ")):" · passes all six criteria"}`:`Not a candidate · fails: ${esc(x.fails.join(", "))}`}${L?` · <b>measured at LAF</b> (${esc(L[1])}, V<sub>rect</sub> ${f(L[3],1)} mV at ${L[2]} dBm)`:""}</div></div>`}
+function vbCand(sid){const D=VB.die[sid];if(!D||!WF.data)return "";const LV=wfLAFV(),L=WF.data.ih.filter(x=>x.die===D&&x.tier).sort((a,b)=>a.tier.localeCompare(b.tier)||(b.sc??-1)-(a.sc??-1));const nA=L.filter(x=>x.tier==="A").length,f=wfF;
+  setTimeout(()=>document.querySelectorAll("canvas[data-vbmini]").forEach(c=>wfMini(c,c.dataset.vbmini)),0);
+  return `<section class="panel vbc"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3>Potential spin-diode devices on ${esc(D)} <span class="cn">${nA} A · ${L.length-nA} B</span></h3><a class="btn ghost sm" href="#wafer">Wafer atlas →</a></div>
+   <p class="note">From the SPINTEC Veeco R(H) of every junction. Criteria: ${esc(WF.data.crit.join(" · "))}. <b>A</b> = passes all six, <b>B</b> = misses one. Score = TMR<sub>c</sub>·sin²θ₀. Click a card to open the device.</p>
+   ${L.length?`<div class="vbgrid">${L.map(x=>{const n=vbName(x.k),l=LV[x.k];return `<button type="button" class="vbcard t${x.tier}" data-dev="${esc(n)}"><canvas data-vbmini="${esc(x.k)}" aria-hidden="true"></canvas><span class="vbh"><b>${esc(n)}</b><span class="vbt">${x.tier}</span>${l?'<span class="vbl">LAF RF</span>':""}</span><span class="note">TMR<sub>c</sub> ${f(x.TMRc)} % · θ₀ ${f(x.thu)}/${f(x.thd)}° · R₀ ${f(x.R0/1000,2)} kΩ · score ${f(x.sc)}</span>${x.fails.length?`<span class="note vbm">misses: ${esc(x.fails[0])}</span>`:""}</button>`}).join("")}</div>`:`<div class="empty">No device passes five of the six criteria on this die.</div>`}</section>`}
+function vbSummary(s){const D=VB.die[s._id];if(!D||!WF.data)return "";const d=WF.data.dies[D]||{},L=WF.data.ih.filter(x=>x.die===D),f=wfF,a=L.filter(x=>!WDEAD.has(x.cls)),ip=L.filter(x=>x.cls.startsWith("in_plane")).length;
+  return `<div class="panel"><h3>VB01-23 ${esc(D)} · SPINTEC wafer test</h3><dl class="info"><dt>Position on wafer</dt><dd>row ${esc(D[0])}, column ${esc(D[1])}</dd><dt>Free layer FeCoB</dt><dd>≈ ${f(tFL(d.c),1)} Å (wedge, estimate)</dd><dt>Polarizer FeCoB</dt><dd>≈ ${f(tPol(d.r),1)} Å (wedge, estimate)</dd><dt>Junctions with R(H)</dt><dd>${L.length}</dd><dt>Alive</dt><dd>${a.length} (${f(100*a.length/(L.length||1))} %)</dd><dt>In-plane</dt><dd>${ip}</dd><dt>Median TMR, alive</dt><dd>${f(wfMed(a.map(x=>x.TMR).filter(Number.isFinite)),1)} %</dd><dt>Candidates</dt><dd>${L.filter(x=>x.tier==="A").length} A · ${L.filter(x=>x.tier==="B").length} B</dd><dt>At LAF</dt><dd>${esc(WF.data.atLAF[D])}</dd></dl>
+   <p class="note" style="margin:6px 0 0">${DEV&&DEV.maps[s._id]&&DEV.maps[s._id].vbst?"Map colours = status from the Veeco test (alive / short / open / dead), until the die is measured here. ":""}Device facts (TMR, R<sub>min</sub>, R–H class, θ₀) come from the Veeco R(H) unless measured at LAF. <a href="#wafer">Open the wafer atlas</a>.</p></div>`}
+const vbCSS=document.createElement("style");vbCSS.textContent=`.vbsvg{display:block;width:100%;height:220px;color:var(--ink,#1b2a5c)}.vbc{margin-top:16px}.vbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.vbcard{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px;border:1px solid #dfe3ec;border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit;min-width:0}.vbcard:hover{border-color:#c2185b}.vbcard canvas{width:100%;height:90px}.vbh{display:flex;align-items:center;gap:6px}.vbt{font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:#1d2a6b;color:#fff}.tB .vbt{background:#8a8d94}.vbl{font-size:11px;padding:0 6px;border-radius:8px;background:#c2185b;color:#fff}.vbm{color:#a0522d}.vbcard .note{font-size:12px;line-height:1.35}`;document.head.appendChild(vbCSS);
+render=(o=>function(){try{vbBridge()}catch(e){console.warn("VB bridge",e)}return o.apply(this,arguments)})(render);
+vDie=(o=>function(){let h=o.apply(this,arguments);const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];if(VB.die[sid]&&DEV)h+=vbCand(sid);return h})(vDie);
+devPanel=(o=>function(sid,n){let h=o(sid,n);if(VB.die[sid]){const b=vbCurveBox(sid,n);h=h.replace(/(<div class="rhbox" data-rh="[^"]*" hidden><\/div>)/,"$1"+b)}return h})(devPanel);
+samplePanel=(o=>function(s){return vbSummary(s)+o(s)})(samplePanel);
+distVals=(o=>function(sid,q){const v=o(sid,q);const D=VB.die[sid];if(!D||!WF.data||(q!=="tmr"&&q!=="rrh"))return v;for(const x of WF.data.ih)if(x.die===D){const n=vbName(x.k);if(v[n]==null&&!WDEAD.has(x.cls)){const y=q==="tmr"?x.TMR:x.Rmin;if(Number.isFinite(y)&&y>0)v[n]=y}}return v})(distVals);
+document.addEventListener("click",e=>{if(!e.target.closest(".vbcard"))return;setTimeout(()=>{const sd=document.getElementById("dside");if(sd)sd.scrollIntoView({behavior:"smooth",block:"start"})},60)});
 
 </script>
 </body></html>
