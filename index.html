@@ -734,9 +734,11 @@ function sCard(s){const {c,t}=sampleCounts(s);const has=DEV&&DEV.maps[s._id];con
    <div class="dtxt"><div class="row"><span class="pj">${esc(PJ[s.project]||s.project)}</span><span class="note">${nf?`${nf} device${nf>1?"s":""} with data`:t?"":"no device map"}</span></div>
    <h3>${esc(s.name)}</h3>${s.subtitle?`<div class="sub">${esc(s.subtitle)}</div>`:""}</div></a>${cardBar(c,t)}</article>`}
 function vSamples(){
-  const L=S.samples.filter(s=>S.sf==="all"||s.project===S.sf).sort((a,b)=>(a.order||99)-(b.order||99));
-  return `<section class="ptitle"><div><h2>Samples<span class="cn">${S.samples.length}</span></h2><p>One card per die. Open a die to see its layout; click a device for its status and its measurement files on sDrive.${DEV&&DEV.scanned?` File list from sDrive updated ${esc(fmtD(DEV.scanned))}; press Rescan to refresh it.`:""}</p></div><div class="row">${rescanBtn()}${addBtn("samples","Add a sample")}</div></section>
-  <div class="tools">${pjChips("sf")}</div>
+  /* Floquet samples are the EP dies (same devices), so the Samples page leaves them and their chip out */
+  if(S.sf==="floq")S.sf="all";const A=S.samples.filter(s=>s.project!=="floq");
+  const L=A.filter(s=>S.sf==="all"||s.project===S.sf).sort((a,b)=>(a.order||99)-(b.order||99));
+  return `<section class="ptitle"><div><h2>Samples<span class="cn">${A.length}</span></h2></div></section>
+  <div class="tools">${chipB("sf","all","All")+Object.entries(PJ).filter(([k])=>k!=="floq").map(([k,n])=>chipB("sf",k,n)).join("")}</div>
   ${L.length?`<div class="dgrid">${L.map(sCard).join("")}</div>`:`<div class="empty">No samples for this project.</div>`}`}
 
 function vDie(){const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];const s=S.samples.find(x=>x._id===sid);
@@ -1683,7 +1685,6 @@ const dxCSS=document.createElement("style");dxCSS.textContent=`.dxc{margin:14px 
 function dxTop(){if(!DX.maps)return;const ids=Object.keys(DX.maps).map(k=>DX.own[k]||k);if(S.samples)S.samples=S.samples.filter(x=>!(x._id in DX.own));for(const x of S.samples||[]){const i=ids.indexOf(x._id);if(i>=0)x.order=-100+i}}
 merge=(o=>function(){o.apply(this,arguments);dxTop()})(merge);
 render=(o=>function(){try{if(ACCESS==="admin"&&CR.k&&FB&&!DX.maps&&!DX.loading)dxLoad();dxApply();dxTop()}catch(e){console.warn("die maps",e)}return o.apply(this,arguments)})(render);
-vSamples=(o=>function(){const h=o.apply(this,arguments);if(ACCESS!=="admin")return h;return h.replace('<div class="row">',`<div class="row"><label class="btn ghost" title="Add or update dies from a die-data file (device map, R(H), candidates)">Import die data<input type="file" id="dxFile" accept=".gz,.json" hidden></label><span class="note" id="dxUp"></span>`)})(vSamples);
 vDie=(o=>function(){let h=o.apply(this,arguments);const sid=(location.hash.match(/^#die-(.+)$/)||[])[1];if(!(sid&&DEV&&DEV.maps[sid]&&DEV.maps[sid].sum)||S.dmode==="stack")return h;const c=dxCand(sid);const i=h.indexOf('<section class="dist"');if(i>=0)return h.slice(0,i)+c+h.slice(i);const j=h.indexOf('</section><aside class="dside"');return j>=0?h.slice(0,j)+c+h.slice(j):h+c})(vDie);
 samplePanel=(o=>function(s){const m=DEV&&DEV.maps[s._id];const h=o(s);if(!m||!m.sum)return h;return `<div class="panel"><h3>SPINTEC wafer test (Veeco)</h3><dl class="info">${m.sum.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p class="note" style="margin:6px 0 0">Devices not yet measured here (no LAF status or files): TMR (Veeco) &lt; 50 % = dead, ≥ 50 % = untested; short / open as found by the Veeco test. TMR, R<sub>min</sub>, R–H class and θ₀ of a device come from the Veeco R(H) unless measured at LAF.</p></div>`+h})(samplePanel);
 devPanel=(o=>function(sid,n){const h=o(sid,n);const d=devGet(sid,n);if(!d||!d.cls2||d.tier==null)return h;
