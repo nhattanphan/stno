@@ -1581,7 +1581,7 @@ function vProject(){const k=pkey(),p=S.projects.find(x=>x.key===k);if(!p)return 
 let MOD=null,MODerr="",TNOTE={};
 document.addEventListener("click",e=>{if(!e.target.closest("[data-cplink]"))return;const u=new URL("theory/",location.href.split("#")[0]).href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied"),()=>prompt("Public link",u))});
 const HELP={esc,link,PJ,chipB,editBtn,addBtn,drive:k=>drive(k),guest:()=>ACCESS==="guest",team:id=>(ACCESS==="admin"&&TNOTE[id])||"",
-  pubLink:()=>`<div class="publ"><a class="btn sm" href="theory/" target="_blank" rel="noopener">${IC("book")}Public page</a><button type="button" class="btn sm" data-cplink>Copy public link</button></div>`};
+  pubLink:()=>`<div class="publ"><a class="btn sm" href="theory/" target="_blank" rel="noopener">${IC("book")}Public page</a><button type="button" class="btn sm" data-cplink>Copy public link</button><a class="btn sm" href="decouverte/" target="_blank" rel="noopener">For visitors (FR, EN)</a></div>`};
 const libNav=v=>`<nav class="libnav" aria-label="Library"><a href="#theory"${v==="theory"?' aria-current="page"':""}>${IC("book")}Theory <small>physics behind the projects</small></a><a href="#papers"${v==="papers"?' aria-current="page"':""}>${IC("doc")}Papers <small>${S.refs.length} references</small></a></nav>`;
 function vLearn(){return libNav("theory")+(MOD?MOD.learn(S,S.lf):`<div class="empty">${MODerr||"Loading the Theory section…"}</div>`)}
 function vPapers(){return libNav("papers")+(MOD?MOD.papers(S,S.rf,S.rq):`<div class="empty">${MODerr||"Loading the reference library…"}</div>`)}
@@ -2038,5 +2038,5 @@ dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;colo
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
 <script src="fx.js?v=3"></script>
-<script src="ui.js?v=3"></script>
+<script src="ui.js?v=4"></script>
 </body></html>
