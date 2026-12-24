@@ -1322,26 +1322,41 @@ document.addEventListener("keydown",e=>{const v=$("#pvFigV");if(!v||v.hidden)ret
 /* Sections sidebar: the PDF's own bookmarks when it has them (most theses), otherwise headings found in the text
    (numbered titles, larger font, or the usual section names of a paper) */
 const SECRE=/^(abstract|introduction|background|theory|model|methods?|materials and methods|experimental( details| setup| methods)?|results( and discussion)?|discussion|conclusions?|outlook|summary|references|bibliography|acknowledge?ments?|appendix|appendices|supplementary( information| material)?|résumé|remerciements|table of contents|contents|list of (figures|tables|publications)|chapter \d+)\b/i;
+/* section lists written by hand, for PDFs whose pages are partly images: [title, page, position on the page, level] */
+const PVSEC={xu2020:[["Abstract",1,.16],["Introduction",1,.33],["System description",1,.665],["Magnonic Autler–Townes effect",2,.475],["Floquet ultrastrong coupling",4,.555],["Conclusion",4,.65],["Appendix I: The Floquet scattering matrix",5,.34],["Appendix II: The modified coupling strength",6,.145],["Appendix III: Crossing and anti-crossing of the reflection spectrum",6,.80],["Appendix IV: Autler–Townes splitting",7,.055],["Appendix V: Model comparison",7,.66],["Appendix VI: System configuration and parameters",7,.825],["Appendix VII: Magnetic tunability",7,.81],["References",8,.15]]};
 async function buildToc(tok){const doc=PV.doc,L=$("#pvTocL"),N=$("#pvTocN");L.innerHTML=`<div class="empty">Reading the structure…</div>`;let toc=[];
   try{const ol=await doc.getOutline();if(ol&&ol.length){const walk=async(items,d)=>{for(const it of items){if(tok!==PV.tok)return;let p=null,f=0;try{let dest=it.dest;if(typeof dest==="string")dest=await doc.getDestination(dest);
           if(Array.isArray(dest)&&dest[0]){p=(typeof dest[0]==="object"?await doc.getPageIndex(dest[0]):dest[0])+1;if(dest[1]&&dest[1].name==="XYZ"&&dest[3]!=null){const pg=await doc.getPage(p),h=pg.view[3]-pg.view[1];f=Math.max(0,Math.min(1,1-(dest[3]-pg.view[1])/h))}}}catch(x){}
         if(p)toc.push({t:String(it.title||"").trim(),p,d:Math.min(d,2),f});if(it.items&&it.items.length&&d<2)await walk(it.items,d+1)}};await walk(ol,0)}}catch(x){}
   if(tok!==PV.tok)return;
-  if(!toc.length){const n=doc.numPages,H=[],lines=[];for(let i=1;i<=n;i++){if(tok!==PV.tok)return;const pg=await doc.getPage(i),tc=await pg.getTextContent(),ph=pg.view[3]-pg.view[1];const rows={};
-      for(const it of tc.items){const s=(it.str||"").trim();if(!s)continue;const y=Math.round(it.transform[5]),h=Math.hypot(it.transform[2],it.transform[3]);const r=rows[y]||(rows[y]={s:"",h:0,y,x:it.transform[4]});r.s+=(r.s?" ":"")+s;r.h=Math.max(r.h,h);r.x=Math.min(r.x,it.transform[4])}
-      Object.values(rows).sort((a,b)=>b.y-a.y).forEach(r=>{lines.push({...r,p:i,f:1-(r.y-pg.view[1])/ph});H.push(r.h)})
+  if(!toc.length&&PVSEC[PV.id])toc=PVSEC[PV.id].map(([t,p,f,d])=>({t,p,f,d:d||0}));
+  if(!toc.length){const n=doc.numPages,H=[],lines=[];
+    /* text lines per page, column by column: on a two-column page a row is cut at the gutter, so headings do not merge with the other column */
+    for(let i=1;i<=n;i++){if(tok!==PV.tok)return;const pg=await doc.getPage(i),tc=await pg.getTextContent(),ph=pg.view[3]-pg.view[1],mid=(pg.view[0]+pg.view[2])/2;const rows=[],by={};
+      for(const it of tc.items){const s=(it.str||"").trim();if(!s||Math.abs(it.transform[1])>Math.abs(it.transform[0]))continue;const y=Math.round(it.transform[5]),h=Math.hypot(it.transform[2],it.transform[3]);(by[y]||(by[y]=[])).push({s:it.str,x:it.transform[4],e:it.transform[4]+(it.width||0),h})}
+      const cut=[];for(const [y,a] of Object.entries(by)){a.sort((p,q)=>p.x-q.x);let g=null;for(const t of a){if(g&&t.x-g.e>Math.max(4,.45*t.h)&&g.e<mid+14&&t.x>mid-14){cut.push(1);g=null}
+          if(!g){g={s:"",h:0,y:+y,x:t.x,e:t.e,i};rows.push(g)}g.s+=(t.x-g.e>.12*t.h&&g.s?" ":"")+t.s;g.h=Math.max(g.h,t.h);g.e=Math.max(g.e,t.e)}}
+      const two=cut.length>8;rows.forEach(r=>{r.c=two&&r.x>mid-14?1:0;r.two=two});rows.sort((a,b)=>a.c-b.c||b.y-a.y).forEach(r=>{lines.push({...r,p:i,f:1-(r.y-pg.view[1])/ph,mid});H.push(r.h)});
       if(i%15===0)N.textContent=`scanning ${i}/${n}`}
     H.sort((a,b)=>a-b);const med=H[Math.floor(H.length/2)]||10;
-    const seen=new Set();
-    for(const l of lines){const s=l.s.replace(/\s+/g," ").trim();if(s.length<3||s.length>90||/^\d+$/.test(s)||/[.,;]$/.test(s)&&s.length>40)continue;
-      if(/https?:|www\.|HAL Id|cite this|\bdoi\b|©/i.test(s))continue;const tk=s.split(" ");if(tk.filter(w=>w.length===1).length>tk.length*0.4)continue;
+    const caps=s=>{const l=s.replace(/[^A-Za-z\u00C0-\u017F]/g,"");return l.length>3&&l.replace(/[^A-Z\u00C0-\u00DE]/g,"").length>=l.length*.8};
+    const ROM=/^[IVX]{1,4}\.\s+[A-Z]/,hasRom=lines.filter(l=>ROM.test(l.s.trim())&&caps(l.s)).length>=2;
+    const seen=new Set();let last=null,ref=false;
+    for(let k=0;k<lines.length;k++){const l=lines[k],s=l.s.replace(/\s+/g," ").trim();
+      if(last&&last.cap&&last.k===k-1&&caps(s)&&!/\d/.test(s)&&!ROM.test(s)&&s.length<60&&!SECRE.test(s)&&last.y-l.y<l.h*2.2&&last.y>l.y){last.o.t+=" "+s;last.k=k;last.y=l.y;continue}
+      if(!ref&&n<40&&l.p>n*.5&&/^(\[1\]|1\.)\s*[A-Z*]/.test(s)&&/^(\[2\]|2\.)\s*[A-Z]/.test((lines.slice(k+1,k+9).find(x=>/^\s*(\[2\]|2\.)/.test(x.s))||{s:""}).s.trim())){ref=true;if(!toc.some(x=>/^(\d+\.?\s*)?(references|bibliography)/i.test(x.t)))toc.push({t:"References",p:l.p,d:0,f:Math.max(0,l.f-.02)});continue}
+      if(s.length<3||s.length>90||/^\d+$/.test(s)||/[.,;]$/.test(s)&&s.length>40)continue;
+      if(/https?:|www\.|HAL Id|cite this|\bdoi\b|©|^arXiv:/i.test(s))continue;const tk=s.split(" ");if(tk.filter(w=>w.length===1).length>tk.length*0.4)continue;
       const key=s.toLowerCase();if(seen.has(key))continue;
       if(l.p<=2&&!SECRE.test(s)&&n>40)continue;
-      const num=/^((\d{1,2})(\.\d{1,2}){0,2}\.?|[IVX]{1,4}\.)\s+[A-Z\u00C0-\u017F]/.test(s),name=SECRE.test(s)&&s.length<45,big=l.h>=med*1.18;
+      if(/^0\d|^\d+(\.\d+)?\s*(GHz|MHz|kHz|Hz|nm|mT|mV|V|mW|dBm?|K|T|A|Oe)\b|\bFigs?\. ?\d+\.?$/.test(s)||/^\d+\.\s/.test(s)&&/\b(is|are|was|were|shows?|we|has|have)\b/.test(s)||(/\)\.?$/.test(s)&&!/\(/.test(s))||/^[a-z]/.test(s)&&l.h<med*1.35)continue;
+      const cap=caps(s),rom=cap&&ROM.test(s),alpha=hasRom&&!ref&&/^[A-H]\.\s+[A-Z][a-z]/.test(s)&&!/[,;:]|\.$|\d{3}/.test(s)&&s.length<80;
+      const num=/^((\d{1,2})(\.\d{1,2}){0,2}\.?|[IVX]{1,4}\.)\s+[A-Z\u00C0-\u017F]/.test(s),name=SECRE.test(s)&&(s.length<45||cap),big=l.h>=med*1.18;
       const huge=l.h>=med*1.35&&tk.length>=2&&/[a-z]/.test(s);
-      if((big&&(num||name))||huge||(name&&l.h>=med*0.98)||(num&&l.h>=med*1.05)){seen.add(key);const depth=num?Math.min(2,(s.match(/^\d+(\.\d+)*/)||[""])[0].split(".").filter(Boolean).length-1):0;
+      if(rom||alpha||(big&&(num||name))||huge||(name&&(l.h>=med*0.98||cap&&l.h>=med*.85))||(num&&l.h>=med*1.05)){seen.add(key);const depth=alpha?1:num&&!rom?Math.min(2,(s.match(/^\d+(\.\d+)*/)||[""])[0].split(".").filter(Boolean).length-1):0;
+        if(/^references|^bibliography/i.test(s))ref=true;
         const pv=toc[toc.length-1];if(pv&&pv.h&&huge&&!num&&!name&&pv.p===l.p&&Math.abs(l.f-0.02-pv.f-pv.k)<0.07){pv.t+=" "+s;pv.k=l.f-0.02-pv.f;continue}
-        toc.push({t:s,p:l.p,d:Math.max(0,depth),f:Math.max(0,l.f-0.02),h:huge&&!num&&!name,k:0})}}
+        const o={t:s,p:l.p,d:Math.max(0,depth),f:Math.max(0,l.f-0.02),h:huge&&!num&&!name,k:0};toc.push(o);last={o,k,y:l.y,cap}}}
     if(toc.length>120)toc=toc.filter(x=>x.d===0).slice(0,120)}
   if(tok!==PV.tok)return;PV.toc=toc;N.textContent=toc.length?`${toc.length}`:"";
   L.innerHTML=toc.length?toc.map((x,i)=>`<button type="button" class="d${x.d}" data-pvsec="${i}"><span class="t">${esc(x.t)}</span><span class="pg">p.${x.p}</span></button>`).join(""):`<div class="empty">No sections found in this PDF. Use the page box at the bottom to jump.</div>`;pvPage()}
@@ -1353,7 +1368,7 @@ async function drawPage(el,n,sc,tok){try{const pg=await PV.doc.getPage(n);if(tok
   el.style.width=Math.round(vp.width)+"px";el.style.height=Math.round(vp.height)+"px";const c=document.createElement("canvas");c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);
   await pg.render({canvasContext:c.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok===PV.tok){el.innerHTML="";el.appendChild(c)}}catch(e){}}
 function pvPage(){const box=$("#pvPages");if(!box||!PV.doc)return;const t=box.scrollTop+box.clientHeight/3;let n=1;for(const el of box.children){if(el.offsetTop<=t)n=+el.dataset.n;else break}
-  if(PV.toc&&PV.toc.length){let cur=-1;const top=box.scrollTop+box.clientHeight*0.25;for(let i=0;i<PV.toc.length;i++){const it=PV.toc[i],el=box.querySelector(`[data-n="${it.p}"]`);if(!el)continue;if(el.offsetTop+(it.f||0)*el.offsetHeight<=top)cur=i;else break}
+  if(PV.toc&&PV.toc.length){let cur=-1,best=-1;const top=box.scrollTop+box.clientHeight*0.25;for(let i=0;i<PV.toc.length;i++){const it=PV.toc[i],el=box.querySelector(`[data-n="${it.p}"]`);if(!el)continue;const y=el.offsetTop+(it.f||0)*el.offsetHeight;if(y<=top&&y>=best){cur=i;best=y}}
     if(cur!==PV.cur){PV.cur=cur;$("#pvTocL").querySelectorAll("[data-pvsec]").forEach(b=>{const on=+b.dataset.pvsec===cur;b.setAttribute("aria-current",String(on));if(on&&!$(".pvmain").classList.contains("notoc"))b.scrollIntoView({block:"nearest"})})}}
   const pr=$("#pvProg");if(pr){const m=box.scrollHeight-box.clientHeight;pr.style.width=(m>0?Math.min(100,box.scrollTop/m*100):100)+"%"}
   const N=$("#pvN");if(document.activeElement&&document.activeElement.id==="pvGo")return;N.innerHTML=`<label>Page<input id="pvGo" type="number" min="1" max="${PV.doc.numPages}" value="${n}" aria-label="Go to page"></label> / ${PV.doc.numPages}`}
