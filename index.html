@@ -983,7 +983,9 @@ function pillarPts(cfg,n,spc){cfg=String(cfg||"").toLowerCase();let sp=/far/.tes
   else if(n)P=ring(n,.6,0);
   return P}
 /* numbered columns that are pillar sizes (VB01-23): show the diameter, not the column number */
-function colØ(m,g,c){return !g.tr&&/^\d+$/.test(c)&&/Ø/.test(m.colUnit||"")&&(m.colInfo||{})[c]||""}
+function colØ(m,g,c){ramInfo();return !g.tr&&/^\d+$/.test(c)&&/Ø/.test(m.colUnit||"")&&(m.colInfo||{})[c]||""}
+/* the other dies of wafer VB01-23 share the RAM4 mask: same diameters as EN */
+function ramInfo(){const e=DEV&&DEV.maps&&DEV.maps["vb-en"];if(!e)return;for(const [s,m] of Object.entries(DEV.maps))if(/^vb01-23-/.test(s)&&!m.colUnit&&(m.cols||[]).join()===e.cols.join()){m.colInfo=e.colInfo;m.colUnit=e.colUnit}}
 /* true chip layout (kept in the encrypted device map), unit = one column pitch */
 function layOf(sid){const m=DEV&&DEV.maps[sid];return m&&DEV.lay&&DEV.lay[m.lay||(/^vb01-23-/.test(sid)?"RAM4":"")]||null}
 function stkDiam(sid,sel){const m=DEV&&DEV.maps[sid];if(!m)return null;const dd=d=>d.d?+d.d:(m.colInfo&&/Ø/.test(m.colUnit||"")&&+m.colInfo[d.col])||null;
