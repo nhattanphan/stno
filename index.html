@@ -1892,7 +1892,7 @@ distSec=(o=>function(sid){const sd=sdIs(sid);if(sd)sdLoad(sid);let h=o(sid);cons
 async function sdSave(sid,files){const {fs,db}=FB;const ref=fs.doc(db,"pdoc","sd_"+sid);const d=await fs.getDoc(ref);const o=d.exists()?await decB(CR.k,d.data()):{files:{}};Object.assign(o.files,files);await fs.setDoc(ref,{t:fs.serverTimestamp(),...(await encB(CR.k,o))});SD[sid]={files:o.files}}
 let sdBusy=false;
 async function sdImport(list){if(sdBusy)return;sdBusy=true;const say=t=>{const e=document.getElementById("sdUp");if(e){e.textContent=t;const D=e.closest("details");if(D)D.open=true}};
-  try{const M=await import("./sd.js?v=1");const T=[];for(const f of list){const p=f.webkitRelativePath||f.name;if(!/\.nc$/i.test(p)||/_RH_|(^|[\\/])IV_/i.test(p))continue;const w=M.devOf(p);if(!w)continue;const sid=dxSid("VB01-23",w.die);if(sdIs(sid))T.push([f,p,w,sid])}
+  try{const M=await import("./sd.js?v=2");const T=[];for(const f of list){const p=f.webkitRelativePath||f.name;if(!/\.nc$/i.test(p)||/_RH_|(^|[\\/])IV_/i.test(p))continue;const w=M.devOf(p);if(!w)continue;const sid=dxSid("VB01-23",w.die);if(sdIs(sid))T.push([f,p,w,sid])}
     if(!T.length){say("No VB01-23 spin-diode file found here.");return}
     const by={};let ok=0,no=0,bad=0;for(let i=0;i<T.length;i++){const [f,p,w,sid]=T[i];if(i%3===0)say(`Reading ${i+1} of ${T.length}: ${f.name}`);
       try{const r=await M.readFile(f.name,new Uint8Array(await f.arrayBuffer()));if(r){(by[sid]=by[sid]||{})[f.name]={dev:w.dev,...r};ok++}else no++}catch(e){bad++;console.warn(p,e)}await new Promise(r=>setTimeout(r,0))}

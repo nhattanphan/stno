@@ -4,7 +4,9 @@ let H5=null,FS=null;
 async function ready(){if(H5)return;H5=await import("https://cdn.jsdelivr.net/npm/h5wasm@0.11.1/dist/esm/hdf5_hl.js");FS=(await H5.ready).FS}
 export const PREF=-5,PTOL=1.1;
 /* VB01-23 die and device from the path: .../VB01-23-DM/C5J1/VB01-23_DM_C5J1_RF_....nc and the older VB01_DM_G5J1_RF_... */
-export function devOf(path){const b=path.split(/[\\/]/).pop();if(!/VB01/i.test(path))return null;
+/* files saved under a wrong die name: checked against R(H) */
+const FIX={"VB01_DM_A2J1_RF_2026-09-25_14-41-25.nc":{die:"EN",dev:"A2J1"}};
+export function devOf(path){const b=path.split(/[\\/]/).pop();if(FIX[b])return {...FIX[b]};if(!/VB01/i.test(path))return null;
   const m=b.match(/(?:^|[_-])([A-I])(\d)[_-]?J(\d)(?=[_.-])/i)||path.match(/[\\/]([A-I])(\d)[_-]?J(\d)[\\/]/i);
   const d=b.match(/VB01(?:-23)?[_-](EN|DM|IO|IN|FN)[_-]/i)||path.match(/VB01(?:-23)?[_-](EN|DM|IO|IN|FN)(?=[\\/_-])/i);
   return m&&d?{die:d[1].toUpperCase(),dev:(m[1]+m[2]+"J"+m[3]).toUpperCase()}:null}
