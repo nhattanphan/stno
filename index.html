@@ -1188,7 +1188,7 @@ async function getPdf(id,onp){if(PCACHE[id])return PCACHE[id];const r=await fetc
   if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(onp)onp(n,len)}buf=new Uint8Array(n);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}}
   else buf=new Uint8Array(await r.arrayBuffer());
   const pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.subarray(0,12)},CR.k,buf.subarray(12)));return PCACHE[id]=pt}
-async function openPdf(id,title,tab){const d=$("#pv");$("#pvT").textContent=title||"PDF";$("#pvPages").innerHTML="";PV.toc=[];$("#pvFigV").hidden=true;$("#pvFigL").innerHTML="";$("#pvFigN").textContent="";$("#pvTocL").innerHTML="";$("#pvTocN").textContent="";$("#pvSt").textContent="Loading…";$("#pvN").textContent="";$("#pvProg").style.width="0";d.showModal();PV.id=id;PV.zoom=1;const tok=++PV.tok;
+async function openPdf(id,title,tab){const d=$("#pv");PV.pick=null;$("#pvT").textContent=title||"PDF";$("#pvPages").innerHTML="";PV.toc=[];$("#pvFigV").hidden=true;$("#pvFigL").innerHTML="";$("#pvFigN").textContent="";$("#pvTocL").innerHTML="";$("#pvTocN").textContent="";$("#pvSt").textContent="Loading…";$("#pvN").textContent="";$("#pvProg").style.width="0";d.showModal();PV.id=id;PV.zoom=1;const tok=++PV.tok;
   try{const [lib,data]=await Promise.all([loadPdfjs(),getPdf(id,(n,l)=>{if(tok===PV.tok)$("#pvSt").textContent=l?`Loading ${Math.round(n/l*100)} %…`:`Loading ${(n/1048576).toFixed(1)} MB…`})]);
     if(tok!==PV.tok)return;PV.doc=await lib.getDocument({data:data.slice(),isEvalSupported:false}).promise;$("#pvSt").textContent="";
     let pref="1";try{pref=localStorage.getItem("lafhub_toc")||"1"}catch(x){}const off=innerWidth<=860||pref==="0";$(".pvmain").classList.toggle("notoc",off);$("[data-pvtoc].pvtocb").setAttribute("aria-pressed",String(!off));
@@ -1341,7 +1341,7 @@ async function buildToc(tok){const doc=PV.doc,L=$("#pvTocL"),N=$("#pvTocN");L.in
     H.sort((a,b)=>a-b);const med=H[Math.floor(H.length/2)]||10;
     const caps=s=>{const l=s.replace(/[^A-Za-z\u00C0-\u017F]/g,"");return l.length>3&&l.replace(/[^A-Z\u00C0-\u00DE]/g,"").length>=l.length*.8};
     const ROM=/^[IVX]{1,4}\.\s+[A-Z]/,hasRom=lines.filter(l=>ROM.test(l.s.trim())&&caps(l.s)).length>=2;
-    const seen=new Set();let last=null,ref=false;
+    const seen=new Set();let last=null,ref=false;const RH={};for(const l of lines)if(l.f<.1&&l.p>1){const q=l.s.replace(/\s+/g," ").trim();(RH[q]||(RH[q]=new Set())).add(l.p)}
     for(let k=0;k<lines.length;k++){const l=lines[k],s=l.s.replace(/\s+/g," ").trim();
       if(last&&last.cap&&last.k===k-1&&caps(s)&&!/\d/.test(s)&&!ROM.test(s)&&s.length<60&&!SECRE.test(s)&&last.y-l.y<l.h*2.2&&last.y>l.y){last.o.t+=" "+s;last.k=k;last.y=l.y;continue}
       if(!ref&&n<40&&l.p>n*.5&&/^(\[1\]|1\.)\s*[A-Z*]/.test(s)&&/^(\[2\]|2\.)\s*[A-Z]/.test((lines.slice(k+1,k+9).find(x=>/^\s*(\[2\]|2\.)/.test(x.s))||{s:""}).s.trim())){ref=true;if(!toc.some(x=>/^(\d+\.?\s*)?(references|bibliography)/i.test(x.t)))toc.push({t:"References",p:l.p,d:0,f:Math.max(0,l.f-.02)});continue}
@@ -1349,7 +1349,8 @@ async function buildToc(tok){const doc=PV.doc,L=$("#pvTocL"),N=$("#pvTocN");L.in
       if(/https?:|www\.|HAL Id|cite this|\bdoi\b|©|^arXiv:/i.test(s))continue;const tk=s.split(" ");if(tk.filter(w=>w.length===1).length>tk.length*0.4)continue;
       const key=s.toLowerCase();if(seen.has(key))continue;
       if(l.p<=2&&!SECRE.test(s)&&n>40)continue;
-      if(/^0\d|^\d+(\.\d+)?\s*(GHz|MHz|kHz|Hz|nm|mT|mV|V|mW|dBm?|K|T|A|Oe)\b|\bFigs?\. ?\d+\.?$/.test(s)||/^\d+\.\s/.test(s)&&/\b(is|are|was|were|shows?|we|has|have)\b/.test(s)||(/\)\.?$/.test(s)&&!/\(/.test(s))||/^[a-z]/.test(s)&&l.h<med*1.35)continue;
+      if(l.f<.1&&RH[s]&&RH[s].size>1)continue;
+      if(/^0\d|^\d+(\.\d+)?\s*(GHz|MHz|kHz|Hz|nm|mT|mV|V|mW|dBm?|K|T|A|Oe)\b|\bFigs?\. ?\d+\.?$/.test(s)||/^\d+\.\s/.test(s)&&/\b(is|are|was|were|shows?|we|has|have)\b/i.test(s)||(/\)\.?$/.test(s)&&!/\(/.test(s))||/^[a-z]/.test(s)&&l.h<med*1.35)continue;
       const cap=caps(s),rom=cap&&ROM.test(s),alpha=hasRom&&!ref&&/^[A-H]\.\s+[A-Z][a-z]/.test(s)&&!/[,;:]|\.$|\d{3}/.test(s)&&s.length<80;
       const num=/^((\d{1,2})(\.\d{1,2}){0,2}\.?|[IVX]{1,4}\.)\s+[A-Z\u00C0-\u017F]/.test(s),name=SECRE.test(s)&&(s.length<45||cap),big=l.h>=med*1.18;
       const huge=l.h>=med*1.35&&tk.length>=2&&/[a-z]/.test(s);
@@ -1369,6 +1370,7 @@ async function drawPage(el,n,sc,tok){try{const pg=await PV.doc.getPage(n);if(tok
   await pg.render({canvasContext:c.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok===PV.tok){el.innerHTML="";el.appendChild(c)}}catch(e){}}
 function pvPage(){const box=$("#pvPages");if(!box||!PV.doc)return;const t=box.scrollTop+box.clientHeight/3;let n=1;for(const el of box.children){if(el.offsetTop<=t)n=+el.dataset.n;else break}
   if(PV.toc&&PV.toc.length){let cur=-1,best=-1;const top=box.scrollTop+box.clientHeight*0.25;for(let i=0;i<PV.toc.length;i++){const it=PV.toc[i],el=box.querySelector(`[data-n="${it.p}"]`);if(!el)continue;const y=el.offsetTop+(it.f||0)*el.offsetHeight;if(y<=top&&y>=best){cur=i;best=y}}
+    if(PV.pick&&Math.abs(box.scrollTop-PV.pick[1])<24)cur=PV.pick[0];else PV.pick=null;
     if(cur!==PV.cur){PV.cur=cur;$("#pvTocL").querySelectorAll("[data-pvsec]").forEach(b=>{const on=+b.dataset.pvsec===cur;b.setAttribute("aria-current",String(on));if(on&&!$(".pvmain").classList.contains("notoc"))b.scrollIntoView({block:"nearest"})})}}
   const pr=$("#pvProg");if(pr){const m=box.scrollHeight-box.clientHeight;pr.style.width=(m>0?Math.min(100,box.scrollTop/m*100):100)+"%"}
   const N=$("#pvN");if(document.activeElement&&document.activeElement.id==="pvGo")return;N.innerHTML=`<label>Page<input id="pvGo" type="number" min="1" max="${PV.doc.numPages}" value="${n}" aria-label="Go to page"></label> / ${PV.doc.numPages}`}
@@ -1377,7 +1379,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(
   if(e.target.closest("[data-pvz]")){const z=e.target.closest("[data-pvz]").dataset.pvz;PV.zoom=z==="fit"?1:Math.max(.5,Math.min(3,PV.zoom*(z==="+"?1.25:.8)));layoutPdf();return}
   if(e.target.closest("[data-pvdl]")){const u8=PCACHE[PV.id];if(!u8)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));a.download=($("#pvT").textContent||PV.id).replace(/[\\/:*?"<>|]+/g," ").slice(0,120)+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return}
   if(e.target.closest("[data-pvtoc]")){const m=$(".pvmain"),on=m.classList.toggle("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed",String(!on));try{localStorage.setItem("lafhub_toc",on?"0":"1")}catch(x){}return}
-  if(e.target.closest("[data-pvsec]")){const b=e.target.closest("[data-pvsec]"),it=PV.toc&&PV.toc[+b.dataset.pvsec];if(it){const box=$("#pvPages"),el=box.querySelector(`[data-n="${it.p}"]`);if(el){box.scrollTop=el.offsetTop+(it.f||0)*el.offsetHeight-14}if(innerWidth<=860){$(".pvmain").classList.add("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed","false")}}return}
+  if(e.target.closest("[data-pvsec]")){const b=e.target.closest("[data-pvsec]"),it=PV.toc&&PV.toc[+b.dataset.pvsec];if(it){const box=$("#pvPages"),el=box.querySelector(`[data-n="${it.p}"]`);if(el){box.scrollTop=el.offsetTop+(it.f||0)*el.offsetHeight-14;PV.pick=[+b.dataset.pvsec,box.scrollTop];pvPage()}if(innerWidth<=860){$(".pvmain").classList.add("notoc");$("[data-pvtoc].pvtocb").setAttribute("aria-pressed","false")}}return}
   if(e.target.closest("[data-pvclose]")){$("#pv").close()}});
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="pvPages")pvPage()},true);
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
