@@ -626,7 +626,7 @@ h1 .brand::after{display:none}
 .publ{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tnote{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tnote h4{margin:0 0 6px}
 </style>
 <link rel="stylesheet" href="fx.css?v=2">
-<link rel="stylesheet" href="ui.css?v=1">
+<link rel="stylesheet" href="ui.css?v=2">
 <script>/* Christmas look, 1 Dec to 6 Jan, unless switched off on this device: set before the first paint */
 (d=>{let s=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);try{if(localStorage.getItem("lafhub_noel")==="0")s=false}catch(e){}if(s)document.documentElement.classList.add("noel")})(new Date())</script>
 </head><body>
@@ -732,6 +732,11 @@ function devOrder(sid){const m=DEV&&DEV.maps[sid];if(!m)return [];const N=devNam
   const k=n=>{const d=m.dev[n]||{};const rr=g.tr?d.col:d.row,cc=g.tr?d.row:d.col;return (R.indexOf(String(rr))+1||999)*1e6+(C.indexOf(String(cc))+1||999)*1e2+(+String(d.sub||"").replace(/\D/g,"")||0)};return N.map(n=>[k(n),n]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 const lafRH=(sid,n)=>((RH[sid]&&RH[sid].dev&&RH[sid].dev[n])||[]).filter(c=>!c.src);
 const sdOf=(sid,n)=>typeof sdDev==="function"&&SD[sid]?sdDev(sid)[n]:null;
+/* headline of a device: the LAF curve with the largest TMR (a sweep along the hard axis shows almost none), and a warning when the last
+   sweep at the same angle, or LAF compared with Veeco, has lost more than half of it */
+const headRH=(sid,n)=>{const L=lafRH(sid,n).filter(c=>c.tmr!=null);if(!L.length)return null;const c=L.reduce((a,b)=>+b.tmr>+a.tmr?b:a),same=L.filter(x=>x.th===c.th),e=same[same.length-1],
+  v=((RH[sid]&&RH[sid].dev&&RH[sid].dev[n])||[]).filter(x=>x.src&&x.tmr!=null).reduce((a,b)=>Math.max(a,+b.tmr),0),f=x=>(+x).toFixed(+x<9.95?1:0)+" %";
+  return {c,low:+e.tmr<.5*c.tmr?"last: "+f(e.tmr):+c.tmr<.5*v?"Veeco: "+f(v):""}};
 const isMeas=(sid,n)=>devFiles(sid,n).length>0||lafRH(sid,n).length>0||!!sdOf(sid,n);
 function measPos(sid,n){const L=devOrder(sid),M=L.filter(x=>x===n||isMeas(sid,x)),i=M.indexOf(n);return {i,M,n:M.filter(x=>isMeas(sid,x)).length}}
 function render(){
@@ -966,16 +971,16 @@ function devPanel(sid,n){const d=devGet(sid,n)||{st:"untested"};const st=d.st||"
    ["Ø (SEM)",d.dsem?d.dsem+" nm":""],["Configuration",[d.cfg,d.n&&d.n+" pillar"+(d.n>1?"s":"")].filter(Boolean).join(" · ")],["Spacing",d.sp?d.sp+" nm":""],["Centre–centre",d.cc?d.cc+" nm":""],["Edge gap",d.gap?d.gap+" nm":""],["Expected R",d.rexp?d.rexp+" Ω"+(d.n>1&&d.rexp1?" ("+d.rexp1+" Ω per pillar, RA 30 Ω·µm²)":" (RA 30 Ω·µm²)"):""],["Magnetic state",d.state||""],["Priority",d.pri||""]].filter(x=>x[1]);
   const typ=([dd,ss,ii])=>[dd&&dd+" data",ss&&ss+" slides",ii&&ii+" images"].filter(Boolean).join(" · ")||"empty folder";
   const smp=S.samples.find(x=>x._id===sid)||{},pos=measPos(sid,n),sdr=sdOf(sid,n);
-  const LR=lafRH(sid,n),ip=LR.filter(c=>(RH[sid]&&RH[sid].any)||c.any||c.th>=45),lc=(ip.length?ip:LR).slice(-1)[0];
+  const hr=headRH(sid,n),lc=hr&&hr.c;
   const dia=d.d||(m.colInfo&&/Ø/.test(m.colUnit||"")&&m.colInfo[d.col])||"";
   const kpi=[sdr&&["Sensitivity",sdr.s.toFixed(1),"","mV/mW, max"],
-   lc&&lc.tmr!=null&&(lc.any||lc.th>=45||RH[sid].any)?["TMR",(+lc.tmr).toFixed(0),"%","LAF, "+fmtD(String(lc.d).slice(0,10),1)]:d.tmr!=null?["TMR",(+d.tmr).toFixed(0),"%",d.vst||d.tmrc!=null?"Veeco":""]:null,
+   lc?["TMR",(+lc.tmr).toFixed(+lc.tmr<9.95?1:0),"%",hr.low||"LAF, "+fmtD(String(lc.d).slice(0,10),1),hr.low]:d.tmr!=null?["TMR",(+d.tmr).toFixed(0),"%",d.vst||d.tmrc!=null?"Veeco":""]:null,
    lc&&lc.rp>0?["R parallel",...fmtR(+lc.rp).split(" "),"LAF"]:d.rmin!=null?["R parallel",...fmtR(+d.rmin).split(" "),d.vst||d.tmrc!=null?"Veeco":""]:null,
    dia?["Diameter",dia,"nm",d.n>1?d.n+" pillars":""]:null].filter(Boolean).slice(0,4);
   return `<div class="panel dpanel" data-n="${esc(n)}"><div class="dph"><div class="dpt"><h3>${esc(n)}</h3><span class="spill" style="--c:var(${STV[st]||"--idle"})">${esc(STL[st]||st)}</span></div>
    <div class="dpb">${pos.n>1?`<span class="dnav" role="group" aria-label="Measured devices on this die"><button type="button" class="ibtn" data-dstep="-1" aria-label="Previous measured device"><svg class="ic" aria-hidden="true"><use href="#i-prev"/></svg></button><span class="dnn">${isMeas(sid,n)?`${pos.M.filter(x=>isMeas(sid,x)).indexOf(n)+1} / ${pos.n}`:pos.n}</span><button type="button" class="ibtn" data-dstep="1" aria-label="Next measured device"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></span>`:""}
     <button type="button" class="ibtn" data-dlink aria-label="Copy the link to this device" title="Copy link"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></button>${S.dmode!=="stack"&&stackOf(smp)?`<button type="button" class="ibtn" data-dmode="stack" aria-label="Layer stack in 3D" title="Layer stack in 3D"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></button>`:""}<button type="button" class="ibtn" data-dclose aria-label="Close device"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
-  ${kpi.length?`<div class="dkpi">${kpi.map(([k,v,u,s])=>`<div><span class="k">${esc(k)}</span><span class="v">${esc(v)}<small>${esc(u||"")}</small></span><span class="s">${esc(s||"")}</span></div>`).join("")}</div>`:""}
+  ${kpi.length?`<div class="dkpi">${kpi.map(([k,v,u,s,w])=>`<div${w?' class="kw"':""}><span class="k">${esc(k)}</span><span class="v">${esc(v)}<small>${esc(u||"")}</small></span><span class="s">${esc(s||"")}</span></div>`).join("")}</div>`:""}
   <div class="stq" role="group" aria-label="Status of ${esc(n)}" data-sid="${esc(sid)}" data-n="${esc(n)}">${Object.entries(STL).map(([k,l])=>`<button type="button" data-stq="${k}" aria-pressed="${k===st}" style="--c:var(${STV[k]||"--idle"})"><b></b>${esc(l)}</button>`).join("")}</div>
   ${d.note?`<p class="dnote">${esc(d.note)}</p>`:""}${d._by?`<p class="note dby">Updated by ${esc(d._by)}${d._t?", "+esc(ago(d._t)):""}</p>`:""}
   ${(setTimeout(rhLoad,0),`<div class="rhbox" data-rh="${esc(sid)}|${esc(n)}" hidden></div>`)}
@@ -2033,5 +2038,5 @@ dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;colo
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
 <script src="fx.js?v=2"></script>
-<script src="ui.js?v=1"></script>
+<script src="ui.js?v=2"></script>
 </body></html>
