@@ -1,5 +1,6 @@
 /* LAF STNO Hub: moving background (translucent spin-torque vortex oscillators whose cores gyrate, snow in December), fairy lights, page transitions.
-   Everything is drawn behind the content, on one canvas, and stops when a paper, a photo or a full-screen simulation is open. */
+   Two canvases: #sky behind the content (oscillators, far snow) and #snow in front of it (near snow, never takes a click). Both stop when a paper,
+   a photo or a full-screen simulation is open. Snow that does not move is never drawn in front: it would cover the text. */
 (()=>{
 const R=document.documentElement,calm=matchMedia("(prefers-reduced-motion:reduce)"),phone=matchMedia("(max-width:600px)");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -32,20 +33,24 @@ function free(k){const r=DR,w=2*r+2,h=Math.ceil(2*r*TILT)+2,c=mk(w,h),x=c.getCon
   const X=w/2+cx0*r,Y=h/2+cy0*r*TILT,g=x.createRadialGradient(X,Y,0,X,Y,r*.13);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.45,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(X-r*.13,Y-r*.13,r*.26,r*.26);return c}
 /* the 48 images are made a few at a time, so opening the page is not held up */
 function stvo(done){const r=phone.matches?84:120;if(DR===r&&FREE.length===NF)return done();DR=r;STACK=stack();FREE=[];(function part(){for(let i=0;i<4&&FREE.length<NF;i++)FREE.push(free(FREE.length));FREE.length<NF?setTimeout(part,8):done()})()}
-function flake(arms){const N=48,c=mk(N),x=c.getContext("2d"),m=N/2;
-  if(!arms){const g=x.createRadialGradient(m,m,0,m,m,m);g.addColorStop(0,"#fff");g.addColorStop(.5,"rgba(255,255,255,.92)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,N,N);return c}
-  x.translate(m,m);x.strokeStyle="#fff";x.lineWidth=2.6;x.lineCap="round";for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,0);x.lineTo(0,-20);x.moveTo(0,-12);x.lineTo(5,-17);x.moveTo(0,-12);x.lineTo(-5,-17);x.stroke()}return c}
+/* near: shaded in ice blue so the snow is also seen on white cards. The round ones are soft, without a rim: a ring means "has files" on the die maps */
+function flake(arms,near){const N=near?44:48,c=mk(N),x=c.getContext("2d"),m=N/2;
+  if(!arms){const g=x.createRadialGradient(near?m*.8:m,near?m*.74:m,0,m,m,m),C=near?[[0,"rgba(255,255,255,.98)"],[.22,"rgba(240,247,255,.95)"],[.5,"rgba(196,217,241,.8)"],[.78,"rgba(168,197,231,.32)"],[1,"rgba(160,190,226,0)"]]:[[0,"#fff"],[.5,"rgba(255,255,255,.92)"],[1,"rgba(255,255,255,0)"]];for(const [k,v] of C)g.addColorStop(k,v);x.fillStyle=g;x.fillRect(0,0,N,N);return c}
+  x.translate(m,m);x.scale(N/48,N/48);x.lineCap="round";const star=(col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,P=(u,v)=>[u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)];
+    x.moveTo(0,0);x.lineTo(...P(0,-20));x.moveTo(...P(-5,-17));x.lineTo(...P(0,-12));x.lineTo(...P(5,-17));if(near){x.moveTo(...P(-4,-11));x.lineTo(...P(0,-7));x.lineTo(...P(4,-11))}}x.stroke()};
+  if(near){star("rgba(118,158,208,.8)",4.4);star("#fff",1.8)}else star("#fff",2.6);return c}
 let SF=[];
-function sprites(){SF=noel?[flake(0),flake(1)]:[]}
+function sprites(){SF=noel?[flake(0),flake(1),flake(0,1),flake(1,1)]:[]}
 
 /* ---------- the sky canvas ---------- */
 const cv=document.createElement("canvas");cv.id="sky";cv.setAttribute("aria-hidden","true");const cx=cv.getContext("2d");
+const sc=document.createElement("canvas");sc.id="snow";sc.setAttribute("aria-hidden","true");const sx=sc.getContext("2d");
 let W=0,H=0,Q=1,B=[],F=[],P=[],mx=-1e4,my=-1e4,T=0,tier=1;
 /* one oscillator: r radius, v rising speed, th phase of the core on its orbit, f its frequency, q sense of gyration (core polarity) */
 const newB=y=>{const r=phone.matches?rnd(20,30)+Math.pow(Math.random(),1.6)*30:rnd(26,40)+Math.pow(Math.random(),1.6)*52;return {x:rnd(0,W),y:y==null?rnd(0,H):y+r*1.2,r,v:4+r*.11+rnd(0,4),g:rnd(5,14),w:rnd(.2,.45)*(Math.random()<.5?-1:1),p:rnd(0,6.28),a:rnd(.42,.66),th:rnd(0,6.28),f:rnd(1.5,2.1),q:Math.random()<.5?-1:1,vx:0,vy:0,rot:rnd(-.22,.22)}};
-const newF=y=>{const z=Math.random();return {x:rnd(-20,W+20),y:y==null?rnd(0,H):y,r:1.6+z*3,v:16+z*30,p:rnd(0,6.28),w:rnd(.4,1),s:z>.72&&Math.random()<.55?1:0,a:.55+z*.45,vx:0}};
-function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(w===W&&h===H)return;const kx=W?w/W:1,ky=H?h/H:1;W=w;H=h;Q=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(2.6e6/(W*H)));cv.width=Math.round(W*Q);cv.height=Math.round(H*Q);for(const o of B.concat(F)){o.x*=kx;o.y*=ky}fill();if(!run)draw()}
-function fill(){const nb=Math.round(Math.max(5,Math.min(13,W*H/110000))*(tier<1?.6:1)),nf=noel?Math.round((phone.matches?46:Math.min(130,W*H/11000))*(tier<1?.5:1)):0;while(B.length<nb)B.push(newB());B.length=nb;B.sort((a,b)=>a.r-b.r);while(F.length<nf)F.push(newF());F.length=nf}
+const newF=(y,n)=>{const z=Math.random();return {n,x:rnd(-20,W+20),y:y==null?rnd(0,H):y,r:n?2.6+z*3.4:1.6+z*2.4,v:n?26+z*34:14+z*20,p:rnd(0,6.28),w:rnd(.4,1),s:z>(n?.5:.72)&&Math.random()<.6?1:0,a:n?.72+z*.2:.55+z*.45,vx:0}};
+function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(w===W&&h===H)return;const kx=W?w/W:1,ky=H?h/H:1;W=w;H=h;Q=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(2.6e6/(W*H)));cv.width=Math.round(W*Q);cv.height=Math.round(H*Q);sc.width=cv.width;sc.height=cv.height;for(const o of B.concat(F)){o.x*=kx;o.y*=ky}fill();if(!run)draw()}
+function fill(){const nb=Math.round(Math.max(5,Math.min(13,W*H/110000))*(tier<1?.6:1)),nf=noel?Math.round((phone.matches?46:Math.min(130,W*H/11000))*(tier<1?.5:1)):0;while(B.length<nb)B.push(newB());B.length=nb;B.sort((a,b)=>a.r-b.r);while(F.length<nf)F.push(newF(null,F.length%5<3));F.length=nf}
 function draw(){cx.setTransform(Q,0,0,Q,0,0);cx.clearRect(0,0,W,H);
   if(FREE.length===NF)for(const b of B){const x=b.x+b.g*Math.cos(b.w*T+b.p),y=b.y+b.g*Math.sin(b.w*T+b.p),k=b.r/DR,u=(((b.th/6.28318)%1)+1)%1*NF,i=Math.floor(u)%NF,e=u-Math.floor(u),A=FREE[i],C=FREE[(i+1)%NF];
     cx.translate(x,y);cx.rotate(b.rot+.05*Math.sin(b.w*T*1.3));cx.scale(k,k);cx.translate(0,-DR*.28);
@@ -53,18 +58,20 @@ function draw(){cx.setTransform(Q,0,0,Q,0,0);cx.clearRect(0,0,W,H);
     /* blend the two nearest images so the core moves smoothly, at constant opacity */
     const o=Math.min(.92,b.a*1.12);cx.globalAlpha=o*(1-e)/(1-o*e);cx.drawImage(A,-A.width/2,-A.height/2);cx.globalAlpha=o*e;cx.drawImage(C,-C.width/2,-C.height/2);
     cx.setTransform(Q,0,0,Q,0,0)}
-  for(const f of F){const x=f.x+9*Math.sin(f.w*T+f.p),r=f.s?f.r*2:f.r;cx.globalAlpha=f.a;if(f.s){cx.translate(x,f.y);cx.rotate(f.w*T*.5+f.p);cx.drawImage(SF[1],-r,-r,2*r,2*r);cx.setTransform(Q,0,0,Q,0,0)}else cx.drawImage(SF[0],x-r,f.y-r,2*r,2*r)}
+  const front=noel&&can();if(sc.hidden===front)sc.hidden=!front;if(front){sx.imageSmoothingQuality="high";sx.setTransform(Q,0,0,Q,0,0);sx.clearRect(0,0,W,H)}
+  for(const f of F){const n=front&&f.n,c=n?sx:cx,x=f.x+9*Math.sin(f.w*T+f.p),r=f.s?f.r*(n?2.3:2):f.r*(n?1.7:1),I=SF[(n?2:0)+(f.s?1:0)];c.globalAlpha=f.a;if(f.s){c.translate(x,f.y);c.rotate(f.w*T*.5+f.p);c.drawImage(I,-r,-r,2*r,2*r);c.setTransform(Q,0,0,Q,0,0)}else c.drawImage(I,x-r,f.y-r,2*r,2*r)}
   for(const p of P){const u=p.t/.45;cx.globalAlpha=(1-u)*.8;cx.strokeStyle=wheel(p.h);cx.lineWidth=2*(1-u)+.4;cx.beginPath();for(let i=0;i<9;i++){const a=i*.698+p.h*6,q=p.r*(.92+.35*u);cx.moveTo(p.x+Math.cos(a)*q,p.y+Math.sin(a)*q);cx.lineTo(p.x+Math.cos(a)*(q+p.r*.16*(1-u)),p.y+Math.sin(a)*(q+p.r*.16*(1-u)))}cx.stroke()}
   cx.globalAlpha=1}
 function step(dt){T+=dt;const damp=Math.exp(-dt*1.5);
   for(let i=0;i<B.length;i++){const b=B[i],dx=b.x-mx,dy=b.y-my,d=Math.hypot(dx,dy),z=b.r+90;if(d<z&&d>1){const k=(1-d/z)*160*dt;b.vx+=dx/d*k;b.vy+=dy/d*k}
     b.th+=b.q*b.f*dt;for(let j=0;j<i;j++){const o=B[j];if(o.q===b.q&&Math.hypot(o.x-b.x,o.y-b.y)<(o.r+b.r)*1.7){const c=1.3*Math.sin(o.th-b.th)*dt;b.th+=c;o.th-=c}}
     b.x+=b.vx*dt;b.y+=(b.vy-b.v)*dt;b.vx*=damp;b.vy*=damp;if(b.y<-b.r-20){B[i]=newB(H)}if(b.x<-b.r-30)b.x=W+b.r;else if(b.x>W+b.r+30)b.x=-b.r}
-  for(const f of F){f.y+=f.v*dt;f.x+=f.vx*dt;f.vx*=damp;if(f.y>H+8){f.y=-8;f.x=rnd(-20,W+20)}if(f.x<-30)f.x=W+20;else if(f.x>W+30)f.x=-20}
+  for(const f of F){if(f.n){const dx=f.x-mx,dy=f.y-my,d=Math.hypot(dx,dy);if(d<80&&d>1)f.vx+=dx/d*(1-d/80)*260*dt} /* near snow gives way to the mouse */
+    f.y+=f.v*dt;f.x+=f.vx*dt;f.vx*=damp;if(f.y>H+8){f.y=-8;f.x=rnd(-20,W+20)}if(f.x<-30)f.x=W+20;else if(f.x>W+30)f.x=-20}
   for(const p of P)p.t+=dt;P=P.filter(p=>p.t<.45)}
 let run=0,last=0,slow=0,seen=0;
 function loop(t){if(!run)return;run=requestAnimationFrame(loop);const el=t-last;if(phone.matches&&el<30)return;last=t;
-  if(el<400){seen++;if(el>(phone.matches?52:34))slow++;if(seen>=90){if(slow>45){if(tier===1){tier=.5;fill()}else if(tier===.5&&slow>75){tier=0;stop();return}}seen=slow=0}}
+  if(el<400){seen++;if(el>(phone.matches?52:34))slow++;if(seen>=90){if(slow>45){if(tier===1){tier=.5;fill()}else if(tier===.5&&slow>75){tier=0;stop();draw();return}}seen=slow=0}}
   step(Math.min(.05,el/1e3));draw();lights(t)}
 const busy=()=>document.hidden||R.classList.contains("stg")||!!document.querySelector("#pv[open],#phv[open]");
 const can=()=>motion&&!calm.matches&&tier>0;
@@ -121,7 +128,7 @@ const HAT='<svg class="hat" viewBox="0 0 62 44" aria-hidden="true"><path d="M8 3
 function dress(){const h=document.querySelector("body>header");if(!h)return;if(!ga.isConnected)h.appendChild(ga);const a=h.querySelector(".brand");if(a&&!a.querySelector(".hat"))a.insertAdjacentHTML("beforeend",HAT);
   const w=h.querySelector(".wrap");if(w&&season&&!w.querySelector(".greet")){const s=document.createElement("p");s.className="greet";s.style.marginBlock=0;s.lang="fr";s.textContent=mo===11&&da<=26?"Joyeux Noël":`Bonne année ${mo===11?D.getFullYear()+1:D.getFullYear()}`;w.insertBefore(s,w.querySelector(".hbtns"))}}
 
-function init(){document.body.prepend(cv);sprites();dress();size();garland();draw();mark();stvo(()=>{if(!run)draw()});start();
+function init(){document.body.prepend(cv);document.body.appendChild(sc);sprites();dress();size();garland();draw();mark();stvo(()=>{if(!run)draw()});start();
   const r0=window.render;if(typeof r0==="function")window.render=function(){const out=r0.apply(this,arguments);mark();return out};
   let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{size();if(ga.clientWidth!==GW)garland();mark()},120)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mark);

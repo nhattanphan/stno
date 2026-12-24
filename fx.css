@@ -1,12 +1,16 @@
 /* LAF STNO Hub: moving background, glass, transitions, Christmas look. Loaded after the main styles.
    Data colours (device status, die maps, charts) are never touched here. */
 #sky{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#e6effa 0%,#f3f6fa 52%,#fbf1ec 100%)}
+/* near snow: in front of the page, under messages and open dialogs; it never takes a click */
+#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:55;pointer-events:none;view-transition-name:snow}
+#snow[hidden],html.stg #snow{display:none}
+::view-transition-old(snow){display:none}::view-transition-new(snow){animation:none;opacity:1}
 :root{--glass:rgba(255,255,255,.74);--glass-hi:rgba(255,255,255,.93);--glass-line:rgba(190,201,216,.6)}
 .tabbar{background:rgba(243,247,251,.72)}
 .help{background:var(--glass)}
 .acct .menu{background:#fff}
 @media (prefers-reduced-transparency:reduce){:root{--glass:#fbfbfc;--glass-hi:#fff;--glass-line:var(--line)}.tabbar{background:#f6f6f7}}
-@media print{#sky,#garland{display:none}}
+@media print{#sky,#snow,#garland{display:none}}
 
 /* sign-in: the box floats over the moving background, the empty page behind it is hidden */
 #lock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}

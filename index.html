@@ -625,7 +625,7 @@ h1 .brand::after{display:none}
 @media (max-width:600px){body.guest .acct .note{display:none}body.guest .acct{flex:none;margin-right:4px}body.guest .acct .si{white-space:nowrap}}
 .publ{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tnote{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tnote h4{margin:0 0 6px}
 </style>
-<link rel="stylesheet" href="fx.css?v=2">
+<link rel="stylesheet" href="fx.css?v=3">
 <link rel="stylesheet" href="ui.css?v=2">
 <script>/* Christmas look, 1 Dec to 6 Jan, unless switched off on this device: set before the first paint */
 (d=>{let s=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);try{if(localStorage.getItem("lafhub_noel")==="0")s=false}catch(e){}if(s)document.documentElement.classList.add("noel")})(new Date())</script>
@@ -2037,6 +2037,6 @@ dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;colo
  let run=0;const calm=matchMedia("(prefers-reduced-motion:reduce)");function go(){if(run||calm.matches)return;run=1;const t0=performance.now(),T=3600;(function f(t){const u=Math.min(1,(t-t0)/T);draw(.36*Math.sin(Math.PI*Math.min(1,u*1.0))**.6*(1-u*.0)+.0,.9+u*6.2832*3);if(u<1)requestAnimationFrame(f);else{run=0;draw(0,0)}})(t0)}
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
-<script src="fx.js?v=2"></script>
+<script src="fx.js?v=3"></script>
 <script src="ui.js?v=3"></script>
 </body></html>
