@@ -1,0 +1,2 @@
+{"name":"LAF STNO Hub","short_name":"STNO Hub","description":"Samples, measurements, papers and theory of the STNO team","start_url":"./","scope":"./","display":"standalone","background_color":"#eef4fb","theme_color":"#dfe9f3",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
