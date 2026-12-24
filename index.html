@@ -745,7 +745,7 @@ function render(){
   let act=v==="die"?"samples":v==="talks"?"meetings":(v==="theory"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act="p-"+pkey();
   if(MODE==="project"&&v==="die"){const s=S.samples.find(x=>x._id===dieId());if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
-  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",phList().length);
+  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",PH.got||navigator.onLine===false?phList().length:0);
   const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;const vb=$("#visioBtn");if(vb){if(view()==="meet")vb.setAttribute("aria-current","page");else vb.removeAttribute("aria-current")}
   const el=$("#view");if(!S.base){if(!el.querySelector(".skel"))el.innerHTML=SKEL("list");return}
   const keep={};["chatIn","chatName","dvNote","dvSt","updIn","updKind"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
@@ -1465,7 +1465,7 @@ const PH={base:[],live:{},sub:false,url:{},i:0,list:[],alb:"all",edit:false};
 async function loadPhotos(){try{const r=await fetch("photos.enc.json",{cache:"no-store"});if(r.ok){PH.base=(await decB(CR.k,await r.json())).photos||[];softRender()}}catch(e){}}
 function phSub(){if(PH.sub||!LV.on)return;PH.sub=true;const fs=LV.fs;
   /* only the photo records (ph_*): the same collection holds the R(H) curves and die maps, several MB */
-  fs.onSnapshot(fs.where&&fs.documentId?fs.query(fs.collection(LV.db,"pdoc"),fs.where(fs.documentId(),">=","ph_"),fs.where(fs.documentId(),"<","ph`")):fs.collection(LV.db,"pdoc"),async snap=>{const o={};for(const d of snap.docs){if(!d.id.startsWith("ph_"))continue;const x=d.data();try{const v=await decB(CR.k,x);if(v.kind==="photo")o[d.id.slice(3)]={...v,t:tms(x)}}catch(e){}}PH.live=o;if(view()==="photos")softRender();else{const e=document.getElementById("nPh");if(e)e.textContent=phList().length||""}},()=>{PH.sub=false})}
+  fs.onSnapshot(fs.where&&fs.documentId?fs.query(fs.collection(LV.db,"pdoc"),fs.where(fs.documentId(),">=","ph_"),fs.where(fs.documentId(),"<","ph`")):fs.collection(LV.db,"pdoc"),async snap=>{const o={};for(const d of snap.docs){if(!d.id.startsWith("ph_"))continue;const x=d.data();try{const v=await decB(CR.k,x);if(v.kind==="photo")o[d.id.slice(3)]={...v,t:tms(x)}}catch(e){}}PH.live=o;PH.got=true;if(view()==="photos")softRender();else{const e=document.getElementById("nPh");if(e)e.textContent=phList().length||""}},()=>{PH.sub=false})}
 function phList(){const L=PH.base.map(p=>({...p,src:"repo"}));
   for(const[id,v] of Object.entries(PH.live)){const i=L.findIndex(p=>p.id===id);const m={...v};delete m.kind;if(i>=0)L[i]={...L[i],...m,img:L[i].img};else if(v.img)L.push({id,src:"live",...m})}
   return L.filter(p=>!p.del).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0))}
@@ -1682,7 +1682,7 @@ async function itemsSaved(){const c=await KDB.read("items");if(!c||Object.keys(L
   const u=await KDB.read("upd");if(u&&!LV.updates.length){const o=[];for(const x of u)try{o.push({id:x.id,t:x.t,...(await decB(CR.k,x))})}catch(e){}if(!LV.updates.length){LV.updates=o;drawUpd()}}}
 async function startLive(){try{const {fs,auth,db}=await fbInit();
   if(!isAdmin(auth.currentUser)){lockOut();return}drawAcct();
-  LV.fs=fs;LV.db=db;LV.on=true;LV.err="";
+  LV.fs=fs;LV.db=db;LV.on=true;LV.err="";setTimeout(phSub,1200);
   const sub=(col,n,key)=>fs.onSnapshot(fs.query(fs.collection(LV.db,col),fs.orderBy("t","desc"),fs.limit(n)),async snap=>{const out=[];for(const d of snap.docs){const x=d.data();try{out.push({id:d.id,t:tms(x),...(await decB(CR.k,x))})}catch(e){}}if(key==="updates"){if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;KDB.write("upd",snap.docs.map(d=>{const x=d.data();return {id:d.id,t:tms(x),iv:x.iv,ct:x.ct}}))}LV[key]=key==="chat"?out.filter(m=>m.t>=dayStart()):out;drawLive()},()=>{LV.err="offline";drawLive()});
   sub("updates",30,"updates");sub("chat",200,"chat");mtSub();chatPurge();setInterval(chatPurge,10*60e3);
   fs.onSnapshot(fs.collection(LV.db,"items"),async snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return; /* no connection yet: keep the saved copy */
@@ -2038,5 +2038,5 @@ dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;colo
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
 <script src="fx.js?v=2"></script>
-<script src="ui.js?v=2"></script>
+<script src="ui.js?v=3"></script>
 </body></html>
