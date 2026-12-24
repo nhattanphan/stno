@@ -1260,6 +1260,7 @@ async function mountDist(){const host=$("#d3Host");if(!host||host.dataset.on)ret
   const H0=LY?2.8:Math.max(nc,nr)*P*.42;
   const plate=new THREE.BoxGeometry(W3,.12,D3z);const pm=new THREE.MeshStandardMaterial({color:0xeef0f4,roughness:.9});geos.push(plate);mats.push(pm);const pl=new THREE.Mesh(plate,pm);pl.position.y=-.07;scene.add(pl);
   if(LY){const sg=new THREE.BoxGeometry(W3-.3,.02,LY.top*U-.3),sm2=new THREE.MeshStandardMaterial({color:0xdfe3eb,roughness:.95});geos.push(sg);mats.push(sm2);const s=new THREE.Mesh(sg,sm2);s.position.set(0,0,-D3z/2+LY.top*U/2);scene.add(s)}
+  if(LY){const len=D3z-LY.top*U,lg3=new THREE.BoxGeometry(.045,.03,len),lm=new THREE.MeshBasicMaterial({color:0x4a5268});geos.push(lg3);mats.push(lm);for(let c=1;c<nc;c++){const l=new THREE.Mesh(lg3,lm);l.position.set(lx(LY.x0+c-.125),.01,D3z/2-len/2);scene.add(l)}}
   const tileG=new THREE.BoxGeometry(1,.04,1),tileM=new THREE.MeshStandardMaterial({color:0xc9ced8,roughness:.8});geos.push(tileG);mats.push(tileM);
   const openM=new THREE.MeshStandardMaterial({color:0x2b2f38,roughness:.6});mats.push(openM);
   for(const c of cells){const v=V[c.n];if(v==null){const t=new THREE.Mesh(tileG,OPEN.has(c.n)?openM:tileM);if(OPEN.has(c.n)){t.scale.y=3;t.userData={n:c.n,txt:q==="bbw"?"none of 1 GHz or more":"open"};bars.push(t)}t.scale.set(c.w,1,dp);t.position.set(c.x,.02,c.z);scene.add(t);continue}
