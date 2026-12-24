@@ -1,0 +1,74 @@
+/* LAF STNO Hub: moving background, glass, transitions, Christmas look. Loaded after the main styles.
+   Data colours (device status, die maps, charts) are never touched here. */
+#sky{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#e6effa 0%,#f3f6fa 52%,#fbf1ec 100%)}
+:root{--glass:rgba(255,255,255,.74);--glass-hi:rgba(255,255,255,.93);--glass-line:rgba(190,201,216,.6)}
+.tabbar{background:rgba(243,247,251,.72)}
+.help{background:var(--glass)}
+.acct .menu{background:#fff}
+@media (prefers-reduced-transparency:reduce){:root{--glass:#fbfbfc;--glass-hi:#fff;--glass-line:var(--line)}.tabbar{background:#f6f6f7}}
+@media print{#sky,#garland{display:none}}
+
+/* sign-in: the box floats over the moving background, the empty page behind it is hidden */
+#lock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.locked>header,body.locked>.tabbar,body.locked>main,body.locked>footer{visibility:hidden}
+
+/* the marker under the active tab slides to the new one */
+nav.tabs{position:relative}
+#tabInd{position:absolute;left:0;bottom:0;height:3px;width:100px;transform-origin:0 50%;background:var(--h-coral);border-radius:3px 3px 0 0;pointer-events:none;z-index:-1}
+nav.tabs.ind{isolation:isolate}
+@media (min-width:601px){nav.tabs.ind .tab[aria-current="page"]{border-bottom-color:transparent}}
+@media (max-width:600px){#tabInd{top:0;bottom:0;height:auto;border-radius:12px;background:rgba(30,146,255,.13)}nav.tabs.ind .tab[aria-current="page"]{background:none}}
+
+/* account menu switches */
+.acct .menu .sw{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sw i{flex:none;width:34px;height:20px;border-radius:999px;background:#c3cad5;position:relative}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(21,23,28,.3)}
+.sw[aria-checked="true"] i{background:var(--ok)}.sw[aria-checked="true"] i::after{transform:translateX(14px)}
+.fxfoot{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;color:var(--navy)}.fxfoot:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+@media (prefers-reduced-motion:no-preference){
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:ease}
+ #tabInd.go{transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+ .btn,.chip,.tab,.tile,.libnav a,.files a{transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+ .btn:active,.chip:active{transform:scale(.97)}
+ .sw i,.sw i::after{transition:background-color .2s,transform .2s}
+ .pcard .part img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+ .pcard:hover .part img{transform:scale(1.035)}
+ .acct .menu:not([hidden]){animation:fxpop .17s ease-out}
+ .toast{animation:fxrise .22s ease-out}
+ dialog{opacity:0;transform:translateY(12px);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),display .24s allow-discrete,overlay .24s allow-discrete}
+ dialog[open]{opacity:1;transform:none}
+ dialog#pv,dialog#phv{transform:none}
+ dialog::backdrop{opacity:0;transition:opacity .2s ease,display .24s allow-discrete,overlay .24s allow-discrete}
+ dialog[open]::backdrop{opacity:1}
+ @starting-style{dialog[open]{opacity:0;transform:translateY(12px)}dialog#pv[open],dialog#phv[open]{transform:none}dialog[open]::backdrop{opacity:0}}
+ :root{interpolate-size:allow-keywords}
+ details::details-content{height:0;overflow:clip;transition:height .24s ease,content-visibility .24s allow-discrete}
+ details[open]::details-content{height:auto}
+}
+@keyframes fxpop{from{opacity:0;translate:0 -5px}}
+@keyframes fxrise{from{opacity:0;translate:0 10px}}
+
+/* ---------- Christmas look: 1 December to 6 January ---------- */
+#garland,.hat,.greet{display:none}
+html.noel{--bg:#dde8f1;--h-coral:#bf2f45;--accent:#b3263a;--faint:#5b6270;--glass:rgba(255,255,255,.79);--glass-line:rgba(170,188,208,.62)}
+html.noel #sky{background:linear-gradient(180deg,#cbdbe9 0%,#dde8f1 45%,#eef3f7 100%)}
+:where(html.noel) a{color:#0d55a6}:where(html.noel) a:hover{color:var(--accent)}
+html.noel .tabbar{background:rgba(220,231,241,.72)}
+html.noel .btn.primary{background:#1c5c46;border-color:#1c5c46}html.noel .btn.primary:hover{background:#154836}
+html.noel .acct .av{background:#1c5c46}
+html.noel h1 span,html.noel .lt span{background-image:linear-gradient(90deg,#c02d44,#1c6b4f)}
+html.noel h1 .brand::after{background:linear-gradient(90deg,#c02d44,#1c6b4f)}
+html.noel header{position:relative}
+html.noel header .wrap{padding-top:36px}
+html.noel #garland{display:block;position:absolute;left:0;top:0;width:100%;height:42px;cursor:pointer}
+html.noel .hat{display:block;position:absolute;left:15px;top:-9px;width:31px;height:auto;pointer-events:none}
+html.noel .greet{display:block;margin-left:auto;margin-right:8px;font:600 15px var(--display);color:#8f2032;letter-spacing:-.01em}
+@media (max-width:1000px){html.noel .greet{display:none}}
+@media (max-width:600px){
+ html.noel header .wrap{padding-top:33px}
+ html.noel .hat{left:10px;top:-6px;width:21px}
+ html.noel .tabbar{background:rgba(236,242,247,.9)}
+ html.noel #tabInd{background:rgba(191,47,69,.13)}
+ html.noel .tab[aria-current="page"]{color:#a62338}
+}
