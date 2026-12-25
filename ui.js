@@ -9,7 +9,7 @@ const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|S
 /* ---------- sheet: the chosen device over its die map ---------- */
 const sh=el("section","",'<div class="sgrab"><i></i></div><div class="sbody"></div>');sh.id="sheet";sh.hidden=true;sh.setAttribute("role","dialog");document.body.appendChild(sh);
 const sb=sh.querySelector(".sbody");let snap="half",shH="",shN="";
-const hOf=k=>k==="full"?innerHeight-(phoneW.matches?14:40):Math.round(innerHeight*.54);
+const seen=()=>window.FIT?FIT.h:innerHeight,hOf=k=>k==="full"?seen()-(phoneW.matches?14:40):Math.round(seen()*.54);
 const setH=(px,an)=>{sh.classList.toggle("anim",!!an&&!calm.matches);sh.style.height=px+"px"};
 function fill(html,key){if(html===shH)return;const same=key===shN;
   /* do not replace the panel under someone's fingers */
@@ -18,7 +18,7 @@ function fill(html,key){if(html===shH)return;const same=key===shN;
   shH=html;shN=key;sb.innerHTML=html;sb.scrollTop=same?y:0;for(const k in keep){const e=document.getElementById(k);if(e)e.value=keep[k]}
   if(!same&&!sh.hidden&&!calm.matches)sb.firstElementChild&&sb.firstElementChild.animate([{opacity:.2},{opacity:1}],{duration:170})}
 function clear(n){/* keep the chosen device visible above the sheet */
-  const b=document.querySelector(`#view .dv.on`);if(!b)return;const r=b.getBoundingClientRect(),top=70,bot=innerHeight-hOf("half")-18;if(r.top<top||r.bottom>bot)window.scrollBy({top:r.top-Math.max(top+20,(top+bot)/2-r.height/2),behavior:calm.matches?"auto":"smooth"})}
+  const b=document.querySelector(`#view .dv.on`);if(!b)return;const r=b.getBoundingClientRect(),ft=window.FIT?FIT.t:0,top=70+ft,bot=ft+seen()-hOf("half")-18;if(r.top<top||r.bottom>bot)window.scrollBy({top:r.top-Math.max(top+20,(top+bot)/2-r.height/2),behavior:calm.matches?"auto":"smooth"})}
 function openSheet(sid,n){const first=sh.hidden,key=sid+"~"+n,moved=key!==shN;sh.setAttribute("aria-label","Device "+n);fill(devPanel(sid,n),key);
   if(first){snap="half";sh.hidden=false;document.body.classList.add("sheeton");setH(hOf("half"));if(!calm.matches)sh.animate([{transform:"translateY(100%)"},{transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.85,.2,1)"})}
   if(first||moved)requestAnimationFrame(()=>clear(n));rhLoad()}

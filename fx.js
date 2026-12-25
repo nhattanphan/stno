@@ -112,7 +112,7 @@ function mark(){const nav=document.querySelector("nav.tabs");if(!nav)return;let 
   const first=i.hidden||!nav.classList.contains("ind");i.hidden=false;nav.classList.add("ind");if(first)i.classList.remove("go");i.style.transform=`translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth/100})`;if(first)requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add("go")))}
 
 /* ---------- switches ---------- */
-function setNoel(on){noel=on;LS.set("lafhub_noel",on?"1":"0");R.classList.toggle("noel",on);sprites();B=[];F=[];fill();dress();garland();if(!run)draw();mark()}
+function setNoel(on){noel=on;LS.set("lafhub_noel",on?"1":"0");R.classList.toggle("noel",on);{const m=document.querySelector("meta[name=theme-color]");if(m)m.content=on?"#cbdbe9":"#e6effa"}sprites();B=[];F=[];fill();dress();garland();if(!run)draw();mark()}
 function setMotion(on){motion=on;LS.set("lafhub_motion",on?"1":"0");tier=1;if(on)start();else{stop();draw();glow(1)}}
 const sw=(id,l,on)=>`<button type="button" role="menuitemcheckbox" class="sw" data-fx="${id}" aria-checked="${on}">${l}<i aria-hidden="true"></i></button>`;
 const menu=()=>(season?sw("noel","Christmas look",noel):"")+(calm.matches?"":sw("motion","Moving background",motion));

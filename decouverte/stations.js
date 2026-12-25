@@ -1,6 +1,6 @@
 /* The six experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar} from "./kit.js?v=4";
-import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo} from "./props.js?v=4";
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar} from "./kit.js?v=5";
+import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo} from "./props.js?v=5";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*Math.random())};
 

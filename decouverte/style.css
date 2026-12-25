@@ -1,9 +1,9 @@
 /* Petits aimants, grands tourbillons: public exhibit. One typeface; every station has its own colour, taken from the wheel that codes direction. */
 @font-face{font-family:"Bricolage";src:url(bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
-:root{--h:262;--L:.42;--C:.13;--bg:oklch(var(--L) var(--C) var(--h));--hi:oklch(calc(var(--L) + .1) calc(var(--C) + .012) var(--h));--ink:#16203a;--paper:#eceff6;--on:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.34);--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
+:root{--h:262;--L:.42;--C:.13;--bg:oklch(var(--L) var(--C) var(--h));--hi:oklch(calc(var(--L) + .1) calc(var(--C) + .012) var(--h));--ink:#16203a;--paper:#eceff6;--on:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.34);--safeB:env(safe-area-inset-bottom,0px);--safeT:var(--sat,env(safe-area-inset-top,0px))}
 html{font-size:clamp(16px,calc(.6vw + .6vh + 4px),30px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;font-family:"Bricolage",system-ui,sans-serif;font-size:1.12rem;line-height:1.42;color:var(--on);background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;height:100vh;height:var(--fh,100dvh);overflow:hidden;font-family:"Bricolage",system-ui,sans-serif;font-size:1.12rem;line-height:1.42;color:var(--on);background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body.home{color:var(--ink);background:var(--paper)}
 body.lab{background:radial-gradient(circle at 66% 46%,var(--hi) 0%,var(--bg) 62%)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -78,6 +78,7 @@ button:active{transform:scale(.97)}
 
 /* read more */
 #more{width:min(46rem,calc(100vw - 2rem));max-height:min(86vh,58rem);border:0;border-radius:1.6rem;padding:2.4rem 2.6rem 2.2rem;color:var(--ink);background:#fff;overflow:auto;-webkit-user-select:text;user-select:text;font-size:1.12rem;line-height:1.5}
+html.fit #more{top:var(--sat);bottom:var(--fk);max-height:calc(var(--fh) - var(--sat) - var(--fk) - 2rem)}
 #more::backdrop{background:oklch(calc(var(--L) - .22) var(--C) var(--h)/.72)}
 #more h3{margin:0 3rem .9rem 0;font-size:2.1rem;line-height:1.04;font-weight:800;font-stretch:82%;letter-spacing:-.02em;text-wrap:balance}#more p{margin:0 0 .85rem;max-width:36em}#more h4{margin:1.3rem 0 .3rem;font-size:1rem;font-weight:750}#more .src{font-size:.94rem;line-height:1.45;color:#4b5570}#more a{color:inherit}
 #bClose{position:sticky;float:right;top:0;width:3.2rem;height:3.2rem;display:grid;place-items:center;border-radius:50%;background:var(--paper);margin:-.8rem -1rem 0 0}
@@ -100,3 +101,5 @@ button:active{transform:scale(.97)}
 @media (min-aspect-ratio:1/1) and (max-height:560px){html{font-size:13px}#home .lead,#home .by{display:none}#home{padding-top:1rem}#st{padding-top:3.6rem;padding-bottom:.6rem;width:43vw}#st h2{font-size:2.05rem;margin-bottom:.6rem}.steps{flex-wrap:nowrap;margin-bottom:.6rem;gap:.3rem}.steps button{padding:0 .7rem 0 .3rem;font-size:.95rem;min-height:2.3rem;white-space:nowrap}#txt{font-size:1.14rem;min-height:4.1em}#ctl{min-height:0;margin:.3rem 0 .5rem;gap:.2rem}.sl input{height:2.9rem}.sl .v{font-size:1.4rem}.act button{min-height:2.9rem}.scope{height:2.6rem}.big.tap{min-height:4rem}.letter b{font-size:4rem}#list{display:grid;grid-template-columns:1fr 1fr;max-width:none}#list button{font-size:1.05rem}}
 body.notext #st h2,body.notext #txt,body.notext .steps{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#pulse::before,#pulse::after{animation:none;opacity:.8}#bNext,.big{transition:none}}
+/* home-screen app on an iPhone, see ../fit.js */
+html.fit #home,html.fit #st{bottom:var(--fk)}

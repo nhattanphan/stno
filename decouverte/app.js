@@ -1,8 +1,8 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=4";
-import {FR,EN} from "./texts.js?v=4";
-import {ST} from "./stations.js?v=4";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=5";
+import {FR,EN} from "./texts.js?v=5";
+import {ST} from "./stations.js?v=5";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
@@ -16,7 +16,7 @@ const cv=$("#cv"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1;R.setClearColor(0,0);
 const ENV=studio(R);let W=0,H=0,land=true,qual=1;
 const cam=new THREE.PerspectiveCamera(28,1,.1,80),C={at:new THREE.Vector3(),dir:new THREE.Vector3(0,.5,1).normalize(),rx:1,ry:1,ox:0,oy:0,snap:true},Ct={at:new THREE.Vector3(),dir:new THREE.Vector3(),rx:1,ry:1,ox:0,oy:0};
-function size(){W=innerWidth;H=innerHeight;land=W>H;const pr=Math.min(devicePixelRatio||1,2,Math.sqrt(4.4e6/(W*H)))*qual;R.setPixelRatio(pr);R.setSize(W,H,false);X.land=land;C.snap=true;fit(true)}
+function size(){const f=window.FIT;W=innerWidth;H=f&&f.on?f.H:innerHeight;land=W>H;const pr=Math.min(devicePixelRatio||1,2,Math.sqrt(4.4e6/(W*H)))*qual;R.setPixelRatio(pr);R.setSize(W,H,false);X.land=land;C.snap=true;fit(true)}
 /* where the picture sits: right of the words on a wide screen, above them on an upright one */
 const area=()=>cur<0?(land?{w:.62,h:1.12,ox:.3,oy:0}:W<700?{w:1.15,h:.4,ox:.25,oy:.395}:{w:1.4,h:.46,ox:.2,oy:.345}):land?{w:.56,h:.8,ox:.205,oy:0}:{w:.95,h:.4,ox:0,oy:.225};
 function camera(dt){const v=S&&S.view;if(!v)return;const a=area();Ct.at.set(...v.at);Ct.dir.set(...v.dir).normalize();Ct.rx=v.rx;Ct.ry=v.ry;Ct.ox=a.ox;Ct.oy=a.oy;const k=C.snap||calm.matches?1:1-Math.exp(-dt*4.2);C.snap=false;C.at.lerp(Ct.at,k);C.dir.lerp(Ct.dir,k).normalize();for(const q of ["rx","ry","ox","oy"])C[q]+=(Ct[q]-C[q])*k;
@@ -103,7 +103,7 @@ function frame(t,one){if(!one)requestAnimationFrame(frame);if(document.hidden)re
   if(!one&&el<.3){seen++;if(el>.03)slow++;if(seen===90){if(slow>60&&qual>.75){qual*=.88;size()}seen=slow=0}}
   camera(dt);S.update(dt,clock);const p=$("#pulse");if(ok[step])pulseAt=null;if(pulseAt){const [x,y]=proj(pulseAt);p.style.transform=`translate(${x}px,${y}px)`}if(p.hidden===!!pulseAt)p.hidden=!pulseAt;R.render(X.scene,cam);
   if(BORNE&&cur>=0&&t-idle>90e3){if($("#more").open)$("#more").close();snd.set(false);T=FR;nav(-1)}}
-addEventListener("resize",size);if(!document.documentElement.requestFullscreen)$("#bFull").hidden=true;
+addEventListener("resize",size);addEventListener("fit",size);if(!document.documentElement.requestFullscreen)$("#bFull").hidden=true;
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit(true));
 size();{const n=parseInt(location.hash.slice(1),10);build(n>=1&&n<=ST.length?n-1:-1)}snd.set(false);requestAnimationFrame(frame);
 if("serviceWorker" in navigator&&location.hostname==="stnolaf.cloud")addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").then(()=>navigator.serviceWorker.ready).then(()=>caches.open("hub-page-1")).then(c=>c.addAll([location.origin+location.pathname,...performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(location.origin+location.pathname))])).catch(()=>{})); /* the whole exhibit is kept, so it also starts without a connection */

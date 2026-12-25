@@ -1,5 +1,6 @@
 /* LAF STNO Hub: moving background, glass, transitions, Christmas look. Loaded after the main styles.
    Data colours (device status, die maps, charts) are never touched here. */
+body{background-color:#e6effa}html.noel body{background-color:#cbdbe9}
 #sky{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#e6effa 0%,#f3f6fa 52%,#fbf1ec 100%)}
 /* near snow: in front of the page, under messages and open dialogs; it never takes a click */
 #snow{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:55;pointer-events:none;view-transition-name:snow}

@@ -48,7 +48,7 @@ header .sfw{display:none}
 #hc dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:6px 0 0}#hc dt{color:var(--muted)}#hc dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}#hc svg{display:block;width:100%;height:58px;margin-top:7px}#hc p{margin:6px 0 0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---------- sheet: the device over its map, on phones and narrow windows ---------- */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;height:54vh;display:flex;flex-direction:column;background:#fbfcfe;border-radius:18px 18px 0 0;box-shadow:0 -1px 0 rgba(21,30,48,.08),0 -14px 44px rgba(21,30,48,.24)}
+#sheet{position:fixed;left:0;right:0;bottom:var(--fk,0px);z-index:40;height:54vh;display:flex;flex-direction:column;background:#fbfcfe;border-radius:18px 18px 0 0;box-shadow:0 -1px 0 rgba(21,30,48,.08),0 -14px 44px rgba(21,30,48,.24)}
 #sheet .sgrab{flex:none;height:20px;display:grid;place-items:center;touch-action:none;cursor:grab}#sheet .sgrab i{width:40px;height:5px;border-radius:3px;background:#c3ccd8}
 #sheet .sbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
 #sheet .dpanel{background:none!important;border:0;box-shadow:none;padding:0;border-radius:0}
@@ -63,7 +63,7 @@ body.sheeton #view{padding-bottom:58vh}
 #mini{display:none}
 @media (max-width:600px){
  .sbtn{display:none}header .sfw{display:block;padding-block:0 6px!important}
- #mini{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;position:fixed;left:0;right:0;top:0;z-index:32;height:calc(48px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:rgba(238,244,249,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(21,30,48,.1);transform:translateY(-105%);visibility:hidden}
+ #mini{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;position:fixed;left:0;right:0;top:0;z-index:32;height:calc(48px + var(--sat,env(safe-area-inset-top,0px)));padding-top:var(--sat,env(safe-area-inset-top,0px));background:rgba(230,239,250,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(21,30,48,.1);transform:translateY(-105%);visibility:hidden}
  #mini.on{transform:none;visibility:visible}
  #mini button{all:unset;cursor:pointer}#mini .mt1{font:700 16px var(--display);letter-spacing:-.015em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 4px}
  #mini .mi{display:grid;place-items:center;height:48px;color:var(--navy)}#mini .mi .ic{width:23px;height:23px}#mini button:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;border-radius:10px}
@@ -76,16 +76,16 @@ body.sheeton #view{padding-bottom:58vh}
  .dhead .note{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
  .hasub .dv{min-height:30px}
  .latest .feed li:nth-child(n+4){display:grid}.latest .feed:not(.all) li:nth-child(n+6){display:none}
- #srch{width:100vw;margin:0;border-radius:0 0 18px 18px}.srb{max-height:100dvh}.srh{padding-top:calc(6px + env(safe-area-inset-top,0px))}.sft{display:none}.srr{padding:10px}
+ #srch{width:100vw;margin:0;border-radius:0 0 18px 18px}.srb{max-height:100dvh}.srh{padding-top:calc(6px + var(--sat,env(safe-area-inset-top,0px)))}.sft{display:none}.srr{padding:10px}
 }
-@media (max-width:600px){#netp{top:calc(56px + env(safe-area-inset-top,0px))}}
+@media (max-width:600px){#netp{top:calc(56px + var(--sat,env(safe-area-inset-top,0px)))}}
 @media (max-width:600px) and (min-width:360px){.phg,.phgrid{grid-template-columns:1fr 1fr!important;gap:10px}}
 
 /* ---------- small things ---------- */
 .toast{display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);width:max-content}.toast button{all:unset;cursor:pointer;font-weight:700;color:#9fd0ff;padding:2px 4px}.toast button:focus-visible{outline:2px solid #fff;border-radius:4px}
-body.sheeton .toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+body.sheeton .toast{bottom:calc(18px + var(--sab,env(safe-area-inset-bottom,0px)))}
 .newn{font-size:13px;font-weight:600;color:var(--accent)}.feed li.isnew .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 24%,transparent)}.feed li.isnew .t a{font-weight:700}.actmore{margin-top:8px}
-#netp{position:fixed;left:50%;translate:-50% 0;top:calc(8px + env(safe-area-inset-top,0px));z-index:70;pointer-events:none;padding:6px 14px;border-radius:999px;background:#3d4049;color:#fff;font:600 13px var(--body);box-shadow:0 8px 24px rgba(21,30,48,.28);white-space:nowrap}
+#netp{position:fixed;left:50%;translate:-50% 0;top:calc(8px + var(--sat,env(safe-area-inset-top,0px)));z-index:70;pointer-events:none;padding:6px 14px;border-radius:999px;background:#3d4049;color:#fff;font:600 13px var(--body);box-shadow:0 8px 24px rgba(21,30,48,.28);white-space:nowrap}
 .hit{animation:hit 1.6s ease-out}@keyframes hit{0%,45%{box-shadow:0 0 0 3px var(--h-blue)}100%{box-shadow:0 0 0 3px transparent}}
 #pvPages.pinch{overflow:hidden}
 @media (prefers-reduced-motion:no-preference){#mini{transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}#sheet.anim{transition:height .28s cubic-bezier(.2,.85,.2,1)}#hc{animation:fxpop .12s ease-out}#netp{animation:fxpop .2s ease-out}}
@@ -95,3 +95,16 @@ html.noel .sbtn:hover{border-color:#8aa3bd}
 /* home-screen app on a phone: keep the page title clear of the status bar; 3D views in a page let a vertical swipe scroll the page */
 body>header{padding-top:env(safe-area-inset-top,0px)}
 @media (pointer:coarse){.stkcv,.d3cv{touch-action:pan-y}}
+
+/* home-screen app on an iPhone whose frame is one status bar taller than the screen (see fit.js): boxes that touch the top or the bottom edge */
+html.noel #mini{background:rgba(203,219,233,.92)}
+html.fit{scroll-padding-top:120px}
+@media (max-width:600px){html.fit .tabbar{transform:translateY(calc(-1*var(--fk,0px)))}
+ html.fit .tabbar::before{content:"";position:absolute;left:0;right:0;top:100%;height:80px;background:#f0f5f9}html.noel.fit .tabbar::before{background:#ebf1f6}}
+html.fit #sheet::after{content:"";position:absolute;left:0;right:0;top:100%;height:80px;background:#fbfcfe}
+html.fit #pv,html.fit #phv{height:var(--fh);box-sizing:border-box;padding-bottom:var(--fk)}
+html.fit dialog#ed,html.fit dialog.pwd{top:var(--sat);bottom:var(--fk);max-height:calc(var(--fh) - var(--sat) - var(--fk) - 24px)}html.fit #edF{max-height:calc(var(--fh) - var(--sat) - var(--fk) - 24px)}
+html.fit .srb{max-height:calc(var(--fh) - var(--fk))}
+html.fit #lock{padding:calc(16px + var(--sat)) 16px calc(16px + var(--fk))}
+/* the slide between tabs must not make the page wider for a moment: a phone would zoom out */
+body>main{overflow-x:clip}

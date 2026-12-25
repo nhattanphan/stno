@@ -187,7 +187,7 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 #phv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0f1522;color:#fff}
 #phv::backdrop{background:rgba(10,20,40,.7)}
 .phvbox{display:grid;grid-template-rows:auto 1fr auto;height:100%}
-.phvbox>header{background:#0f1522;border:0;box-shadow:none;position:static;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.phvbox>header{background:#0f1522;border:0;box-shadow:none;position:static;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + var(--sat,env(safe-area-inset-top,0px)))}
 .phvbox>header .btn{color:#fff;border-color:rgba(255,255,255,.35);background:transparent;min-height:34px}
 .phvbox .sp{flex:1}#phvN{color:rgba(255,255,255,.75);font-size:13px}
 .phstage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
@@ -206,7 +206,7 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 #pv::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(40vmax 30vmax at 0% 0%,rgba(239,138,108,.22),transparent 70%),radial-gradient(44vmax 34vmax at 100% 10%,rgba(30,146,255,.16),transparent 70%),radial-gradient(50vmax 40vmax at 60% 110%,rgba(184,220,254,.5),transparent 70%)}
 .pvbox{position:relative;display:grid;grid-template-rows:auto auto 1fr;height:100%}
-.pvbox>header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));
+.pvbox>header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + var(--sat,env(safe-area-inset-top,0px)));
   background:rgba(250,250,251,.92);box-shadow:0 1px 0 rgba(255,255,255,.8) inset}
 .pvbox>header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--horizon);opacity:.35}
 .pvprog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--horizon);background-size:100vw 100%;transition:width .15s;z-index:1}
@@ -220,7 +220,7 @@ html:has(#pv[open]),html:has(#pv[open]) body{overflow:hidden}
 #pvZ{font:500 12.5px var(--mono);color:var(--muted);min-width:3.6em;text-align:center}
 .pvic{width:38px;height:38px;min-height:38px;padding:0;display:grid;place-items:center;border-radius:12px}
 .pvbox>header .pvic.dl{background:var(--h-blue);border-color:var(--h-blue);color:#fff;box-shadow:0 6px 16px rgba(30,146,255,.3)}
-#pvN{position:fixed;z-index:3;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;
+#pvN{position:fixed;z-index:3;left:50%;bottom:calc(18px + var(--sab,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);white-space:nowrap;
   padding:7px 14px;border-radius:999px;font:500 13px var(--body);color:var(--ink);
   background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 8px 24px rgba(21,23,28,.14)}
 #pvN:empty{display:none}
@@ -452,7 +452,7 @@ dialog.pwd{border:0;padding:0;background:transparent}dialog.pwd::backdrop{backgr
 .lt{font:700 28px var(--display);letter-spacing:-.03em}
 .lrem{display:flex;gap:8px;align-items:center}.lrem input{width:auto;min-height:0;margin:0}
 .lerr{color:#b00020;font-size:14px;min-height:1em}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-size:14px;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--sab,env(safe-area-inset-bottom,0px)));background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-size:14px;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 footer.site{padding-block:0 32px;color:var(--muted);font-size:13.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -490,12 +490,12 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
 .cform{display:flex;gap:8px;align-items:center}.cform #chatIn{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}.att{cursor:pointer;padding:8px 10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%;font-size:14px}.fchip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fchip small{color:var(--muted);flex:none}.fchip:hover,.fchip:focus-visible{border-color:var(--accent)}
 .flist{display:grid;gap:10px}.fi{display:grid;gap:3px;justify-items:start;min-width:0}.fi>.fchip{max-width:100%}.mgrid>.card{min-width:0}#mtPdfSel{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;max-width:100%}
-#mtPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(21,23,28,.25)}
+#mtPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-size:14px;box-shadow:0 10px 30px rgba(21,23,28,.25)}
 #mtPill{width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:nowrap}#mtPill .dotl{flex:none}@media (max-width:600px){#mtPill{font-size:13px;gap:8px}}
 #mtPill button{all:unset;cursor:pointer;background:rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;font-weight:600}#mtPill .dotl{width:8px;height:8px;border-radius:50%;background:#ff4d4f;animation:mtb 1.4s infinite}
 @keyframes mtb{50%{opacity:.35}}
 @media (max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}.mtop{grid-template-columns:1fr}.mchat .chat{height:46vh}}
-@media (max-width:600px){#mtPill{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:600px){#mtPill{bottom:calc(74px + var(--sab,env(safe-area-inset-bottom,0px)))}}
 @media (max-width:600px){.hbtns .bkp .bl{display:inline;font-size:13px}.hbtns .bkp .bx{display:none}.hbtns .bkp{gap:4px;padding-inline:8px!important}h1 .brand{white-space:nowrap}}@media (max-width:360px){.hbtns .bkp .bl{display:none}}
 .btn.visio[aria-current="page"]{background:#1b7a3d!important;color:#fff!important}
 .latest{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}.lcol{min-width:0}
@@ -511,7 +511,7 @@ dialog#ed::backdrop{background:rgba(21,23,28,.28);-webkit-backdrop-filter:blur(4
 nav.tabs{-webkit-mask-image:none;mask-image:none;padding-right:0;margin:0;justify-content:space-around}
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .acct .menu{top:auto;bottom:calc(100% + 8px)}
-.toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(72px + var(--sab,env(safe-area-inset-bottom,0px)))}
 }
 .tab .ti{display:none}
 @media (max-width:600px){
@@ -619,7 +619,7 @@ h1 .brand::after{display:none}
 <header class="wrap thh"><a class="b" href="theory/">LAF STNO Theory</a><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="decouverte/" lang="fr">Version grand public</a><a class="btn sm" href="./">Team hub</a></span></header>
 <main><div class="wrap" id="view"><div class="empty">Loading the simulations…</div><noscript><div class="empty">These pages need JavaScript.</div></noscript></div></main>
 <footer class="wrap"><div class="thf">Laboratoire Albert Fert (CNRS, Thales, Université Paris-Saclay), Palaiseau. Values are illustrative unless a page says otherwise.</div></footer>
-<script src="theory/theory.js?v=d4cbbe14"></script><script>
+<script src="fit.js?v=1"></script><script src="theory/theory.js?v=3ddce1f5"></script><script>
 const PJ={ep:"Exceptional points",stvo:"Vortex oscillators",sd:"Spin diode",floq:"Floquet driving"},S={lf:"all",refs:[]},$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),link=(u,t)=>u&&/^https?:\/\//.test(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+"</a>":esc(t);
 const put=h=>history.replaceState(null,"",location.pathname+location.search+h);
