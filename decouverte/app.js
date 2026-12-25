@@ -1,8 +1,8 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=6";
-import {FR,EN} from "./texts.js?v=6";
-import {ST} from "./stations.js?v=6";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=7";
+import {FR,EN} from "./texts.js?v=7";
+import {ST} from "./stations.js?v=7";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
@@ -44,7 +44,8 @@ const X={R,cam,snd,land:true,calm:()=>calm.matches,THREE,scene:null,get t(){retu
   slider(o){const d=document.createElement("label");d.className="sl";d.innerHTML=`<span class="v"></span><span class="a">${o.a||""}</span><span class="b">${o.b||""}</span><input type="range" min="${o.min}" max="${o.max}" step="${o.step||"any"}" aria-label="${o.label||""}">`;const i=$("input",d),v=$(".v",d);const show=()=>{i.style.setProperty("--p",(1.6+96.8*(i.value-o.min)/(o.max-o.min))+"%");if(o.fmt){const h=o.fmt(+i.value);if(v._h!==h){v._h=h;v.innerHTML=h}}};if(!o.fmt)v.remove();i.value=o.val;show();
     i.addEventListener("input",()=>{show();o.on(+i.value)});i.addEventListener("change",()=>o.end&&o.end(+i.value));$("#ctl").appendChild(d);return {el:d,get v(){return +i.value},set(x){if(document.activeElement===i&&i.matches(":active"))return;i.value=x;show()},show}},
   btn(l,fn,o={}){const b=document.createElement("button");b.type="button";b.className="big "+(o.cls||"");b.textContent=l;if(o.on!=null)b.setAttribute("aria-pressed",String(o.on));b.addEventListener(o.fast?"pointerdown":"click",fn);if(o.fast)b.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();fn(e)}});$("#ctl").appendChild(b);return b},
-  gauge(l){const d=document.createElement("div");d.className="gauge";d.innerHTML=`<span>${l}</span><i><b></b></i><span></span>`;$("#ctl").appendChild(d);const b=$("b",d),t=d.lastChild;return (k,x="")=>{b.style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`;if(t.textContent!==x)t.textContent=x}},
+  /* mark (0 to 1): the level to reach; the bar turns green above it */
+  gauge(l,mark){const d=document.createElement("div");d.className="gauge";d.innerHTML=`<span>${l}</span><i><b></b>${mark?`<u style="left:${(mark*100).toFixed(1)}%"></u>`:""}</i><span></span>`;$("#ctl").appendChild(d);const b=$("b",d),t=d.lastChild;return (k,x="",full=false)=>{b.style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`;d.classList.toggle("full",!!full);if(t.textContent!==x)t.textContent=x}},
   /* several bars that share one scale, each with its colour */
   bars(L){const d=document.createElement("div");d.className="bars";d.innerHTML=L.map(([l,c])=>`<span>${l}</span><i><b style="background:${c}"></b></i>`).join("");$("#ctl").appendChild(d);const b=[...d.querySelectorAll("b")];return v=>v.forEach((k,i)=>{b[i].style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`})},
   scope(){const c=document.createElement("canvas");c.className="scope";$("#ctl").appendChild(c);const x=c.getContext("2d"),b=[];return (v,dt)=>{const w=c.clientWidth,h=c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}b.push([v,dt]);let s=0,n=b.length;for(let i=n-1;i>=0;i--){s+=b[i][1];if(s>7){b.splice(0,i);break}}x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=2;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.strokeStyle="#fff";x.lineWidth=3.5;x.lineJoin=x.lineCap="round";x.beginPath();let t=0;for(let i=b.length-1;i>=0;i--){const px=w-3-t/7*w,py=h/2-b[i][0]*(h/2-4);i===b.length-1?x.moveTo(px,py):x.lineTo(px,py);t+=b[i][1]}x.stroke()}},
