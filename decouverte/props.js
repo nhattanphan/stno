@@ -1,5 +1,5 @@
 /* Detailed objects of the exhibit: metronome, plank and rollers, lamp, battery, reading arm, wifi box, circuit board, thermometer. All drawn here, no outside files. */
-import {THREE,TAU,clamp,mix,paint,metal,mesh,puck,rbox} from "./kit.js?v=2";
+import {THREE,TAU,clamp,mix,paint,metal,mesh,puck,rbox} from "./kit.js?v=3";
 const V2=(x,y)=>new THREE.Vector2(x,y),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const canvas=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);return c};
 export const picture=(w,h,draw,srgb=true)=>{const t=new THREE.CanvasTexture(canvas(w,h,draw));if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
