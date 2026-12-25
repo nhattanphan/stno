@@ -1,7 +1,11 @@
 /* The six experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar} from "./kit.js?v=5";
-import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo} from "./props.js?v=5";
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves} from "./kit.js?v=6";
+import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo} from "./props.js?v=6";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
+const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+/* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */
+const clear=(X,S)=>(x,z)=>{const v=S().view;return X.land?sst(-1.36*v.rx,-1.02*v.rx,x):1-sst(.8*v.rx,1.45*v.rx,z)};
+
 const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*Math.random())};
 
 /* ---------- 1. How small: every object at its true size, on a logarithmic zoom ---------- */
@@ -113,29 +117,53 @@ function whirl(X){const sc=X.scene;lights(sc,3.6);const R=1.45,G=new THREE.Group
       if(X.step===0){if(far&&!gr&&s<.07)X.done();X.pulse(V3(x*R,top+.42,-y*R))}else if(X.step===1){if(I>VX.Ith&&s>.22&&fr/pu>.8){hold+=dt;if(hold>1.2)X.done()}else hold=0}else if(on&&Math.abs(I-i0)>.8&&I>VX.Ith)X.done();
       if(on&&!X.snd.on){on=false;if(sp){sp.textContent=X.t.listen;sp.setAttribute("aria-pressed","false")}}}};return S}
 
-/* ---------- 5. Getting in step: metronomes on a board, whirls, then the visitor's own rhythm ---------- */
+/* ---------- 5. Getting in step: metronomes on a board, then two oscillators that feel each other, then the visitor's own rhythm ---------- */
+const ID=["#ffd84d","#ffa3c7"]; /* whirl 1, whirl 2 */
 function together(X){const sc=X.scene;lights(sc,4.6);const A=new THREE.Group(),B=new THREE.Group();sc.add(A,B);
   const n=5,bd=new THREE.Group(),dw=[-.03,.022,-.012,.034,.004];const pk=plank(5.6,.15,1.3);pk.position.y=.075;bd.add(pk);A.add(bd);const met=[];[0x9c4527,0x6f4630,0xd08a48,0x4d3830,0xb5602c].forEach((c,i)=>{const q=metronome(c,-dw[i]*3);q.g.position.set((i-2)*1.07,.15,0);bd.add(q.g);met.push({pv:q.pv,w:q.w,key:q.key,ph:0,w0:TAU*.86*(1+dw[i])})});
   const rl=[-1.6,1.6].map(x=>{const q=roller(.2,1.62);q.g.position.set(x,.2,0);A.add(q.g);return {...q,x}});
-  const m=16,D=[];for(let i=0;i<m;i++){const g=new THREE.Group(),v=vortex(.44,{arrows:0,rise:.7*.3,seg:56,rings:26,mono:1,th:.1,groove:.8});g.add(v.g);pillar(g,.44,-.1,.42,30);B.add(g);D.push({g,v,ph:Math.random()*TAU,d:gauss()*.1})}const dm=D.reduce((a,d)=>a+d.d,0)/m;D.forEach(d=>d.d=clamp(d.d-dm,-.17,.17));
-  let free=false,tf=0,lift=0,bx=0,hold=0,near=0,ns=0,sl=null,ga=null,sco=null,pw=0,tap=null,taps=[],Om=0,PH=0,drv=0,cnt=0;const col=new THREE.Color();
+  /* two whirls on their stacks. Angle of the core = phase; at phase 0 the core passes in front, at the small mark, and one ring leaves */
+  const S0=.48,W0=TAU*.55,DW=.14,FAR=4.5,NEAR=2.3,gd=()=>metal(0xf0c468,{metalness:.45,roughness:.34});
+  const D=[0,1].map(i=>{const h=new THREE.Group(),G=new THREE.Group(),v=vortex(1,{arrows:.2,rise:.32,seg:190,rings:90}),col=new THREE.Color(ID[i]);G.add(v.g);const b=-pillar(G,1,-.16,.5);G.position.y=b+.06;h.add(G);mesh(puck(1.1,.06,.02),gd(),h,[0,.03,0]);
+    const rg=mesh(new THREE.TorusGeometry(1.13,.045,14,120),new THREE.MeshBasicMaterial({color:col,toneMapped:false}),h,[0,.05,0],false);rg.rotation.x=Math.PI/2;
+    const ob=mesh(new THREE.RingGeometry(S0-.012,S0+.012,120),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false,toneMapped:false}),G,[0,.03,0],false);ob.rotation.x=-Math.PI/2;
+    const mk=mesh(new THREE.ConeGeometry(.085,.2,4),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),h,[0,.14,1.3],false);mk.rotation.x=-Math.PI/2;mk.scale.set(1,1,.45);
+    B.add(h);return {h,G,v,b,mk,ph:i*2.2+.6,f:300,lin:[col.r,col.g,col.b],w:W0*(i?1-DW:1+DW),q:[]}});
+  /* the field of each one reaches the other: small arrows on two arches, in the colour of the one that sends */
+  const NA=5,ag=new THREE.ConeGeometry(.085,.25,24);const ar=[0,1].map(i=>{const m=new THREE.InstancedMesh(ag,paint(new THREE.Color(ID[i]),{roughness:.4,emissive:new THREE.Color(ID[i]),emissiveIntensity:.35}),NA);m.frustumCulled=false;B.add(m);return m}),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),UP=V3(0,1,0),Tn=V3(0,0,0),Ps=V3(0,0,0),Sc=V3(1,1,1);
+  /* the conductor: an antenna that sends one ring for each tap */
+  const an=new THREE.Group();mesh(puck(.34,.1,.03,60),paint(X.col(.34),{roughness:.45}),an,[0,.05,0]);mesh(puck(.2,.07,.02,50),gd(),an,[0,.13,0]);mesh(new THREE.CylinderGeometry(.03,.05,1.25,20),metal(0xd9dee8),an,[0,.78,0]);for(let i=0;i<3;i++){const r=mesh(new THREE.TorusGeometry(.13-.022*i,.018,10,40),gd(),an,[0,.62+i*.24,0]);r.rotation.x=Math.PI/2}const tip=mesh(new THREE.SphereGeometry(.105,28,20),paint(0xffffff,{emissive:0xffffff,emissiveIntensity:.2}),an,[0,1.46,0]);B.add(an);
+  const air=waves(B,{n:22,seg:144,dim:clear(X,()=>S)});let call=[],clk=0,flash=0;
+  let free=false,tf=0,lift=0,bx=0,hold=0,near=0,ns=0,sl=null,ga=null,sco=null,duo=null,pw=0,tap=null,taps=[],Om=0,PH=0,cnt=0,late=false,gr=null;const col=new THREE.Color();
+  const dist=()=>X.step===2?2.95:mix(FAR,NEAR,ns);
   const S={view:{at:[0,.9,0],dir:[0,.32,1],rx:2.9,ry:1.15},
-    step(k){hold=0;A.visible=k===0;B.visible=k>0;if(k===0){free=false;met.forEach((q,i)=>q.ph=i*1.31+.4);S.view={at:[0,1.0,0],dir:[.16,.3,1],rx:2.95,ry:1.3}}else S.view={at:[0,.15,0],dir:[0,1,.8],rx:2.62,ry:2.1};if(k===1){near=0;D.forEach(d=>d.ph=Math.random()*TAU)}if(k===2){near=.62;taps=[];drv=0;cnt=0}},
-    ui(k){sl=ga=sco=tap=null;if(k===0){const b=X.btn(free?X.t.fix:X.t.roll,()=>{free=!free;hold=0;b.textContent=free?X.t.fix:X.t.roll;b.setAttribute("aria-pressed",String(free));if(!free)met.forEach((q,i)=>q.ph+=i*.9)},{on:free});ga=X.gauge(X.t.together)}
-      if(k===1){sl=X.slider({min:0,max:1,val:near,a:X.t.far,b:X.t.near,label:X.t.near,on:x=>{near=x}});ga=X.gauge(X.t.sig);sco=X.scope()}
-      if(k===2){tap=X.btn(X.t.tap,()=>{const t=performance.now()/1e3;if(taps.length&&t-taps[taps.length-1]>2.4)taps=[];taps.push(t);if(taps.length>6)taps.shift();cnt++;X.snd.blip(220,.12,.35,"sine");PH=0;if(taps.length>1)Om=TAU*(taps.length-1)/(t-taps[0]);if(!X.calm())tap.animate([{transform:"scale(.93)"},{transform:"none"}],{duration:180})},{cls:"tap",fast:true});sco=X.scope();X.row()}},
-    key(k){if(k===" "&&X.step===2&&tap){tap.dispatchEvent(new Event("pointerdown"));return true}return false},down(){return false},
+    step(k){hold=0;gr=null;A.visible=k===0;B.visible=k>0;D.forEach(d=>d.q=[]);call=[];if(k===0){free=false;met.forEach((q,i)=>q.ph=i*1.31+.4);S.view={at:[0,1.0,0],dir:[.16,.3,1],rx:2.95,ry:1.3}}if(k===1){near=ns=0;D[0].ph=.6;D[1].ph=3.4}if(k===2){taps=[];cnt=0;late=false;S.view={at:[0,.42,-.3],dir:[0,.95,1],rx:2.85,ry:2.05}}an.visible=k===2;ar.forEach(a=>a.visible=k===1);D.forEach(d=>d.mk.visible=k===2)},
+    ui(k){sl=ga=sco=duo=tap=null;if(k===0){const b=X.btn(free?X.t.fix:X.t.roll,()=>{free=!free;hold=0;b.textContent=free?X.t.fix:X.t.roll;b.setAttribute("aria-pressed",String(free));if(!free)met.forEach((q,i)=>q.ph+=i*.9)},{on:free});ga=X.gauge(X.t.together)}
+      if(k===1){sl=X.slider({min:0,max:1,val:near,a:X.t.far,b:X.t.near,label:X.t.near,on:x=>{near=x}});duo=X.duo(X.t.each,X.t.both,ID)}
+      if(k===2){tap=X.btn(X.t.tap,()=>{const t=performance.now()/1e3;if(taps.length&&t-taps[taps.length-1]>2.4)taps=[];taps.push(t);if(taps.length>6)taps.shift();cnt++;call.push(clk);flash=1;X.snd.blip(220,.12,.35,"sine");PH=0;if(taps.length>1)Om=TAU*(taps.length-1)/(t-taps[0]);if(!X.calm())tap.animate([{transform:"scale(.93)"},{transform:"none"}],{duration:180})},{cls:"tap",fast:true});sco=X.scope();X.row()}},
+    key(k){if(k===" "&&X.step===2&&tap){tap.dispatchEvent(new Event("pointerdown"));return true}return false},
+    down(e){if(X.step!==1)return false;const o=X.pick(e,D.map(d=>d.h)),h=o&&X.hit(e,.4);if(!h)return false;const i=o===D[0].h?0:1;gr={i,dx:D[i].h.position.x-h.x};return true},move(e){if(!gr)return;const h=X.hit(e,.4);if(!h)return;const d=2*(h.x+gr.dx)*(gr.i?1:-1);near=clamp((FAR-d)/(FAR-NEAR),0,1);if(sl)sl.set(near)},up(){gr=null},hover(e){return X.step===1&&!!X.pick(e,D.map(d=>d.h))},
     update(dt,t){if(X.step===0){let a=0,b=0;met.forEach(q=>{a+=Math.cos(q.ph);b+=Math.sin(q.ph)});a/=n;b/=n;const r=Math.hypot(a,b),ps=Math.atan2(b,a),K=free?Math.min(1.15,.12+tf*.16):0;tf=free?tf+dt:0;lift+=((free?1:0)-lift)*smooth(dt,5);met.forEach((q,i)=>{const o=Math.sign(Math.cos(q.ph));q.ph+=(q.w0+K*r*Math.sin(ps-q.ph))*dt;const s=Math.sin(q.ph);q.pv.rotation.z=.4*s;q.key.rotation.x-=dt*.35;q.w.color.copy(wheel(q.ph,.72,.16,col));if(Math.sign(Math.cos(q.ph))!==o)X.snd.blip(880+i*70,.04,.2,"square")});
         bx+=((free?.11*b:0)-bx)*smooth(dt,12);bd.position.set(bx,.4*lift,0);rl.forEach(q=>{q.g.visible=lift>.02;q.g.scale.setScalar(Math.max(.001,lift));q.g.position.set(q.x+bx*.5,.2*lift,0);q.q.rotation.z=-bx*2.5});if(ga)ga(clamp((r-.2)/.79,0,1),"");if(free&&r>.982){hold+=dt;if(hold>1.2)X.done()}else hold=0;return}
-      ns+=(near-ns)*smooth(dt,5);const k=X.step,w0=TAU*(k===2?1.15:.55),K=k===2?1.0:Math.max(0,ns-.12)*2.6;let a=0,b=0;D.forEach(d=>{a+=Math.cos(d.ph);b+=Math.sin(d.ph)});a/=m;b/=m;const r=Math.hypot(a,b),ps=Math.atan2(b,a);
-      const now=performance.now()/1e3,live=k===2&&taps.length>2&&now-taps[taps.length-1]<2.6;if(live)PH+=Om*dt;const F=live?5.2:0;let c=0;const sp=mix(1.26,.98,ns);D.forEach((d,i)=>{d.ph+=(w0*(1+d.d*(k===2?.5:1))+K*r*Math.sin(ps-d.ph)+F*Math.sin(PH-d.ph))*dt;c+=Math.cos(d.ph-PH);d.v.set(.46*Math.cos(d.ph),.46*Math.sin(d.ph));d.v.U.uPh.value=d.ph;d.g.position.set(((i%4)-1.5)*sp,.46,(Math.floor(i/4)-1.5)*sp)});
-      pw+=(r*r*m*m-pw)*smooth(dt,3);if(ga)ga(pw/256,"× "+Math.max(1,Math.round(pw)));if(sco)sco(a,dt);
-      if(k===1){if(ns>.3&&r>.955){hold+=dt;if(hold>1.2)X.done()}else hold=0}
-      if(k===2&&live&&taps.length>3){const far=Om/w0;if(far>1.85||far<.42){if(!ok2)X.say(far>1.5?X.t.fast:X.t.slow);hold=0}else if(c/m>.86&&cnt>4){hold+=dt;if(hold>1.3)X.done()}else hold=Math.max(0,hold-dt)}}};let ok2=false;return S}
+      const k=X.step;clk+=dt;ns+=(near-ns)*smooth(dt,6);const L=dist(),now=performance.now()/1e3,live=k===2&&taps.length>2&&now-taps[taps.length-1]<2.6;if(live)PH+=Om*dt;
+      /* pull between neighbours: falls with the cube of the distance, as the field of a magnet does. They lock when twice the pull exceeds the difference of their own rhythms */
+      const K=k===1?1.62*(NEAR/L)**3:.9,F=live?5.2:0,df=D[1].ph-D[0].ph,up=k===2?1.15/.55:1;
+      D.forEach((d,i)=>{const v=(k===2?mix(W0,d.w,.5)*up:d.w)+K*Math.sin(i?-df:df)+F*Math.sin(PH-d.ph),o=Math.floor(d.ph/TAU);d.ph+=v*dt;d.f+=(v/W0*300-d.f)*smooth(dt,2.6);if(Math.floor(d.ph/TAU)>o){d.q.push(clk);X.snd.blip(i?392:330,.09,.12,"sine")}
+        const a=d.ph-Math.PI/2;d.v.set(S0*Math.cos(a),S0*Math.sin(a));d.h.position.x=(i?1:-1)*L/2;d.v.U.uHot.value=.25});
+      if(k===1)S.view={at:[0,.38,0],dir:[0,.98,1],rx:L/2+1.42,ry:1.95};
+      const r=Math.abs(Math.cos(df/2)),a=Math.cos(D[0].ph),b=Math.cos(D[1].ph);pw+=(4*r*r-pw)*smooth(dt,3);
+      /* rings: yellow from the first, pink from the second. In step, they leave together and make one strong wave */
+      const R=[],join=k===1?clamp((r-.8)/.18,0,1):0;D.forEach((d,i)=>{d.q=d.q.filter(t0=>clk-t0<5.6);for(const t0 of d.q){const u=(clk-t0)*1.15;R.push({x:d.h.position.x,z:0,r:1.12+u,w:.09+.07*join,a:(k===2?.3:.62+.3*join)*Math.exp(-u*.34)*Math.min(1,u*6)*clamp((6.2-u)/2,0,1),c:d.lin})}});
+      if(k===2){call=call.filter(t0=>clk-t0<3.4);for(const t0 of call){const u=(clk-t0)*2.5;R.push({x:0,z:-1.75,r:.3+u,w:.17,a:.95*Math.exp(-u*.3)*clamp((8-u)/3,0,1)})}flash*=Math.exp(-dt*7);tip.material.emissiveIntensity=.2+1.6*flash;tip.scale.setScalar(1+.35*flash);an.position.set(0,0,-1.75);D.forEach(d=>d.mk.scale.set(1+.5*flash,1+.5*flash,.45))}
+      air.set(R);
+      if(k===1){const q=clamp(K/1.3,0,1),x0=L/2-.3,y0=D[0].G.position.y+.38,hh=.5+.17*L;ar.forEach((m,i)=>{const g=i?-1:1;for(let j=0;j<NA;j++){const u=(j+(clk*.34)%1)/NA;Ps.set(g*x0*(2*u-1),y0+hh*Math.sin(Math.PI*u)*(i?1:.62),i?-.42:.3);Tn.set(g*2*x0,hh*(i?1:.62)*Math.PI*Math.cos(Math.PI*u),0).normalize();Q.setFromUnitVectors(UP,Tn);M.compose(Ps,Q,Sc.setScalar(Math.max(.001,(.42+.72*q)*Math.min(1,u*7,(1-u)*7))));m.setMatrixAt(j,M)}m.instanceMatrix.needsUpdate=true});
+        const f=d=>Math.round(d.f/10)*10;D.forEach((d,i)=>X.tag("w"+i,`<b style="color:${ID[i]}">${i?X.t.w2:X.t.w1}</b><small>${f(d)} ${X.t.turns}</small>`,V3(d.h.position.x,0,1.2),8));if(duo)duo([a,b,a+b],dt,"× "+Math.max(0,Math.round(pw)));X.pulse(V3(L/2,D[1].G.position.y,.55));
+        if(2*K>D[0].w-D[1].w&&r>.93){hold+=dt;if(hold>1.6)X.done()}else hold=0}
+      if(k===2){if(sco)sco((a+b)/2,dt);X.tag("an",X.t.ant,V3(0,1.62,-1.75),-24);
+        if(live&&taps.length>3){const far=Om/(W0*up),c=(Math.cos(D[0].ph-PH)+Math.cos(D[1].ph-PH))/2;if(far>1.85||far<.42){if(!late)X.say(far>1.5?X.t.fast:X.t.slow);hold=0}else if(c>.86&&cnt>4){hold+=dt;if(hold>1.3){late=true;X.done()}}else hold=Math.max(0,hold-dt)}}}};return S}
 
 /* ---------- 6. Harvesting waves with a spin diode ---------- */
-function harvest(X){const sc=X.scene;lights(sc,4.2);const keep=new Set(sc.children);const U={t:{value:0},src:{value:new THREE.Vector2()},a:{value:1}};
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(26,18),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:U,vertexShader:"varying vec2 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}",fragmentShader:"varying vec2 p;uniform float t,a;uniform vec2 src;void main(){float d=length(p-src);float w=.5+.5*sin(d*9.-t*7.);w=smoothstep(.55,1.,w);float k=.62/(.5+d*.75)*smoothstep(.45,.8,d)*(1.-smoothstep(5.,9.,d));gl_FragColor=vec4(1.,1.,1.,w*k*a*smoothstep(-5.6,-3.,p.x));}"}));fl.rotation.x=-Math.PI/2;fl.position.y=.012;sc.add(fl);
+function harvest(X){const sc=X.scene;lights(sc,4.2);const keep=new Set(sc.children);const air=waves(sc,{n:15,seg:160,dim:clear(X,()=>S)});
   const wb=wifiBox(),box=wb.g,led=wb.led;box.rotation.y=.12;sc.add(box);
   /* the receiver: a small magnet free to swing on its stack, on a circuit board */
   const rx=board(),pq=new THREE.Group(),pb=pillar(pq,.34,0,.62),ty=.1075-pb;pq.position.y=ty;rx.add(pq);mesh(puck(.34,.1,.03),paint(0xffffff),rx,[0,ty+.055,0]);const pin=new THREE.Group();pin.position.y=ty+.2;const nd=mesh(arrowGeo(.82,.38,.08,.02),paint(0xffffff),pin);nd.position.y=.0;mesh(new THREE.CylinderGeometry(.02,.02,.12,14),metal(),rx,[0,ty+.15,0]);rx.add(pin);for(const q of [-1,1])rx.add(cable([[q*.27,ty+.1,0],[q*.4,ty+.2,0],[q*.52,ty-.08,0],[q*.56,.12,0]],.013,0xf0c55e,40));rx.position.set(.95,0,-.1);sc.add(rx);
@@ -153,7 +181,7 @@ function harvest(X){const sc=X.scene;lights(sc,4.2);const keep=new Set(sc.childr
     down(e){if(X.step!==2||!X.pick(e,[box]))return false;const h=X.hit(e,.2);gr=box.position.x-h.x},move(e){if(gr==null)return;const h=X.hit(e,.2);if(h){want=clamp((.8-(h.x+gr))/.92,1,4.2);if(sl)sl.set(-want)}},up(){gr=null},hover(e){return X.step===2&&!!X.pick(e,[box])},
     update(dt,t){if(X.step===1){tw+=dt*TAU*.5;am+=((sw?1:0)-am)*smooth(dt,2);const c=Math.cos(tw),th=Math.PI/2-1.42*am*c,op=(1+Math.cos(th))/2,v1=c*(.1+.9*op);fre.ar.rotation.z=-th;fre.m.color.copy(RED).lerp(BLUE,1-op);fre.m.emissive.copy(fre.m.color);wa.rotation.z=c<0?Math.PI:0;wa.scale.setScalar(Math.max(.02,Math.abs(c)));
         for(let i=0;i<NE;i++){const q=EL[i];q[0]+=3.1*v1*dt;if(q[0]>2.15)q[0]-=4.3;if(q[0]<-2.15)q[0]+=4.3;M.makeScale(i?1:.001,i?1:.001,i?1:.001);M.setPosition(q[0],1.1+q[1],q[2]);em.setMatrixAt(i,M)}em.instanceMatrix.needsUpdate=true;hero.position.set(EL[0][0],1.1,.3);hero.scale.setScalar(clamp((2.15-Math.abs(EL[0][0]))/.2,.05,1));net+=(v1-net)*smooth(dt,.42);const g=clamp((net-.02)/.17,0,1)*am;lit(g,dt);if(ga)ga(g,"");if(sw&&g>.6){hold+=dt;if(hold>1.2)X.done()}else hold=0;X.tag("w",X.t.wave,V3(0,2.78,0),-14);return}
-      X.tag("w",null);d+=(want-d)*smooth(dt,8);box.position.set(PX(d),0,-.1);U.src.value.set(box.position.x,-.1);U.t.value=t;led.forEach((l,i)=>l.color.setHex(i===0||Math.sin(t*(7+i*2.3)+i*2.1)>.1?0x5cf09c:0x9fb0a6));const amp=line(f)*clamp(1.5/Math.sqrt(d),.45,1);A+=(amp-A)*smooth(dt,2.6);ph+=dt*7*Math.sqrt(f/F0);pin.rotation.y=Math.PI/2+1.05*A*Math.sin(ph)+.012*Math.sin(t*3);pin.rotation.z=.2*A*Math.cos(ph);nd.material.color.copy(wheel(pin.rotation.y,.78,.05+.12*A));const p=P();if(ga)ga(Math.sqrt(p/9.9),uw(p));lcd(p>=2);
+      X.tag("w",null);d+=(want-d)*smooth(dt,8);box.position.set(PX(d),0,-.1);{const L=[],g=.7,u=(t*.78)%g;for(let i=0;i<14;i++){const r=.3+u+i*g;L.push({x:box.position.x,z:-.1,r,w:.17,a:Math.min(.85,1/(.6+.5*r))*sst(.35,.9,r)*(1-sst(6,9.6,r))})}air.set(L)}led.forEach((l,i)=>l.color.setHex(i===0||Math.sin(t*(7+i*2.3)+i*2.1)>.1?0x5cf09c:0x9fb0a6));const amp=line(f)*clamp(1.5/Math.sqrt(d),.45,1);A+=(amp-A)*smooth(dt,2.6);ph+=dt*7*Math.sqrt(f/F0);pin.rotation.y=Math.PI/2+1.05*A*Math.sin(ph)+.012*Math.sin(t*3);pin.rotation.z=.2*A*Math.cos(ph);nd.material.color.copy(wheel(pin.rotation.y,.78,.05+.12*A));const p=P();if(ga)ga(Math.sqrt(p/9.9),uw(p));lcd(p>=2);
       if(X.step===0){if(A>.72&&line(f)>.8){hold+=dt;if(hold>.8)X.done()}else hold=0}else if(p>=2){hold+=dt;if(hold>.4)X.done()}else hold=0;
       X.tag("b",X.t.box,V3(box.position.x,0,.55),10);X.tag("r",X.t.rec,V3(.95,0,.86),6);X.tag("t",X.t.thermo,V3(2.95,1.42,0),-6);if(X.step===2)X.pulse(V3(box.position.x,.3,.1))}};return S}
 

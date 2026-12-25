@@ -1,8 +1,8 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=5";
-import {FR,EN} from "./texts.js?v=5";
-import {ST} from "./stations.js?v=5";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=6";
+import {FR,EN} from "./texts.js?v=6";
+import {ST} from "./stations.js?v=6";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
@@ -14,7 +14,7 @@ const HOME={hue:262};
 let cur=-1,step=0,ok=[],S=null;
 const cv=$("#cv"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"});
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1;R.setClearColor(0,0);
-const ENV=studio(R);let W=0,H=0,land=true,qual=1;
+let ENV=studio(R);let W=0,H=0,land=true,qual=1;
 const cam=new THREE.PerspectiveCamera(28,1,.1,80),C={at:new THREE.Vector3(),dir:new THREE.Vector3(0,.5,1).normalize(),rx:1,ry:1,ox:0,oy:0,snap:true},Ct={at:new THREE.Vector3(),dir:new THREE.Vector3(),rx:1,ry:1,ox:0,oy:0};
 function size(){const f=window.FIT;W=innerWidth;H=f&&f.on?f.H:innerHeight;land=W>H;const pr=Math.min(devicePixelRatio||1,2,Math.sqrt(4.4e6/(W*H)))*qual;R.setPixelRatio(pr);R.setSize(W,H,false);X.land=land;C.snap=true;fit(true)}
 /* where the picture sits: right of the words on a wide screen, above them on an upright one */
@@ -48,6 +48,10 @@ const X={R,cam,snd,land:true,calm:()=>calm.matches,THREE,scene:null,get t(){retu
   /* several bars that share one scale, each with its colour */
   bars(L){const d=document.createElement("div");d.className="bars";d.innerHTML=L.map(([l,c])=>`<span>${l}</span><i><b style="background:${c}"></b></i>`).join("");$("#ctl").appendChild(d);const b=[...d.querySelectorAll("b")];return v=>v.forEach((k,i)=>{b[i].style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`})},
   scope(){const c=document.createElement("canvas");c.className="scope";$("#ctl").appendChild(c);const x=c.getContext("2d"),b=[];return (v,dt)=>{const w=c.clientWidth,h=c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}b.push([v,dt]);let s=0,n=b.length;for(let i=n-1;i>=0;i--){s+=b[i][1];if(s>7){b.splice(0,i);break}}x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=2;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.strokeStyle="#fff";x.lineWidth=3.5;x.lineJoin=x.lineCap="round";x.beginPath();let t=0;for(let i=b.length-1;i>=0;i--){const px=w-3-t/7*w,py=h/2-b[i][0]*(h/2-4);i===b.length-1?x.moveTo(px,py):x.lineTo(px,py);t+=b[i][1]}x.stroke()}},
+  /* two signals drawn over each other, and below them their sum at the same scale */
+  duo(l1,l2,cl){const d=document.createElement("div");d.className="duo";d.innerHTML=`<span>${l1}</span><canvas></canvas><span>${l2}<b></b></span>`;$("#ctl").appendChild(d);const c=$("canvas",d),x=c.getContext("2d"),B=[],nb=$("b",d);return (v,dt,txt)=>{if(nb.textContent!==txt)nb.textContent=txt;const w=c.clientWidth,h=c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*q)||c.height!==Math.round(h*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}B.push([v,dt]);let s=0;for(let i=B.length-1;i>=0;i--){s+=B[i][1];if(s>9){B.splice(0,i);break}}
+    x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);x.lineJoin=x.lineCap="round";const g=8,u=(h-g)/6-1.3,Y=[u+2,u+2,h-2*u-2];x.strokeStyle="rgba(255,255,255,.28)";x.lineWidth=1.5;for(const y of [Y[0],Y[2]]){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}
+    [[2,"#fff",4],[0,cl[0],3],[1,cl[1],3]].forEach(([n,k,lw])=>{x.strokeStyle=k;x.lineWidth=lw;x.beginPath();let t=0;for(let i=B.length-1;i>=0;i--){const px=w-3-t/9*w,py=Y[n]-B[i][0][n]*u;i===B.length-1?x.moveTo(px,py):x.lineTo(px,py);t+=B[i][1]}x.stroke()})}},
   row(){const c=$("#ctl"),d=document.createElement("div"),b=c.lastElementChild,a=b.previousElementSibling;d.className="row";d.append(a,b);c.appendChild(d)}, /* the last two controls side by side */
   html(h){const d=document.createElement("div");d.innerHTML=h;$("#ctl").appendChild(d.firstElementChild);return $("#ctl").lastElementChild},
   say(h){const p=$("#txt");if(p._h===h)return;p._h=h;p.innerHTML=h;if(!calm.matches)p.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:320,easing:"ease-out"})},
@@ -103,7 +107,10 @@ function frame(t,one){if(!one)requestAnimationFrame(frame);if(document.hidden)re
   if(!one&&el<.3){seen++;if(el>.03)slow++;if(seen===90){if(slow>60&&qual>.75){qual*=.88;size()}seen=slow=0}}
   camera(dt);S.update(dt,clock);const p=$("#pulse");if(ok[step])pulseAt=null;if(pulseAt){const [x,y]=proj(pulseAt);p.style.transform=`translate(${x}px,${y}px)`}if(p.hidden===!!pulseAt)p.hidden=!pulseAt;R.render(X.scene,cam);
   if(BORNE&&cur>=0&&t-idle>90e3){if($("#more").open)$("#more").close();snd.set(false);T=FR;nav(-1)}}
-addEventListener("resize",size);addEventListener("fit",size);if(!document.documentElement.requestFullscreen)$("#bFull").hidden=true;
+addEventListener("resize",size);addEventListener("fit",size);
+/* the graphics card can restart under the page (screen switched off, remote desktop): lighting and pictures are made again, the visitor stays at the same step */
+cv.addEventListener("webglcontextrestored",()=>{const k=step,o=ok,i=cur;ENV=studio(R);build(i);if(i>=0){ok=o;setStep(k)}});
+if(!document.documentElement.requestFullscreen)$("#bFull").hidden=true;
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit(true));
 size();{const n=parseInt(location.hash.slice(1),10);build(n>=1&&n<=ST.length?n-1:-1)}snd.set(false);requestAnimationFrame(frame);
 if("serviceWorker" in navigator&&location.hostname==="stnolaf.cloud")addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").then(()=>navigator.serviceWorker.ready).then(()=>caches.open("hub-page-1")).then(c=>c.addAll([location.origin+location.pathname,...performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(location.origin+location.pathname))])).catch(()=>{})); /* the whole exhibit is kept, so it also starts without a connection */
