@@ -1,8 +1,8 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=3";
-import {FR,EN} from "./texts.js?v=3";
-import {ST} from "./stations.js?v=3";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=4";
+import {FR,EN} from "./texts.js?v=4";
+import {ST} from "./stations.js?v=4";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
@@ -100,7 +100,7 @@ addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||$("#more").ope
 /* ---------- clock ---------- */
 let last=0,clock=0,slow=0,seen=0;
 function frame(t,one){if(!one)requestAnimationFrame(frame);if(document.hidden)return;const el=(t-last)/1e3,dt=clamp(el,.001,.05);last=t;clock+=dt;if(!S)return;
-  if(!one&&el<.3){seen++;if(el>.03)slow++;if(seen===90){if(slow>55&&qual>.55){qual*=.8;size()}seen=slow=0}}
+  if(!one&&el<.3){seen++;if(el>.03)slow++;if(seen===90){if(slow>60&&qual>.75){qual*=.88;size()}seen=slow=0}}
   camera(dt);S.update(dt,clock);const p=$("#pulse");if(ok[step])pulseAt=null;if(pulseAt){const [x,y]=proj(pulseAt);p.style.transform=`translate(${x}px,${y}px)`}if(p.hidden===!!pulseAt)p.hidden=!pulseAt;R.render(X.scene,cam);
   if(BORNE&&cur>=0&&t-idle>90e3){if($("#more").open)$("#more").close();snd.set(false);T=FR;nav(-1)}}
 addEventListener("resize",size);if(!document.documentElement.requestFullscreen)$("#bFull").hidden=true;
