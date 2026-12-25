@@ -15,6 +15,9 @@ export function lights(sc,span=3.2,sh=.26){sc.add(new THREE.HemisphereLight(0xff
 export const paint=(c,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.42,metalness:0,clearcoat:.6,clearcoatRoughness:.3,envMapIntensity:.6},o));
 export const metal=(c=0xd9dee8,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.28,metalness:.92,envMapIntensity:1.1},o));
 export const mesh=(g,m,par,p,cast=true)=>{const x=new THREE.Mesh(g,m);if(p)x.position.set(...p);x.castShadow=cast;x.receiveShadow=true;if(par)par.add(x);return x};
+/* for anything that gives light: added to the objects, and opaque enough to show on the page behind the picture. Plain additive blending leaves colour without
+   opacity there, which Edge on the lab PC drops: glows were missing. */
+export const GLOW={blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,transparent:true,depthWrite:false};
 /* cylinder with rounded edges, centred */
 export function puck(R,h,b=Math.min(.05,h*.42),n=96){const p=[[0,-h/2]];for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;p.push([R-b+b*Math.sin(a),-h/2+b-b*Math.cos(a)])}for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;p.push([R-b+b*Math.cos(a),h/2-b+b*Math.sin(a)])}p.push([0,h/2]);return new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),n)}
 export function rbox(w,h,d,b=.05){const s=new THREE.Shape(),x=w/2-b,y=h/2-b;s.moveTo(-x,-y);s.lineTo(x,-y);s.lineTo(x,y);s.lineTo(-x,y);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:5,curveSegments:1});g.translate(0,0,-(d-2*b)/2);g.computeVertexNormals();return g}
