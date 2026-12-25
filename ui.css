@@ -91,3 +91,7 @@ body.sheeton .toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:no-preference){#mini{transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}#sheet.anim{transition:height .28s cubic-bezier(.2,.85,.2,1)}#hc{animation:fxpop .12s ease-out}#netp{animation:fxpop .2s ease-out}}
 html.noel .sbtn:hover{border-color:#8aa3bd}
 @media print{#mini,#sheet,#hc,.sfw,.sbtn{display:none!important}}
+
+/* home-screen app on a phone: keep the page title clear of the status bar; 3D views in a page let a vertical swipe scroll the page */
+body>header{padding-top:env(safe-area-inset-top,0px)}
+@media (pointer:coarse){.stkcv,.d3cv{touch-action:pan-y}}
