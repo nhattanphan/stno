@@ -1,13 +1,13 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
-   ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 7, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=1";
-import {FR,EN} from "./texts.js?v=1";
-import {ST} from "./stations.js?v=1";
+   ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=2";
+import {FR,EN} from "./texts.js?v=2";
+import {ST} from "./stations.js?v=2";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
 /* hue (degrees), lightness and strength of the colour of each station */
-const HUE=[[258,.42,.15],[305,.42,.14],[158,.42,.085],[352,.44,.15],[70,.5,.105],[212,.43,.085],[35,.49,.135]];
+const HUE=[[258,.42,.15],[305,.42,.14],[158,.42,.085],[352,.44,.15],[212,.44,.088],[35,.49,.135]];
 const HOME={hue:262};
 
 /* ---------- drawing surface ---------- */
@@ -45,7 +45,10 @@ const X={R,cam,snd,land:true,calm:()=>calm.matches,THREE,scene:null,get t(){retu
     i.addEventListener("input",()=>{show();o.on(+i.value)});i.addEventListener("change",()=>o.end&&o.end(+i.value));$("#ctl").appendChild(d);return {el:d,get v(){return +i.value},set(x){if(document.activeElement===i&&i.matches(":active"))return;i.value=x;show()},show}},
   btn(l,fn,o={}){const b=document.createElement("button");b.type="button";b.className="big "+(o.cls||"");b.textContent=l;if(o.on!=null)b.setAttribute("aria-pressed",String(o.on));b.addEventListener(o.fast?"pointerdown":"click",fn);if(o.fast)b.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();fn(e)}});$("#ctl").appendChild(b);return b},
   gauge(l){const d=document.createElement("div");d.className="gauge";d.innerHTML=`<span>${l}</span><i><b></b></i><span></span>`;$("#ctl").appendChild(d);const b=$("b",d),t=d.lastChild;return (k,x="")=>{b.style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`;if(t.textContent!==x)t.textContent=x}},
+  /* several bars that share one scale, each with its colour */
+  bars(L){const d=document.createElement("div");d.className="bars";d.innerHTML=L.map(([l,c])=>`<span>${l}</span><i><b style="background:${c}"></b></i>`).join("");$("#ctl").appendChild(d);const b=[...d.querySelectorAll("b")];return v=>v.forEach((k,i)=>{b[i].style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`})},
   scope(){const c=document.createElement("canvas");c.className="scope";$("#ctl").appendChild(c);const x=c.getContext("2d"),b=[];return (v,dt)=>{const w=c.clientWidth,h=c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}b.push([v,dt]);let s=0,n=b.length;for(let i=n-1;i>=0;i--){s+=b[i][1];if(s>7){b.splice(0,i);break}}x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=2;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.strokeStyle="#fff";x.lineWidth=3.5;x.lineJoin=x.lineCap="round";x.beginPath();let t=0;for(let i=b.length-1;i>=0;i--){const px=w-3-t/7*w,py=h/2-b[i][0]*(h/2-4);i===b.length-1?x.moveTo(px,py):x.lineTo(px,py);t+=b[i][1]}x.stroke()}},
+  row(){const c=$("#ctl"),d=document.createElement("div"),b=c.lastElementChild,a=b.previousElementSibling;d.className="row";d.append(a,b);c.appendChild(d)}, /* the last two controls side by side */
   html(h){const d=document.createElement("div");d.innerHTML=h;$("#ctl").appendChild(d.firstElementChild);return $("#ctl").lastElementChild},
   say(h){const p=$("#txt");if(p._h===h)return;p._h=h;p.innerHTML=h;if(!calm.matches)p.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:320,easing:"ease-out"})},
   done(){if(ok[step])return;ok[step]=true;snd.chime();X.say(X.t.s[step].d);bar();fit()}};
@@ -91,7 +94,7 @@ for(const ev of ["pointerup","pointercancel"])cv.addEventListener(ev,e=>{pts.del
 cv.addEventListener("wheel",e=>{if(cur>=0&&S.zoom){e.preventDefault();wake();S.zoom(Math.exp(-e.deltaY*.0016))}},{passive:false});
 for(const ev of ["pointerdown","keydown","input"])addEventListener(ev,wake,{capture:true,passive:true});if(BORNE)addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||$("#more").open)return;const inp=e.target.matches&&e.target.matches("input"),k=e.key;
-  if(/^[1-7]$/.test(k)){nav(+k-1);return}if(k==="h"||k==="H"||(k==="Escape"&&cur>=0&&!document.fullscreenElement)){nav(-1);return}if(k==="f"||k==="F"){$("#bFull").click();return}if(k==="t"||k==="T"){document.body.classList.toggle("notext");return}if(cur<0)return;
+  if(/^[1-6]$/.test(k)){nav(+k-1);return}if(k==="h"||k==="H"||(k==="Escape"&&cur>=0&&!document.fullscreenElement)){nav(-1);return}if(k==="f"||k==="F"){$("#bFull").click();return}if(k==="t"||k==="T"){document.body.classList.toggle("notext");return}if(cur<0)return;
   if(e.target===cv&&S.key&&/^Arrow| $/.test(k)){if(S.key(k)){e.preventDefault();touched=true;pulseAt=null;return}}if(!inp&&(k==="ArrowRight"||k==="PageDown")){e.preventDefault();next()}else if(!inp&&(k==="ArrowLeft"||k==="PageUp")){e.preventDefault();if(step>0)setStep(step-1);else nav(cur-1)}});
 
 /* ---------- clock ---------- */
