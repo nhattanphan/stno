@@ -35,7 +35,7 @@ header .sfw{display:none}
 .dpanel>.rhm{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}.dpanel>.rhm b{color:var(--ink)}
 .dby{margin:-4px 0 0;font-size:12.5px}.dform{border-top:0;padding-top:0}.dmore summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.dmore dl{margin-top:6px}
 .dxtab tbody tr.on{background:#eaf2fc}
-@media (min-width:901px){.dside{max-height:calc(100vh - 92px);overflow:auto;overscroll-behavior:contain;border-radius:12px;scrollbar-width:thin}
+@media (min-width:901px){.dside{max-height:calc(100vh - 92px - var(--drift,0px));overflow:auto;overscroll-behavior:contain;border-radius:12px;scrollbar-width:thin}
  .dmap.hasub{width:100%;max-width:980px}.dmap.hasub .dv{min-height:34px}}
 .dv{touch-action:manipulation}
 
