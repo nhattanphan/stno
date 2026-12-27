@@ -1,8 +1,8 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=14";
-import {FR,EN} from "./texts.js?v=14";
-import {ST} from "./stations.js?v=14";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=15";
+import {FR,EN} from "./texts.js?v=15";
+import {ST} from "./stations.js?v=15";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 /* a way back to the hub, only for someone who came from it or uses the home-screen app; visitors never see it */
 const HUB=(()=>{if(BORNE)return null;let r=null;try{const u=new URL(document.referrer);if(u.origin===location.origin&&!u.pathname.includes("/decouverte"))r=u.pathname}catch(e){}return r||(navigator.standalone||matchMedia("(display-mode:standalone)").matches?"../":null)})();if(HUB)$("#bHub").href=HUB;
