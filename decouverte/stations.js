@@ -1,7 +1,7 @@
 /* The six experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=11";
-import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo,current} from "./props.js?v=11";
-import {hand} from "./hand.js?v=11";
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=12";
+import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo,current} from "./props.js?v=12";
+import {hand} from "./hand.js?v=12";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */
@@ -131,7 +131,7 @@ const ID=["#ffd84d","#ffa3c7"]; /* whirl 1, whirl 2 */
 function together(X){const sc=X.scene;lights(sc,4.6);const A=new THREE.Group(),B=new THREE.Group();sc.add(A,B);
   const n=5,bd=new THREE.Group(),dw=[-.03,.022,-.012,.034,.004];const pk=plank(5.6,.15,1.3);pk.position.y=.075;bd.add(pk);A.add(bd);const met=[];[0x9c4527,0x6f4630,0xd08a48,0x4d3830,0xb5602c].forEach((c,i)=>{const q=metronome(c,-dw[i]*3);q.g.position.set((i-2)*1.07,.15,0);bd.add(q.g);met.push({g:q.g,pv:q.pv,w:q.w,key:q.key,wy:q.wy,ph:0,A:.4,w0:TAU*.86*(1+dw[i])})});
   /* the visitor's hand: takes a pendulum by the end of its rod, or brushes along all five from right to left. ROD = length from the pivot to the fingers */
-  const me=hand(),ROD=1.2,Pt=V3(0,0,0),Q2=V3(0,0,0);sc.add(me.g);let gm=null,go=0,gk=0,sw=-1,swi=0,dem=0,da=0,da1=0,mv=0;const At=V3(0,0,0);const tipAt=q=>q.pv.localToWorld(Pt.set(0,ROD,.004));
+  /* made ready beforehand, so that nothing stalls when it first appears */const me=hand(h=>{h.show(true);const R=X.R;h.g.traverse(m=>{if(m.isMesh)for(const k of ["map","normalMap","roughnessMap"])if(m.material[k])R.initTexture(m.material[k])});R.compile(sc,X.cam);h.show(false)}),ROD=1.2,Pt=V3(0,0,0),Q2=V3(0,0,0);sc.add(me.g);let gm=null,go=0,gk=0,sw=-1,swi=0,dem=0,da=0,da1=0,mv=0;const At=V3(0,0,0);const tipAt=q=>q.pv.localToWorld(Pt.set(0,ROD,.004));
   const pend=(q,e)=>{const o=q.pv.getWorldPosition(Q2),r=X.ray(e).ray,k=(o.z+.2-r.origin.z)/r.direction.z,dx=r.origin.x+k*r.direction.x-o.x,dy=Math.max(.12,r.origin.y+k*r.direction.y-o.y);return clamp(-Math.atan2(dx,dy),-.62,.62)};
   /* let go at angle a with speed v: the swing goes on from there, wider or smaller, and comes back to its usual width */
   const free1=(q,a,v)=>{const u=clamp(v/q.w0,-.5,.5);q.ph=Math.atan2(a,u);q.A=clamp(Math.hypot(a,u),.07,.62)};

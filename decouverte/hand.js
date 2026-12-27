@@ -1,6 +1,6 @@
 /* The visitor's hand on the pendulums. The shape (main.bin) is the generic hand of the WebXR Input Profiles (MIT licence, see main.LICENCE.txt), made finer; the skin, nails,
    creases, veins and relief (peau*.webp) are painted for this page. In the files one unit is one metre. Axes of the hand: fingers +y, back of the hand +z, thumb -x. */
-import {THREE,clamp,mix,mesh} from "./kit.js?v=11";
+import {THREE,clamp,mix,mesh} from "./kit.js?v=12";
 const V=(...a)=>new THREE.Vector3(...a),DEG=Math.PI/180,PAR=[-1,0,1,2,3,0,5,6,7,8,0,10,11,12,13,0,15,16,17,18,0,20,21,22,23],F="?v=1";
 let files=null;const load=()=>files||(files=Promise.all([fetch("main.bin"+F).then(r=>{if(!r.ok)throw Error("main.bin "+r.status);return r.arrayBuffer()}),...["peau","peau_n","peau_r"].map(n=>new THREE.TextureLoader().loadAsync(n+".webp"+F))]).catch(e=>{files=null;throw e}));
 /* angles in degrees: t = thumb [base, middle, tip, spread, turn]; i m a p = the four fingers [knuckle, middle, tip, spread] */
@@ -18,9 +18,9 @@ const sleeve=(L=1.35)=>{const nr=190,ns=84,P=[],U=[],I=[],r0=(s)=>mix(.0400,.054
   const li=new THREE.LatheGeometry([[.0408,0],[.0402,.0012],[.0388,.0008],[.0382,-.004],[.037,-.05]].map(q=>new THREE.Vector2(...q)),ns);li.scale(1.06,1,.86);return [g,li]};
 const mixPose=(a,b,k)=>{const o={};for(const q in a)o[q]=a[q].map((v,n)=>v+(b[q][n]-v)*k);return o};
 
-export function hand(){const G=new THREE.Group(),body=new THREE.Group();G.add(body);G.visible=false;let pose=null;const st={ready:false,g:G,
+export function hand(then){const G=new THREE.Group(),body=new THREE.Group();G.add(body);G.visible=false;let pose=null;const st={ready:false,g:G,
   /* pinch: fingers close on the point pt; tilt = lean of the rod, k = 0 open .. 1 closed, the arm comes from the right, a little above and in front */
-  take(pt,tilt,k,sc=6){if(!pose)return;pose(mixPose(POSE.open,POSE.pinch,k));B.copy(X1).applyAxisAngle(Y1,-ARM.yaw).applyAxisAngle(Z1,ARM.rise+tilt*.45).negate();/* from thumb to finger: to the left */D.set(0,-1,0).applyAxisAngle(Z1,tilt*.45);fit(PADS,TIPS,B,D);set(pt,PIN,sc)},
+  take(pt,tilt,k,sc=6){if(!pose)return;pose(mixPose(POSE.open,POSE.pinch,k));B.copy(X1).applyAxisAngle(Y1,-ARM.yaw).applyAxisAngle(Z1,ARM.rise+tilt*(tilt>0?.12:.42)).negate();/* from thumb to finger: to the left */D.set(0,-1,0).applyAxisAngle(Z1,tilt*.35);fit(PADS,TIPS,B,D);set(pt,PIN,sc)},
   /* a loose hand that brushes from right to left: pt is where the fingertips are */
   brush(pt,w,sc=6){if(!pose)return;const q=POSE.brush,s=Math.sin(w)*3;pose({t:q.t,i:q.i.map((v,n)=>n<3?v+s:v),m:q.m.map((v,n)=>n<3?v+s*.6:v),a:q.a.map((v,n)=>n<3?v-s*.4:v),p:q.p});B.set(-1,-.12,-.42).normalize();D.set(-.1,-1,-.12);fit(Y1,ZM,B,D);tip(14,Tp);body.updateMatrixWorld(true);set(pt,Tp,sc)},
 show(v){G.visible=!!pose&&v}};
@@ -43,5 +43,5 @@ show(v){G.visible=!!pose&&v}};
     pose=o=>{for(const k in C)C[k].forEach((b,n)=>{q1.setFromAxisAngle(ax[b],-o[k][n]*DEG);if(!n)q1.premultiply(q2.setFromAxisAngle(up[b],o[k][3]*DEG));bones[b].quaternion.copy(q1)});[1,2,3].forEach((b,n)=>{q1.setFromAxisAngle(ax[b],-o.t[n]*DEG);if(!n)q1.premultiply(q2.setFromAxisAngle(up[b],o.t[3]*DEG)).premultiply(q2.setFromAxisAngle(dir,o.t[4]*DEG));bones[b].quaternion.copy(q1)})};
     /* place of a joint, in the axes of the hand */
     tip=(b,v)=>{v.set(0,0,0);for(let i=b;i>=0;i=PAR[i])v.applyQuaternion(bones[i].quaternion).add(bones[i].position);v.applyQuaternion(inn.quaternion).add(inn.position)};
-    st.ready=true}).catch(e=>console.warn("hand:",e.message));
+    st.ready=true;if(then)then(st)}).catch(e=>console.warn("hand:",e.message));
   return st}
