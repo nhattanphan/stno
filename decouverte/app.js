@@ -1,8 +1,8 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=10";
-import {FR,EN} from "./texts.js?v=10";
-import {ST} from "./stations.js?v=10";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=11";
+import {FR,EN} from "./texts.js?v=11";
+import {ST} from "./stations.js?v=11";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
@@ -32,7 +32,6 @@ const snd={on:false,ctx:null,ready(){if(!this.ctx){const A=window.AudioContext||
     this.o.frequency.setTargetAtTime(f,t,.03);this.o2.frequency.setTargetAtTime(2*f,t,.03);this.g.gain.setTargetAtTime(g,t,.04)}};
 
 /* ---------- what a station can ask for ---------- */
-const HAND=c=>`<svg class="hd" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21c-1.600-1.500-3.900-5.200-4.800-7.300-.5-1.300 1.200-2.200 2.100-1.200L6.500 15V5.300c0-1.700 2.300-1.700 2.400 0l.3 5V3.200c0-1.800 2.500-1.800 2.600 0l.2 7 .4-6.200c.1-1.700 2.500-1.600 2.500.1l-.1 6.800.7-4.600c.3-1.500 2.400-1.200 2.300.3-.1 4.400-.4 8.600-1.600 11.500-.5 1.200-1 2.100-1.700 2.900z" fill="${c}" stroke="#fff" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
 const tags=new Map(),V=new THREE.Vector3(),ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let pulseAt=null,touched=false;
 const proj=v=>{V.copy(v).project(cam);return [(V.x+1)/2*W,(1-V.y)/2*H]};
 const X={R,cam,snd,land:true,calm:()=>calm.matches,THREE,scene:null,get t(){return T.st[cur]},get T(){return T},get step(){return step},
@@ -48,7 +47,7 @@ const X={R,cam,snd,land:true,calm:()=>calm.matches,THREE,scene:null,get t(){retu
   /* mark (0 to 1): the level to reach; the bar turns green above it */
   gauge(l,mark){const d=document.createElement("div");d.className="gauge";d.innerHTML=`<span>${l}</span><i><b></b>${mark?`<u style="left:${(mark*100).toFixed(1)}%"></u>`:""}</i><span></span>`;$("#ctl").appendChild(d);const b=$("b",d),t=d.lastChild;return (k,x="",full=false)=>{b.style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`;d.classList.toggle("full",!!full);if(t.textContent!==x)t.textContent=x}},
   /* several bars that share one scale, each with its colour */
-  bars(L){const d=document.createElement("div");d.className="bars";d.innerHTML=L.map(([l,c,h])=>`<span>${h?HAND(c):""}${l}</span><i><b style="background:${c}"></b></i>`).join("");$("#ctl").appendChild(d);const b=[...d.querySelectorAll("b")];return v=>v.forEach((k,i)=>{b[i].style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`})},
+  bars(L){const d=document.createElement("div");d.className="bars";d.innerHTML=L.map(([l,c])=>`<span>${l}</span><i><b style="background:${c}"></b></i>`).join("");$("#ctl").appendChild(d);const b=[...d.querySelectorAll("b")];return v=>v.forEach((k,i)=>{b[i].style.transform=`scaleX(${clamp(k,0,1).toFixed(3)})`})},
   scope(){const c=document.createElement("canvas");c.className="scope";$("#ctl").appendChild(c);const x=c.getContext("2d"),b=[];return (v,dt)=>{const w=c.clientWidth,h=c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}b.push([v,dt]);let s=0,n=b.length;for(let i=n-1;i>=0;i--){s+=b[i][1];if(s>7){b.splice(0,i);break}}x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=2;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.strokeStyle="#fff";x.lineWidth=3.5;x.lineJoin=x.lineCap="round";x.beginPath();let t=0;for(let i=b.length-1;i>=0;i--){const px=w-3-t/7*w,py=h/2-b[i][0]*(h/2-4);i===b.length-1?x.moveTo(px,py):x.lineTo(px,py);t+=b[i][1]}x.stroke()}},
   /* two signals drawn over each other, and below them their sum at the same scale */
   duo(l1,l2,cl){const d=document.createElement("div");d.className="duo";d.innerHTML=`<span>${l1}</span><canvas></canvas><span>${l2}<b></b></span>`;$("#ctl").appendChild(d);const c=$("canvas",d),x=c.getContext("2d"),B=[],nb=$("b",d);return (v,dt,txt)=>{if(nb.textContent!==txt)nb.textContent=txt;const w=c.clientWidth,h=c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*q)||c.height!==Math.round(h*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}B.push([v,dt]);let s=0;for(let i=B.length-1;i>=0;i--){s+=B[i][1];if(s>9){B.splice(0,i);break}}
