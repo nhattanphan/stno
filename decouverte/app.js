@@ -1,15 +1,15 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=16";
-import {FR,EN} from "./texts.js?v=16";
-import {ST} from "./stations.js?v=16";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=17";
+import {FR,EN} from "./texts.js?v=17";
+import {ST} from "./stations.js?v=17";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 /* a way back to the hub, only for someone who came from it or uses the home-screen app; visitors never see it */
 const HUB=(()=>{if(BORNE)return null;let r=null;try{const u=new URL(document.referrer);if(u.origin===location.origin&&!u.pathname.includes("/decouverte"))r=u.pathname}catch(e){}return r||(navigator.standalone||matchMedia("(display-mode:standalone)").matches?"../":null)})();if(HUB)$("#bHub").href=HUB;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
 /* hue (degrees), lightness and strength of the colour of each station */
-const HUE=[[258,.42,.15],[305,.42,.14],[158,.42,.085],[352,.44,.15],[212,.44,.088],[35,.49,.135],[238,.35,.085]];
+const HUE=[[258,.42,.15],[305,.42,.14],[158,.42,.085],[352,.44,.15],[212,.44,.088],[35,.49,.135],[238,.35,.085],[64,.46,.1]];
 const HOME={hue:262};
 
 /* ---------- drawing surface ---------- */
@@ -58,6 +58,7 @@ const X={R,cam,snd,land:true,calm:()=>calm.matches,THREE,scene:null,get t(){retu
   row(){const c=$("#ctl"),d=document.createElement("div"),b=c.lastElementChild,a=b.previousElementSibling;d.className="row";d.append(a,b);c.appendChild(d)}, /* the last two controls side by side */
   html(h){const d=document.createElement("div");d.innerHTML=h;$("#ctl").appendChild(d.firstElementChild);return $("#ctl").lastElementChild},
   say(h){const p=$("#txt");if(p._h===h)return;p._h=h;p.innerHTML=h;if(!calm.matches)p.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:320,easing:"ease-out"})},
+  refit(){fit()},
   done(){if(ok[step])return;ok[step]=true;snd.chime();X.say(X.t.s[step].d);bar();fit()}};
 window.EXPO={X,get S(){return S},get cur(){return cur},get step(){return step},get ok(){return ok},go,C,R,get q(){return qual},ff(s){for(let i=0;i<s*60;i++)S.update(1/60,clock+=1/60)},draw(){C.snap=true;camera(.01);S.update(.001,clock);R.render(X.scene,cam)}}; /* ff: let the simulation run ahead, for tests */
 

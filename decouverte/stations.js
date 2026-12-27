@@ -1,7 +1,7 @@
-/* The six experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=16";
-import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge} from "./props.js?v=16";
-import {hand} from "./hand.js?v=16";
+/* The eight experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=17";
+import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge,glass,disk,car,probe,heart,mike,dice} from "./props.js?v=17";
+import {hand} from "./hand.js?v=17";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */
@@ -247,4 +247,21 @@ function sense(X){const sc=X.scene;lights(sc,4.4);const air=waves(sc,{n:12,seg:1
       X.tag("q",hid&&r&&r.g==null&&ck>.7?`<b class="qm">?</b>`:null,V3(0,EY-.02,EZ+1),0);X.tag("v",k===1?X.t.volt:null,V3(0,1.26,Z0-.72),-26);if(hid&&r&&r.g!=null&&r.t>.35)X.tag("a",X.t.was[r.c],V3(0,EY-.98,EZ),-4);else X.tag("a",null);
       if(k===0){if(seen.every(Boolean)&&tw>1.1)X.done()}else if(k===1){const m=M.find(m=>!m.c);X.pulse(m?V3(m.g.position.x,.75,m.g.position.z):null);if(!m&&M[4].cv>.85&&M.every(m=>m.cv>.8))X.done()}else if(k===2){const q=acc();if(ga)ga((q-.0)/1,Math.round(100*q)+"\u202f%",q>=.95);if(q>=.95&&(!les||les.j&&les.t>1.1))X.done()}else if(rounds>=3&&r&&(r.g==null||r.t>1.2))X.done()}};return S}
 
-export const ST=[zoom,compasses,gmr,whirl,together,harvest,sense];
+/* ---------- 8. Where such magnets already work, and where laboratories are trying them: a magnifying glass shows the magnet hidden in each object ---------- */
+function uses(X){const sc=X.scene;lights(sc,4.6);const PX=[-2.4,0,2.4],cr=X.col(.62),mk=[disk(),car(0x3aa7d8),probe(),heart(),mike(),dice()],SCL=[.86,1.02,1.02,1,1,1.05];
+  const ped=PX.map(x=>{const g=new THREE.Group();g.position.x=x;mesh(puck(1.08,.12,.035,96),paint(0xfbf6ea,{roughness:.35}),g,[0,.06,0]);const r=mesh(new THREE.TorusGeometry(1.1,.03,14,110),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,toneMapped:false}),g,[0,.07,0],false);r.rotation.x=Math.PI/2;r.receiveShadow=false;sc.add(g);return {g,r}});
+  const O=mk.map((o,i)=>{const h=new THREE.Group();h.position.set(PX[i%3],.12,0);h.scale.setScalar(SCL[i]);h.add(o.g);sc.add(h);return {...o,o,h,k:0}}),G=glass(sc,.72,.4),at=V3(0,0,0),sp=V3(0,0,0);G.show(false);
+  let sel=-1,seen=[[],[]],hold=0,bt=[],card=null,gk=0,ph=0,fl=1,tf=0,ang=Math.PI/2,lf=0;const pg=()=>X.step?3:0;
+  const fill=()=>{if(card)card.innerHTML=sel<0?"":`<b>${X.t.names[sel]}.</b> ${X.t.txt[sel]}`};
+  const choose=j=>{const i=pg()+j;if(sel!==i){sel=i;X.snd.blip(300+70*j,.09,.22);if(gk<.05){O[i].h.updateWorldMatrix(true,true);at.set(PX[j],2.7,0)}}seen[X.step][j]=1;hold=0;bt.forEach((b,q)=>b.setAttribute("aria-pressed",String(q===j)));fill();if(card&&!X.calm())card.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:300,easing:"ease-out"});X.refit()};
+  const S={view:{at:[0,1.5,0],dir:[0,.36,1],rx:3.75,ry:2.25},step(k){sel=-1;seen=[[],[]];hold=0;gk=0;G.show(false);O.forEach((o,i)=>{o.k=(i<3)===(k===0)?1:0})},
+    ui(k){const d=X.html('<div class="tri"></div>');bt=[0,1,2].map(j=>{const b=X.btn(X.t.names[pg()+j],()=>choose(j),{cls:"sec",on:sel===pg()+j});d.append(b);return b});card=X.html('<p class="card"></p>');fill()},
+    down(e){const L=O.slice(pg(),pg()+3).map(o=>o.h).concat(ped.map(p=>p.g)),o=X.pick(e,L);if(!o)return false;choose(L.indexOf(o)%3);return true},hover(e){return !!X.pick(e,O.slice(pg(),pg()+3).map(o=>o.h).concat(ped.map(p=>p.g)))},key(k){if(k!==" ")return false;choose(sel<0?0:(sel-pg()+1)%3);return true},
+    update(dt,t){const p=pg();O.forEach((o,i)=>{const on=i>=p&&i<p+3;o.h.visible=on;if(on)o.o.run(dt*(i===sel?1:.45),t)});ped.forEach((q,j)=>{const on=sel===p+j;q.r.material.opacity+=((on?1:0)-q.r.material.opacity)*smooth(dt,8);q.r.visible=q.r.material.opacity>.01});
+      if(sel>=0){const o=O[sel],j=sel-p;o.spot.getWorldPosition(sp);gk+=(1-gk)*smooth(dt,7);at.lerp(V3(PX[j]+(j===2?-.25:j===0?.25:0),2.62,-.1),smooth(dt,6));G.show(true);G.L.position.copy(at);G.L.scale.setScalar(Math.max(.01,gk));G.cone.material.opacity=.32*gk;G.aim(X.cam,sp);
+        /* what the hidden magnet does: reads (flips with the data), counts teeth, remembers, feels each beat, turns with the sound, flips at random */
+        ph+=dt;let to=ang;if(sel===0){tf-=dt;if(tf<0){tf=.28+.5*Math.random();fl=-fl}to=Math.PI/2+fl*1.15}else if(sel===1)to=Math.PI/2+1.1*Math.sin(ph*7);else if(sel===2){tf-=dt;if(tf<0){tf=3.2;fl=-fl}to=fl>0?0:Math.PI}else if(sel===3)to=Math.PI/2+.12+1.0*o.o.beat;else if(sel===4)to=Math.PI/2+1.2*Math.sin(ph*9)*(.65+.35*Math.sin(ph*1.7));else{if(o.o.flip!==lf){lf=o.o.flip;tf=.95}if(tf>0){tf-=dt;if(Math.random()<dt*9)fl=-fl}to=fl>0?.35:Math.PI-.35}
+        ang+=(to-ang)*smooth(dt,sel===1||sel===4||sel===3?22:11);G.pin.rotation.y=ang;G.nd.material.color.copy(wheel(ang,.76,.15));if(seen[X.step].filter(Boolean).length===3){hold+=dt;if(hold>2.2)X.done()}}
+      const nx=[0,1,2].find(j=>!seen[X.step][j]);X.pulse(sel<0&&nx!=null?V3(PX[1],1,.3):null);for(let j=0;j<3;j++)X.tag("n"+j,X.t.names[p+j],V3(PX[j],0,1.12),6)}};return S}
+
+export const ST=[zoom,compasses,gmr,whirl,together,harvest,sense,uses];

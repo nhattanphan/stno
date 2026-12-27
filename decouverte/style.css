@@ -86,6 +86,7 @@ button:active{transform:scale(.97)}
 
 .tri{display:flex;gap:.55rem;max-width:32rem}.tri .big.sec{flex:1 1 0;padding:0 .4rem;min-height:3.2rem;white-space:nowrap}.tri .big.sec[aria-pressed="true"]{background:#fff;color:var(--bg);box-shadow:none}
 .big.tap.wide{min-height:4.2rem;font-size:1.3rem;border-radius:999px}
+.card{margin:0;max-width:32rem;min-height:6.9em;font-size:1.08rem;line-height:1.38;text-wrap:pretty}.card b{font-weight:800}
 .score{display:flex;gap:1.6rem;font-weight:600;font-size:1.1rem;color:var(--soft)}.score b{color:#fff;font-size:1.7rem;font-weight:750;margin-left:.3rem;font-variant-numeric:tabular-nums}
 
 /* read more */
