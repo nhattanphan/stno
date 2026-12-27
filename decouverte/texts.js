@@ -8,7 +8,7 @@ export const FR=deep({
  code:"fr",other:"English",title:"Petits aimants, grands tourbillons",
  lead:"Six expériences à toucher pour découvrir la spintronique, l'électronique qui utilise le petit aimant caché dans chaque électron.",
  by:"Laboratoire Albert Fert (CNRS, Thales, Université Paris-Saclay)",
- home:"Accueil",snd:"Son",full:"Plein écran",more:"En savoir plus",close:"Fermer",skip:"Passer",next:"Suite",nextq:"Expérience suivante",end:"Retour à l'accueil",src:"Sources",model:"Ce que montre la simulation",
+ home:"Accueil",snd:"Son",full:"Plein écran",more:"En savoir plus",close:"Fermer",skip:"Passer",next:"Suite",back:"Retour",prev:"Étape précédente",prevq:"Expérience précédente",nextq:"Expérience suivante",end:"Retour à l'accueil",src:"Sources",model:"Ce que montre la simulation",
  st:[
  {q:"C'est petit comment ?",
   s:[{v:"Plonger",t:"Faites glisser le curseur. Entre la bactérie et le virus se cache notre tourbillon.",d:"<b>Le voilà : 300 nanomètres.</b> Il en faudrait plus de 250 côte à côte pour couvrir l'épaisseur d'un cheveu."},
@@ -51,7 +51,7 @@ export const EN=deep({
  code:"en",other:"Français",title:"Tiny magnets, giant whirls",
  lead:"Six experiments to touch and discover spintronics, the electronics that uses the tiny magnet hidden inside every electron.",
  by:"Laboratoire Albert Fert (CNRS, Thales, Université Paris-Saclay)",
- home:"Home",snd:"Sound",full:"Full screen",more:"Find out more",close:"Close",skip:"Skip",next:"Next",nextq:"Next experiment",end:"Back to the start",src:"Sources",model:"What the simulation shows",
+ home:"Home",snd:"Sound",full:"Full screen",more:"Find out more",close:"Close",skip:"Skip",next:"Next",back:"Back",prev:"Previous step",prevq:"Previous experiment",nextq:"Next experiment",end:"Back to the start",src:"Sources",model:"What the simulation shows",
  st:[
  {q:"How small is small?",
   s:[{v:"Dive in",t:"Move the slider. Somewhere between the bacterium and the virus hides our whirl.",d:"<b>Here it is: 300 nanometres.</b> It would take more than 250 of them side by side to span the thickness of a hair."},

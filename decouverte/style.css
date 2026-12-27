@@ -14,15 +14,16 @@ body.home #cv{cursor:default}
 
 /* top bar */
 #bar{position:fixed;z-index:6;left:0;right:0;top:0;display:flex;align-items:center;gap:.5rem;padding:calc(.9rem + var(--safeT)) 1.4rem 0;pointer-events:none}
-#bar button{pointer-events:auto;min-height:3rem;border-radius:999px;font-weight:600}
+#bar button,#bar a{pointer-events:auto;min-height:3rem;border-radius:999px;font-weight:600}
 #bar .sp{flex:1}
 #bar .ic,#bLang{min-width:3rem;display:grid;place-items:center}
 #bLang{padding:0 1rem;font-size:1rem}
+#bar #bHub{display:flex;align-items:center;gap:.5rem;padding:0 1.1rem 0 .7rem;color:inherit;text-decoration:none}
 .ic svg{width:1.55rem;height:1.55rem;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.ic svg .f{fill:currentColor}
 #bSnd[aria-pressed="true"] .off,#bSnd[aria-pressed="false"] .on{display:none}
 #bHome{display:flex;align-items:center;gap:.6rem;padding-right:1rem}
 #bHome svg{width:2.9rem;height:2.9rem}#bHome .ring{fill:rgba(255,255,255,.16)}#bHome #ndl{fill:#fff}#bHome .tail{fill:rgba(255,255,255,.4)}
-@media (hover:hover){#bar button:hover{background:rgba(255,255,255,.16)}body.home #bar button:hover{background:rgba(22,32,58,.08)}}
+@media (hover:hover){#bar button:hover{background:rgba(255,255,255,.16)}body.home #bar :is(button,a):hover{background:rgba(22,32,58,.08)}}
 
 /* entrance */
 #home{position:fixed;z-index:3;left:0;top:0;bottom:0;width:min(56vw,46rem);padding:4.6rem 0 1.6rem 3.4rem;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
@@ -49,6 +50,7 @@ body.home #cv{cursor:default}
 #ctl{min-height:5.2rem;margin:.7rem 0 1rem;display:flex;flex-direction:column;justify-content:center;gap:.7rem}
 .act{display:flex;gap:.5rem;align-items:center;white-space:nowrap}
 #bNext,#bMore,.big{min-height:3.5rem;padding:0 1.7rem;border-radius:999px;font-weight:700;font-size:1.14rem;box-shadow:inset 0 0 0 2.5px var(--line);transition:background-color .25s,color .25s,transform .12s}
+#bPrev{flex:none;width:3.5rem;height:3.5rem;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--line)}
 #bNext.go{background:#fff;color:var(--bg);box-shadow:none}
 #bMore{box-shadow:none;padding:0 1rem;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px;font-weight:600}
 .big{align-self:flex-start;background:#fff;color:var(--bg);box-shadow:none;min-height:4rem;padding:0 2rem;font-size:1.24rem}
@@ -98,7 +100,7 @@ html.fit #more{top:var(--sat);bottom:var(--fk);max-height:calc(var(--fh) - var(-
  #st{width:auto;right:0;top:auto;height:50%;padding:0 1.3rem calc(1rem + var(--safeB));justify-content:flex-start}
  #st h2{font-size:clamp(1.9rem,min(8.6vw,5.4vh),5rem);margin-bottom:.7rem}
  .steps{margin-bottom:.7rem;flex-wrap:nowrap;margin-inline:-.2rem}.steps{gap:.3rem}.steps button{flex:1 1 auto;padding:0 .55rem 0 .3rem;min-height:2.4rem;font-size:.88rem;letter-spacing:-.01em;gap:.32rem;white-space:nowrap}.steps.four{gap:.22rem}.steps.four button{padding:0 .4rem 0 .22rem;font-size:.8rem;gap:.24rem}.steps.four i{width:1.35rem;height:1.35rem;font-size:.8rem}.steps i{width:1.55rem;height:1.55rem}
- #txt{font-size:1.14rem;min-height:4.1em}#ctl{flex:1 0 auto;min-height:0;margin:.3rem 0 .5rem}.act{margin-top:auto;justify-content:space-between}#bNext{padding:0 1.35rem;font-size:1.08rem}#bMore{padding:0 .2rem;font-size:1.05rem}
+ #txt{font-size:1.14rem;min-height:4.1em}#ctl{flex:1 0 auto;min-height:0;margin:.3rem 0 .5rem}.act{margin-top:auto;justify-content:space-between}#bNext{padding:0 1.35rem;font-size:1.08rem;margin-right:auto}#bMore{padding:0 .2rem;font-size:1.05rem}
  .sl,.gauge,.bars,.scope,.row,.duo{max-width:none}.duo{height:5.6rem;font-size:.95rem}.row:has(.alt) .big{padding:0 1rem;font-size:1rem;white-space:nowrap}.duo b{font-size:1.35rem}.big{min-height:3.4rem;font-size:1.12rem;padding:0 1.5rem}.sl .v{font-size:1.55rem}.sl input{height:3rem}.sl input::-webkit-slider-thumb{width:2.8rem;height:2.8rem;margin-top:-1rem}.scope{height:3.2rem}.letter b{font-size:4.4rem}.big.tap{min-height:5rem}
  #tags span{font-size:.95rem}#tags small{font-size:.82rem}#bar{padding-inline:.8rem}#more{padding:1.8rem 1.4rem}
 }

@@ -1,7 +1,7 @@
 /* The six experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=12";
-import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo,current} from "./props.js?v=12";
-import {hand} from "./hand.js?v=12";
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=13";
+import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,board,thermo,current} from "./props.js?v=13";
+import {hand} from "./hand.js?v=13";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */

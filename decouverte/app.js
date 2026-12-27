@@ -1,9 +1,11 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=12";
-import {FR,EN} from "./texts.js?v=12";
-import {ST} from "./stations.js?v=12";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=13";
+import {FR,EN} from "./texts.js?v=13";
+import {ST} from "./stations.js?v=13";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
+/* a way back to the hub, only for someone who came from it or uses the home-screen app; visitors never see it */
+const HUB=(()=>{if(BORNE)return null;let r=null;try{const u=new URL(document.referrer);if(u.origin===location.origin&&!u.pathname.includes("/decouverte"))r=u.pathname}catch(e){}return r||(navigator.standalone||matchMedia("(display-mode:standalone)").matches?"../":null)})();if(HUB)$("#bHub").href=HUB;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
 /* hue (degrees), lightness and strength of the colour of each station */
@@ -65,9 +67,11 @@ const root=document.documentElement.style,tint=i=>{const h=i<0?[HOME.hue,.42,.14
 function homeScene(X){const v=vortex(1,{arrows:.135,rise:.2,seg:256,rings:130,th:.05});X.scene.add(v.g);const l=new THREE.DirectionalLight(0xffffff,1.9);l.position.set(-3,6,2);X.scene.add(l,new THREE.HemisphereLight(0xffffff,0xdfe4f2,.7));let a=2.2,r=.42,x=.3,y=.2;
   return {view:{at:[0,0,0],dir:[.1,1,.62],rx:1,ry:1},update(dt){if(hot>=0){const b=(HUE[hot][0]-H0-90)*Math.PI/180,tx=.6*Math.cos(b),ty=.6*Math.sin(b),k=1-Math.exp(-dt*5);x+=(tx-x)*k;y+=(ty-y)*k;a=Math.atan2(y,x)}else{a+=dt*.5;const k=1-Math.exp(-dt*3);x+=(r*Math.cos(a)-x)*k;y+=(r*Math.sin(a)-y)*k}v.set(x,y)}}}
 function clear(){snd.tone(0);tags.forEach(e=>e.remove());tags.clear();pulseAt=null;$("#pulse").hidden=true;if(S&&S.off)S.off();if(X.scene){dispose(X.scene);X.scene.environment=null}S=null}
-function build(i){clear();cur=i;step=0;ok=[];touched=false;X.scene=new THREE.Scene();X.scene.environment=ENV;tint(i);document.body.className=(i<0?"home":"lab")+(document.body.classList.contains("notext")?" notext":"");$("#home").hidden=i>=0;$("#st").hidden=i<0;$("#bHome").hidden=i<0;S=i<0?homeScene(X):ST[i](X);C.snap=true;words();fit(true);if(i>=0)setStep(0);$("meta[name=theme-color]").content=getComputedStyle(document.body).backgroundColor;try{R.compile(X.scene,cam)}catch(e){}}
+/* what has been done is kept until the visitor goes back to the entrance; going back from a first step opens the last step of the experiment before */
+let OKS=[],atEnd=false;
+function build(i){clear();cur=i;step=0;if(i<0)OKS=[];ok=i<0?[]:OKS[i]||(OKS[i]=[]);touched=false;X.scene=new THREE.Scene();X.scene.environment=ENV;tint(i);document.body.className=(i<0?"home":"lab")+(document.body.classList.contains("notext")?" notext":"");$("#home").hidden=i>=0;$("#st").hidden=i<0;$("#bHome").hidden=i<0;S=i<0?homeScene(X):ST[i](X);C.snap=true;words();fit(true);if(i>=0)setStep(atEnd?X.t.s.length-1:0);atEnd=false;$("#bHub").hidden=i>=0||!HUB;$("meta[name=theme-color]").content=getComputedStyle(document.body).backgroundColor;try{R.compile(X.scene,cam)}catch(e){}}
 let moving=null,want=null;/* asked for while the page is still changing: done right after */
-function go(i,from){if(moving){want=i;return}if(i===cur)return;const w=$("#wipe"),h=i<0?null:HUE[i];w.style.background=h?`oklch(${h[1]} ${h[2]} ${h[0]})`:"#eceff6";const p=from||[W*.7,H*.5];if(calm.matches){build(i);return}
+function go(i,from){if(moving){want=i;return}if(i===cur){atEnd=false;return}const w=$("#wipe"),h=i<0?null:HUE[i];w.style.background=h?`oklch(${h[1]} ${h[2]} ${h[0]})`:"#eceff6";const p=from||[W*.7,H*.5];if(calm.matches){build(i);return}
   moving=w.animate([{clipPath:`circle(0px at ${p[0]}px ${p[1]}px)`},{clipPath:`circle(${Math.hypot(W,H)}px at ${p[0]}px ${p[1]}px)`}],{duration:460,easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"});
   moving.onfinish=()=>{build(i);frame(performance.now(),true);const o=w.animate([{opacity:1},{opacity:0}],{duration:360,easing:"ease-out"});o.onfinish=()=>{moving.cancel();moving=null;if(want!=null){const n=want;want=null;go(n)}};o.oncancel=()=>{moving=null}}}
 const nav=(i,from)=>{at0=from;const h=i<0?"":"#"+(i+1);if(location.hash===h||(!h&&!location.hash))go(i,from);else if(h)location.hash=h;else{history.pushState(null,"",location.pathname+location.search);go(-1,from)}};let at0=null;
@@ -77,18 +81,19 @@ let fz=0;function fit(reset){const h=document.documentElement,st=$("#st");if(res
 function setStep(k){step=k;touched=false;pulseAt=null;tags.forEach(e=>e.remove());tags.clear();S.step(k);ui();$("#txt")._h=null;X.say(ok[k]?X.t.s[k].d:X.t.s[k].t);bar();fit()}
 function ui(){$("#ctl").textContent="";if(S.ui)S.ui(step)}
 /* step buttons and "next" */
-function bar(){const t=X.t,p=$(".steps");p.classList.toggle("four",t.s.length>3);p.innerHTML=t.s.map((s,i)=>`<button type="button" data-k="${i}" class="${ok[i]?"ok":""}"${i===step?' aria-current="step"':""}><i>${ok[i]?"✓":i+1}</i>${s.v}</button>`).join("");const n=$("#bNext"),last=step===t.s.length-1;n.textContent=!ok[step]?T.skip:!last?T.next:cur<ST.length-1?T.nextq:T.end;n.classList.toggle("go",!!ok[step])}
+function bar(){const t=X.t,p=$(".steps");p.classList.toggle("four",t.s.length>3);p.innerHTML=t.s.map((s,i)=>`<button type="button" data-k="${i}" class="${ok[i]?"ok":""}"${i===step?' aria-current="step"':""}><i>${ok[i]?"✓":i+1}</i>${s.v}</button>`).join("");const n=$("#bNext"),last=step===t.s.length-1;n.textContent=!ok[step]?T.skip:!last?T.next:cur<ST.length-1?T.nextq:T.end;n.classList.toggle("go",!!ok[step]);$("#bPrev").setAttribute("aria-label",step>0?T.prev:cur>0?T.prevq:T.end)}
 const compass=a=>`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="${css(a,.74,.15)}"/><g transform="rotate(${-a*180/Math.PI} 20 20)"><path d="M8 17.200h11v-6.200l14 9-14 9v-6.200H8z" fill="#fff"/></g></svg>`;
-function words(){document.documentElement.lang=T.code;document.title=cur<0?T.title:`${X.t.q} · ${T.title}`;$("#bLang").textContent=T.other;$("#bLang").lang=T===FR?"en":"fr";$("#bSnd").setAttribute("aria-label",T.snd);$("#bFull").setAttribute("aria-label",T.full);$("#bClose").setAttribute("aria-label",T.close);$("#bHome span").textContent=T.home;$("#bMore").textContent=T.more;
+function words(){document.documentElement.lang=T.code;document.title=cur<0?T.title:`${X.t.q} · ${T.title}`;$("#bLang").textContent=T.other;$("#bLang").lang=T===FR?"en":"fr";$("#bSnd").setAttribute("aria-label",T.snd);$("#bFull").setAttribute("aria-label",T.full);$("#bClose").setAttribute("aria-label",T.close);$("#bHome span").textContent=T.home;$("#bHub span").textContent=T.back;$("#bMore").textContent=T.more;
   $("#home h1").textContent=T.title;$("#home .lead").textContent=T.lead;$("#home .by").textContent=T.by;$("#list").innerHTML=T.st.map((s,i)=>`<li><button type="button" data-i="${i}">${compass((HUE[i][0]-H0)*Math.PI/180)}<span>${s.q}</span></button></li>`).join("");
   if(cur>=0){$("#st h2").textContent=X.t.q;$("#ndl").parentNode.style.transform="";$("#bHome svg").style.transform=`rotate(${90-(HUE[cur][0]-H0)}deg)`;cv.setAttribute("aria-label",X.t.q)}}
 function more(){const m=X.t.more;$("#moreB").innerHTML=`<h3>${m[0]}</h3>${m[1].map(p=>`<p>${p}</p>`).join("")}<h4>${T.model}</h4><p class="src">${m[2]}</p>${m[3].length?`<h4>${T.src}</h4><p class="src">${m[3].join("<br>")}</p>`:""}`;if(BORNE)$("#moreB").querySelectorAll("a").forEach(a=>a.replaceWith(a.textContent));$("#more").showModal();$("#more").scrollTop=0}
 function lang(t){T=t;if(!BORNE)LS.set("dec_lang",T.code);words();if(cur>=0){ui();$("#txt")._h=null;X.say(ok[step]?X.t.s[step].d:X.t.s[step].t);bar();fit(true);tags.forEach(e=>e.remove());tags.clear()}}
 const next=()=>{const last=step===X.t.s.length-1;if(!last)setStep(step+1);else nav(cur<ST.length-1?cur+1:-1)};
+const prev=()=>{if(step>0)setStep(step-1);else{atEnd=cur>0;nav(cur-1,[60,H-60])}};
 
 /* ---------- touch, mouse, keys ---------- */
 let idle=performance.now();const wake=()=>{idle=performance.now()};
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.i!=null)nav(+b.dataset.i,[e.clientX||W*.7,e.clientY||H*.5]);else if(b.dataset.k!=null)setStep(+b.dataset.k);else if(b.id==="bHome")nav(-1,[60,40]);else if(b.id==="bLang")lang(T===FR?EN:FR);else if(b.id==="bSnd")snd.set(!snd.on);else if(b.id==="bFull"){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}else if(b.id==="bNext")next();else if(b.id==="bMore")more();else if(b.id==="bClose")$("#more").close()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.i!=null)nav(+b.dataset.i,[e.clientX||W*.7,e.clientY||H*.5]);else if(b.dataset.k!=null)setStep(+b.dataset.k);else if(b.id==="bHome")nav(-1,[60,40]);else if(b.id==="bLang")lang(T===FR?EN:FR);else if(b.id==="bSnd")snd.set(!snd.on);else if(b.id==="bFull"){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}else if(b.id==="bNext")next();else if(b.id==="bPrev")prev();else if(b.id==="bMore")more();else if(b.id==="bClose")$("#more").close()});
 $("#more").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 const L=$("#list");for(const ev of ["pointerover","focusin"])L.addEventListener(ev,e=>{const b=e.target.closest("button");if(b)hotRow(+b.dataset.i)});for(const ev of ["pointerleave","focusout"])L.addEventListener(ev,()=>hotRow(-1));
 function hotRow(i){hot=i;L.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("hot",k===i))}
@@ -100,7 +105,7 @@ cv.addEventListener("wheel",e=>{if(cur>=0&&S.zoom){e.preventDefault();wake();S.z
 for(const ev of ["pointerdown","keydown","input"])addEventListener(ev,wake,{capture:true,passive:true});if(BORNE)addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||$("#more").open)return;const inp=e.target.matches&&e.target.matches("input"),k=e.key;
   if(/^[1-6]$/.test(k)){nav(+k-1);return}if(k==="h"||k==="H"||(k==="Escape"&&cur>=0&&!document.fullscreenElement)){nav(-1);return}if(k==="f"||k==="F"){$("#bFull").click();return}if(k==="t"||k==="T"){document.body.classList.toggle("notext");return}if(cur<0)return;
-  if(e.target===cv&&S.key&&/^Arrow| $/.test(k)){if(S.key(k)){e.preventDefault();touched=true;pulseAt=null;return}}if(!inp&&(k==="ArrowRight"||k==="PageDown")){e.preventDefault();next()}else if(!inp&&(k==="ArrowLeft"||k==="PageUp")){e.preventDefault();if(step>0)setStep(step-1);else nav(cur-1)}});
+  if(e.target===cv&&S.key&&/^Arrow| $/.test(k)){if(S.key(k)){e.preventDefault();touched=true;pulseAt=null;return}}if(!inp&&(k==="ArrowRight"||k==="PageDown")){e.preventDefault();next()}else if(!inp&&(k==="ArrowLeft"||k==="PageUp")){e.preventDefault();prev()}});
 
 /* ---------- clock ---------- */
 let last=0,clock=0,slow=0,seen=0;
