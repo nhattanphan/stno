@@ -1,7 +1,7 @@
 /* The six experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=15";
-import {picture,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current} from "./props.js?v=15";
-import {hand} from "./hand.js?v=15";
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=16";
+import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge} from "./props.js?v=16";
+import {hand} from "./hand.js?v=16";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */
@@ -212,4 +212,39 @@ function harvest(X){const sc=X.scene;lights(sc,4.2);const keep=new Set(sc.childr
       if(X.step===0){if(on&&A>.72&&line(f)>.8){hold+=dt;if(hold>.8)X.done()}else hold=0}else if(p>=NEED){hold+=dt;if(hold>.4)X.done()}else hold=0;
       X.tag("b",X.t.box,V3(box.position.x,0,.55),10);rc.run(X.cam,t,clamp(1.9/d,.25,1),((AX-box.position.x)-.3-(t*.78)%.7)/.7*TAU);X.tag("r",X.t.rec,V3(RX,0,.62),8);X.tag("m",X.t.mag,V3(RX+.36,1.36+.6,-.55),X.land?-30:-26);X.tag("t",X.t.thermo,X.land?V3(3.12,1.42,0):V3(3.06,0,.55),X.land?-6:8);if(X.step===2)X.pulse(V3(box.position.x,.3,.1))}};return S}
 
-export const ST=[zoom,compasses,gmr,whirl,together,harvest];
+/* ---------- 7. Who is sending? Five magnets listen, turn the waves into voltages, and a small network of wires learns to tell a drone from a telephone ---------- */
+function sense(X){const sc=X.scene;lights(sc,4.4);const air=waves(sc,{n:12,seg:150,dim:clear(X,()=>S)}),EY=2.62,EZ=-1.25,Z0=.05,KIND=["drone","phone","wifi"];
+  /* how strongly each device sends on each of the five notes (made up for the exhibit) */
+  const SIG=[[.2,.95,.35,1,.25],[1,.3,.85,.2,.4],[.35,.5,.95,.45,1]],NO=.15,noisy=c=>SIG[c].map(a=>clamp(a+NO*gauss(),0,1.15)),sq=L=>L.map(a=>a*a);
+  const D=drone(),P=phone(),Wb=wifiBox(),EM=[D.g,P.g,Wb.g].map((g,i)=>{const q=new THREE.Group();q.position.set(0,EY,EZ);g.scale.setScalar([1.35,1.08,1.15][i]);if(i===1)g.rotation.set(-.12,-.28,.06);if(i===2){g.position.y=-.35;g.rotation.y=.1}q.add(g);sc.add(q);return {q,k:i?0:1}}),cl=cloud();cl.g.position.set(0,EY-.05,EZ+.35);cl.set(0);sc.add(cl.g);
+  /* five magnets on a chip, from the lowest note (large) to the highest (small) */
+  const bd=mesh(loft([[0,5.9,1.75,.16],[.02,5.98,1.83,.19],[.09,5.98,1.83,.19],[.105,5.94,1.79,.17]]),paint(0x14283c,{roughness:.45}),sc,[0,0,Z0-.28]),RR=[.4,.365,.33,.295,.26],MX=[-2.32,-1.16,0,1.16,2.32],gd=()=>metal(0xf0c468,{metalness:.45,roughness:.34});
+  const M=MX.map((x,i)=>{const g=new THREE.Group(),R=RR[i],s=new THREE.Group();g.position.set(x,.1,Z0+.22);const b=-pillar(s,R,0,.5);s.position.y=b+.02;g.add(s);mesh(puck(R*1.18,.04,.014),gd(),g,[0,.02,0]);mesh(puck(R,.08,.026),paint(0xffffff),s,[0,.044,0]);mesh(new THREE.CylinderGeometry(.018,.018,.12,14),metal(),s,[0,.13,0]);const pin=new THREE.Group();pin.position.y=.19;s.add(pin);const nd=mesh(arrowGeo(R*2.15,R*1.05,.075,.018),paint(0xffffff),pin);const mt=meter(1.02,.105);mt.g.position.set(x,.1,Z0-.72);sc.add(mt.g);const cb=cable([[x,.12,Z0-.14],[x,.125,Z0-.35],[x,.12,Z0-.6]],.03,0xffd84d,24);sc.add(g,cb);return {g,pin,nd,mt,cb,ph:i*1.7,A:0,c:0,cv:0}});
+  /* the wires to the three lamps: thickness = how much a magnet counts, yellow for, blue against */
+  const LX=[-1.95,0,1.95],LZ=2.15,BD=KIND.map((k,j)=>{const b=badge(k);b.g.position.set(LX[j],0,LZ);sc.add(b.g);return {...b,l:0,to:0}}),rod=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,14),new THREE.MeshStandardMaterial({roughness:.4,envMapIntensity:.7}),15);rod.frustumCulled=false;rod.castShadow=true;sc.add(rod);const Yv=V3(0,1,0),Mx=new THREE.Matrix4(),Q=new THREE.Quaternion(),Pa=V3(0,0,0),Pb=V3(0,0,0),Sc=V3(1,1,1),cP=new THREE.Color(0xffd84d),cN=new THREE.Color(0x6fa8ff);
+  let w=null,ws=null;const score=v=>w.map(r=>r.reduce((a,q,i)=>a+q*(v[i]-.4),0)),top=a=>a.indexOf(Math.max(...a)),TEST=[...Array(450)].map((_,i)=>[i%3,sq(noisy(i%3))]),acc=()=>TEST.reduce((n,[c,v])=>n+(top(score(v))===c),0)/TEST.length;
+  const fresh=()=>{do w=[0,1,2].map(()=>[...Array(5)].map(()=>.7*gauss()));while(acc()>.45);if(!ws)ws=w.map(r=>[...r])};
+  /* one lesson: every weight moves a little towards the right answer */
+  const learn=(c,v)=>{const z=score(v),m=Math.max(...z),e=z.map(q=>Math.exp(3*(q-m))),t=e[0]+e[1]+e[2];for(let j=0;j<3;j++)for(let i=0;i<5;i++)w[j][i]+=.5*((j===c)-e[j]/t)*(v[i]-.4)};fresh();
+  let bag=[];const draw=()=>{if(!bag.length){bag=[0,1,2];for(let i=2;i;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
+  let e=0,a=SIG[0],seen=[1,0,0],tw=0,bt=[],ga=null,sco=null,les=null,ck=0,r=null,you=0,net=0,rounds=0,n=0,wx=0,lx=0;const off=()=>BD.forEach(b=>{b.to=0;b.ring(0)});
+  const tri=(L,on,fn)=>{const d=X.html('<div class="tri"></div>');bt=L.map((l,j)=>{const b=X.btn(l,()=>fn(j),{cls:"sec",on:on===j});d.append(b);return b})},press=j=>bt.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===j)));
+  const show=()=>{if(sco)sco.innerHTML=`<span>${X.t.you} <b>${you}</b></span><span>${X.t.net} <b>${net}</b></span><span>${X.t.of} <b>${rounds}</b></span>`};
+  const ask=()=>{let c;do c=Math.floor(Math.random()*3);while(r&&c===r.c&&Math.random()<.7);r={c,g:null,t:0};a=noisy(c);off();press(-1);n=0};
+  const judge=()=>{if(!les||les.j)return;les.j=true;const g=top(score(sq(a)));off();BD[g].to=1;BD[g].ring(g===les.c?1:-1);if(g!==les.c)BD[les.c].ring(1);learn(les.c,sq(a));X.snd.blip(g===les.c?660:200,.1,.22)};
+  const S={view:{at:[0,1.35,-.3],dir:[0,.5,1],rx:3.2,ry:2.15},
+    step(k){off();les=r=null;tw=0;S.view=k<2?{at:[0,1.35,-.3],dir:[0,.5,1],rx:3.2,ry:2.15}:{at:[0,X.land?1.22:1.1,.35],dir:[0,.58,1],rx:3.25,ry:X.land?2.5:3};if(k===0){e=0;a=SIG[0];seen=[1,0,0]}if(k===1){a=SIG[e];M.forEach(m=>m.c=0)}if(k>1)M.forEach(m=>m.c=1);if(k===2){fresh();a=SIG[e]}if(k===3){let q=0;while(acc()<.97&&q++<400){const c=draw();learn(c,sq(noisy(c)))}you=net=rounds=0;ask()}ck=k===3?1:0},
+    ui(k){ga=sco=null;bt=[];const N=X.t.names;if(k<2)tri(N,e,j=>{e=j;a=SIG[j];seen[j]=1;tw=0;press(j);X.snd.blip(300+90*j,.08,.2)});if(k===2){X.btn(X.t.lesson,()=>S.lesson(),{cls:"tap wide",fast:true});ga=X.gauge(X.t.right,.95)}if(k===3){tri(N,r&&r.g,j=>{if(!r||r.g!=null)return;r.g=j;r.t=0;press(j);const g=top(score(sq(a)));rounds++;you+=j===r.c;net+=g===r.c;BD[g].to=1;BD[g].ring(g===r.c?1:-1);if(g!==r.c)BD[r.c].ring(1);show();X.snd.blip(j===r.c?660:200,.12,.24)});sco=X.html('<div class="score"></div>');show()}},
+    lesson(){judge();const c=draw();e=c;a=noisy(c);les={c,t:0};off();X.snd.blip(300+90*c,.06,.15)},
+    down(ev){if(X.step!==1)return false;const o=X.pick(ev,M.map(m=>m.g));if(!o)return false;S.plug(M.findIndex(m=>m.g===o));return true},plug(i){const m=M[i];if(!m||m.c)return;m.c=1;X.snd.blip(260*2**(i*2/12*1.5),.16,.3,"sine")},hover(ev){return X.step===1&&!!X.pick(ev,M.filter(m=>!m.c).map(m=>m.g))},key(k){if(k!==" ")return false;if(X.step===1){S.plug(M.findIndex(m=>!m.c));return true}if(X.step===2){S.lesson();return true}return false},
+    update(dt,t){const k=X.step,hid=k===3;tw+=dt;D.run(dt);if(les){les.t+=dt;if(les.t>.75)judge()}
+      if(k===3&&r){if(r.g!=null){r.t+=dt;if(r.t>3)ask()}ck+=((r.g==null?1:0)-ck)*smooth(dt,r.g==null?7:4.5);e=r.g!=null||ck<.4?r.c:e;if(ck>.92)e=r.c}else ck+=(0-ck)*smooth(dt,6);cl.set(ck);
+      EM.forEach((m,i)=>{const to=(hid?i===r.c&&(r.g!=null||ck>.9):i===e)?1:0;m.k+=(to-m.k)*smooth(dt,to?9:13);m.q.visible=m.k>.02;m.q.scale.setScalar(Math.max(.001,m.k));m.q.position.y=EY+(1-m.k)*.5+.05*Math.sin(t*1.7+i);m.q.rotation.z=i?0:.045*Math.sin(t*1.3);m.q.rotation.y=i===0?.5+.16*Math.sin(t*.7):0});
+      {const L=[],g=.62,u=(t*.85)%g;for(let i=0;i<11;i++){const q=.35+u+i*g;L.push({x:0,z:EZ,r:q,w:.15,a:.75*Math.min(1,1/(.55+.45*q))*sst(.35,.8,q)*(1-sst(4.6,6.8,q))})}air.set(L)}
+      M.forEach((m,i)=>{const w0=TAU*(.85+.22*i);m.A+=(a[i]*(1+.05*Math.sin(t*2.3+i*2))-m.A)*smooth(dt,4.5);m.ph+=dt*w0;m.pin.rotation.y=Math.PI/2+1.15*m.A*Math.sin(m.ph);m.nd.material.color.copy(wheel(m.pin.rotation.y,.78,.05+.12*m.A));m.cv+=((k?m.c:0)-m.cv)*smooth(dt,6);m.mt.set(.93*Math.min(1.05,m.A*m.A)*m.cv);const z=k?1:.001;m.mt.g.scale.y+=(z-m.mt.g.scale.y)*smooth(dt,7);m.mt.g.visible=m.mt.g.scale.y>.02;m.cb.visible=k>0&&m.cv>.05});
+      lx+=((k>1?1:0)-lx)*smooth(dt,6);BD.forEach((b,j)=>{b.g.visible=lx>.02;b.g.scale.setScalar(Math.max(.001,lx));b.l+=(b.to-b.l)*smooth(dt,10);b.lit(b.l);X.tag("l"+j,k>1?X.t.names[j]:null,V3(LX[j],0,LZ+.45),6)});rod.visible=lx>.02;
+      let mw=.6;for(const q of ws)for(const v of q)mw=Math.max(mw,Math.abs(v));for(let j=0;j<3;j++)for(let i=0;i<5;i++){ws[j][i]+=(w[j][i]-ws[j][i])*smooth(dt,5);const v=ws[j][i],h=(.008+.05*Math.min(1,Math.abs(v)/mw))*lx+.0005;Pa.set(MX[i]+(LX[j]-MX[i])*.02+(j-1)*.09,.08,Z0+.66);Pb.set(LX[j]+(i-2)*.07,.08,LZ-.32);Sc.set(h,Pa.distanceTo(Pb),h);Q.setFromUnitVectors(Yv,Pb.clone().sub(Pa).normalize());Mx.compose(Pa.clone().lerp(Pb,.5),Q,Sc);rod.setMatrixAt(j*5+i,Mx);rod.setColorAt(j*5+i,v>=0?cP:cN)}rod.instanceMatrix.needsUpdate=rod.instanceColor.needsUpdate=true;
+      X.tag("q",hid&&r&&r.g==null&&ck>.7?`<b class="qm">?</b>`:null,V3(0,EY-.02,EZ+1),0);X.tag("v",k===1?X.t.volt:null,V3(0,1.26,Z0-.72),-26);if(hid&&r&&r.g!=null&&r.t>.35)X.tag("a",X.t.was[r.c],V3(0,EY-.98,EZ),-4);else X.tag("a",null);
+      if(k===0){if(seen.every(Boolean)&&tw>1.1)X.done()}else if(k===1){const m=M.find(m=>!m.c);X.pulse(m?V3(m.g.position.x,.75,m.g.position.z):null);if(!m&&M[4].cv>.85&&M.every(m=>m.cv>.8))X.done()}else if(k===2){const q=acc();if(ga)ga((q-.0)/1,Math.round(100*q)+"\u202f%",q>=.95);if(q>=.95&&(!les||les.j&&les.t>1.1))X.done()}else if(rounds>=3&&r&&(r.g==null||r.t>1.2))X.done()}};return S}
+
+export const ST=[zoom,compasses,gmr,whirl,together,harvest,sense];

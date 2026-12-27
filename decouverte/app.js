@@ -1,15 +1,15 @@
 /* Petits aimants, grands tourbillons. Engine of the exhibit: pages, languages, sound, camera, touch. The experiments are in stations.js, the words in texts.js.
    ?borne : unattended screen (back to the start after 90 s, no outside links). Keys for a presenter: arrows, 1 to 6, H home, T hide the words, F full screen. */
-import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=15";
-import {FR,EN} from "./texts.js?v=15";
-import {ST} from "./stations.js?v=15";
+import {THREE,TAU,clamp,ease,wheel,css,studio,dispose,vortex,H0} from "./kit.js?v=16";
+import {FR,EN} from "./texts.js?v=16";
+import {ST} from "./stations.js?v=16";
 const $=(s,e=document)=>e.querySelector(s),calm=matchMedia("(prefers-reduced-motion:reduce)"),Q=new URLSearchParams(location.search),BORNE=Q.has("borne");
 /* a way back to the hub, only for someone who came from it or uses the home-screen app; visitors never see it */
 const HUB=(()=>{if(BORNE)return null;let r=null;try{const u=new URL(document.referrer);if(u.origin===location.origin&&!u.pathname.includes("/decouverte"))r=u.pathname}catch(e){}return r||(navigator.standalone||matchMedia("(display-mode:standalone)").matches?"../":null)})();if(HUB)$("#bHub").href=HUB;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let T=FR;{const l=Q.get("lang")||(BORNE?"fr":LS.get("dec_lang"));if(l==="en")T=EN}
 /* hue (degrees), lightness and strength of the colour of each station */
-const HUE=[[258,.42,.15],[305,.42,.14],[158,.42,.085],[352,.44,.15],[212,.44,.088],[35,.49,.135]];
+const HUE=[[258,.42,.15],[305,.42,.14],[158,.42,.085],[352,.44,.15],[212,.44,.088],[35,.49,.135],[238,.35,.085]];
 const HOME={hue:262};
 
 /* ---------- drawing surface ---------- */
@@ -41,7 +41,7 @@ const X={R,cam,snd,land:true,calm:()=>calm.matches,THREE,scene:null,get t(){retu
   ray(e){ndc.set(e.x/W*2-1,1-e.y/H*2);ray.setFromCamera(ndc,cam);return ray},
   hit(e,y){const r=X.ray(e).ray,k=(y-r.origin.y)/r.direction.y;return k>0?r.origin.clone().addScaledVector(r.direction,k):null},
   pick(e,list){const h=X.ray(e).intersectObjects(list,true)[0];if(!h)return null;let o=h.object;while(o&&!list.includes(o))o=o.parent;return o},
-  tag(id,html,v,dy=0){let e=tags.get(id);if(html==null){if(e){e.remove();tags.delete(id)}return}if(!e){e=document.createElement("span");$("#tags").appendChild(e);tags.set(id,e)}if(e._h!==html){e._h=html;e.innerHTML=html}const [x,y]=proj(v);e.style.transform=`translate(${x.toFixed(1)}px,${(y+dy).toFixed(1)}px) translate(-50%,0)`},
+  tag(id,html,v,dy=0){let e=tags.get(id);if(html==null){if(e){e.remove();tags.delete(id)}return}if(!e){e=document.createElement("span");$("#tags").appendChild(e);tags.set(id,e)}if(e._h!==html||e._w0!==W){e._h=html;e._w0=W;e.innerHTML=html;e._w=e.offsetWidth/2+6}let [x,y]=proj(v);x=clamp(x,Math.min(e._w,W/2),Math.max(W-e._w,W/2));e.style.transform=`translate(${x.toFixed(1)}px,${(y+dy).toFixed(1)}px) translate(-50%,0)`},
   pulse(v){pulseAt=touched?null:v},
   slider(o){const d=document.createElement("label");d.className="sl";d.innerHTML=`<span class="v"></span><span class="a">${o.a||""}</span><span class="b">${o.b||""}</span><input type="range" min="${o.min}" max="${o.max}" step="${o.step||"any"}" aria-label="${o.label||""}">`;const i=$("input",d),v=$(".v",d);const show=()=>{i.style.setProperty("--p",(1.6+96.8*(i.value-o.min)/(o.max-o.min))+"%");if(o.fmt){const h=o.fmt(+i.value);if(v._h!==h){v._h=h;v.innerHTML=h}}};if(!o.fmt)v.remove();i.value=o.val;show();
     i.addEventListener("input",()=>{show();o.on(+i.value)});i.addEventListener("change",()=>o.end&&o.end(+i.value));$("#ctl").appendChild(d);return {el:d,get v(){return +i.value},set(x){if(document.activeElement===i&&i.matches(":active"))return;i.value=x;show()},show}},
@@ -104,7 +104,7 @@ for(const ev of ["pointerup","pointercancel"])cv.addEventListener(ev,e=>{pts.del
 cv.addEventListener("wheel",e=>{if(cur>=0&&S.zoom){e.preventDefault();wake();S.zoom(Math.exp(-e.deltaY*.0016))}},{passive:false});
 for(const ev of ["pointerdown","keydown","input"])addEventListener(ev,wake,{capture:true,passive:true});if(BORNE)addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||$("#more").open)return;const inp=e.target.matches&&e.target.matches("input"),k=e.key;
-  if(/^[1-6]$/.test(k)){nav(+k-1);return}if(k==="h"||k==="H"||(k==="Escape"&&cur>=0&&!document.fullscreenElement)){nav(-1);return}if(k==="f"||k==="F"){$("#bFull").click();return}if(k==="t"||k==="T"){document.body.classList.toggle("notext");return}if(cur<0)return;
+  if(/^[1-9]$/.test(k)&&+k<=ST.length){nav(+k-1);return}if(k==="h"||k==="H"||(k==="Escape"&&cur>=0&&!document.fullscreenElement)){nav(-1);return}if(k==="f"||k==="F"){$("#bFull").click();return}if(k==="t"||k==="T"){document.body.classList.toggle("notext");return}if(cur<0)return;
   if(e.target===cv&&S.key&&/^Arrow| $/.test(k)){if(S.key(k)){e.preventDefault();touched=true;pulseAt=null;return}}if(!inp&&(k==="ArrowRight"||k==="PageDown")){e.preventDefault();next()}else if(!inp&&(k==="ArrowLeft"||k==="PageUp")){e.preventDefault();prev()}});
 
 /* ---------- clock ---------- */
