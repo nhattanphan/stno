@@ -86,18 +86,18 @@ dialog#ed::backdrop,dialog.pwd::backdrop,#srch::backdrop{background:rgba(15,42,6
  html{scroll-padding-top:16px}
  body{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100vh}
  body>header,body>header .wrap.sfw{grid-column:1/-1}
- body>header{display:grid;grid-template-columns:auto minmax(160px,1fr) auto auto;align-items:center;gap:0 18px;padding:12px 16px 12px 18px}
+ body>header{display:grid;grid-template-columns:auto minmax(160px,1fr) auto auto;align-items:center;gap:0 10px;padding:12px 16px 12px 18px}
  html.noel body>header{padding-top:36px}
  body>header .wrap:first-of-type{display:contents}
- body>header .wrap.sfw{display:block;grid-column:2;grid-row:1;max-width:640px;width:100%;margin:0;padding:0!important}
- .hbtns{grid-column:4;grid-row:1;flex-wrap:nowrap}
- .tabbar{grid-column:1;grid-row:2/4;position:sticky;top:0;align-self:start;z-index:20;padding:14px 0 calc(16px + var(--drift,0px));box-sizing:border-box;height:calc(100vh - 78px);min-height:max-content}
- html.noel .tabbar{height:calc(100vh - 112px)}
+ body>header .wrap.sfw{display:block;grid-column:2;grid-row:1;max-width:640px;width:auto;margin:0 0 0 8px;padding:0!important}
+ .hbtns{grid-column:3;grid-row:1;margin-left:8px;flex-wrap:nowrap}
+ .tabbar{grid-column:1;grid-row:2/4;position:sticky;top:0;align-self:start;z-index:20;padding:14px 0}
  .tabbar::after{display:none}
- .tabbar>.wrap{display:flex;flex-direction:column;align-items:stretch;gap:0;height:100%;padding:0 12px;max-width:none}
+ .tabbar>.wrap{display:block;padding:0 12px;max-width:none}
  nav.tabs{display:grid;flex:none;align-content:start;gap:4px;overflow:visible;margin:0;padding:0}
  .tab.onebar{display:none}.sbtn{display:none}
- .tabbar .acct{margin:auto 0 0;padding-top:16px;order:9}.acct .menu{left:0;right:auto;top:auto;bottom:calc(100% - 8px)}
+ body>header{position:relative;z-index:30}
+ .acct{grid-column:4;grid-row:1;justify-self:end;margin:0}.acct .menu{left:auto;right:0;top:calc(100% + 9px);bottom:auto}
  main{grid-column:2;grid-row:2;min-width:0}
  main>.wrap{max-width:1640px;margin:0;padding:20px 22px 30px;min-height:calc(100vh - 96px)}
  main{padding:0 14px 0 0}
@@ -110,7 +110,7 @@ dialog#ed::backdrop,dialog.pwd::backdrop,#srch::backdrop{background:rgba(15,42,6
 /* small windows and tablets: icons with a short name */
 @media (min-width:601px) and (max-width:1000px){
  :root{--rail:88px}.tab .lg,.tab .n,.tab.side{display:none}.tab .sm{display:inline}.tab.onebar{display:flex}.tabbar>.wrap{padding:0 8px}
- .acct{justify-content:center}.acct .nm{display:none}.acct .who2{padding:4px}.hbtns .bl{display:none}main{padding-right:10px}main>.wrap{padding:16px 16px 26px}}
+ .hbtns .bl{display:none}main{padding-right:10px}main>.wrap{padding:16px 16px 26px}}
 
 /* ---------- phone: bar at the bottom ---------- */
 @media (max-width:600px){

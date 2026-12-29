@@ -40,8 +40,10 @@
 .sfield{min-height:40px;padding:0 8px 0 15px;border:0;border-radius:99px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 2px rgba(8,20,38,.16);color:rgba(255,255,255,.88);font-size:15px}
 .sfield:hover{background:rgba(255,255,255,.2)}.sfield span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct .who2{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);border-color:transparent}
-/* account: last row of the menu, in line with the tabs */
-@media (min-width:1001px){.acct .who2{box-sizing:border-box;width:100%;gap:10px;min-height:46px;padding:6px 14px 6px 7px;border:0;border-radius:14px;font:600 14.5px var(--body);background:rgba(255,255,255,.1);box-shadow:none}.acct .who2:hover,.acct .who2[aria-expanded="true"]{background:rgba(255,255,255,.2)}.acct .av{width:32px;height:32px;font-size:14px}.acct .who2::after{content:"\25B4";margin-left:auto;opacity:.75}.acct .menu{width:100%;min-width:232px;box-sizing:border-box}}.acct .btn.si.si{border:0;border-radius:99px;box-shadow:var(--upn)}
+/* account: a capsule like the buttons beside it */
+@media (min-width:601px){.acct .who2{box-sizing:border-box;min-height:38px;gap:9px;padding:0 13px 0 5px;border:0;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.22);font:600 14px/1.2 var(--body)}.acct .who2:hover,.acct .who2[aria-expanded="true"]{background:rgba(255,255,255,.24)}.acct .av{width:28px;height:28px;font-size:13px}.acct .who2::after{content:"\25BE";opacity:.8;margin-left:-2px}.acct .menu{min-width:236px}}
+/* little room: the letter alone */
+@media (min-width:601px) and (max-width:1180px){.acct .who2{padding:0 5px;width:38px;justify-content:center}.acct .who2 .nm,.acct .who2::after{display:none}}
 
 /* ---------- buttons ---------- */
 :is(#view,#ed,#pv,#sheet,#lock,.pwd) .btn{min-height:38px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--ring),var(--up);font:600 14px/1.2 var(--body)}

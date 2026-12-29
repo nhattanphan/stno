@@ -3,6 +3,8 @@
 (()=>{
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),narrow=matchMedia("(max-width:900px)"),phoneW=matchMedia("(max-width:600px)");
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+/* the account: top right on a computer or a tablet, at the end of the bottom bar on a phone */
+const seat=()=>{const a=document.getElementById("acct"),h=document.querySelector(phoneW.matches?".tabbar>.wrap":"body>header>.wrap");if(a&&h&&a.parentNode!==h)h.appendChild(a)};seat();phoneW.addEventListener("change",seat);
 const smp=sid=>S.samples.find(x=>x._id===sid),sname=sid=>{const s=smp(sid);return s?shortName(s):sid};
 const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 
