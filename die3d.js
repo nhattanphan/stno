@@ -53,7 +53,7 @@ export function mount(host,o){const {THREE}=o,W=o.W,D=o.D,vs=Object.values(o.val
   /* camera: turned by th and ph around the plate, distance and shift chosen so that plate, axis and labels fill the frame */
   const V3=(x,y,z)=>new THREE.Vector3(x,y,z),mid=V3(0,H0*.4,0),corner=[];for(const x of [-W/2,W/2])for(const z of [-D/2,D/2])for(const y of [0,TOP])corner.push(V3(x,y,z));
   const kept=o.view.v&&o.view.v.sid===o.sid?o.view.v:null,HOME={th:small?.3:.42,ph:o.lay?.98:1.05,zm:1,fv:26,px:0,pz:0},TOPV={th:0,ph:.0001,zm:1,fv:2,px:0,pz:0};
-  let ease=false,v=kept?{...kept.p}:{...HOME},w=0,h=0,dist=1,dirty=true,last=0,anim=null,pad={l:60,r:30,t:46,b:46},fk="";
+  let ease=false,v=kept?{...kept.p}:{...HOME},w=0,h=0,dist=1,dirty=true,raf=0,anim=null,pad={l:60,r:30,t:46,b:46},fk="";
   c2.font=`600 12px ${o.font}`;const tw=Math.max(...ax.ticks.map(t=>c2.measureText(f(t)).width));
   const aim=(d,sx=0,sy=0)=>{const t=V3(mid.x+v.px,mid.y,mid.z+v.pz);cam.fov=v.fv;cam.near=d*.02;cam.far=d*4+100;cam.position.set(t.x+d*Math.sin(v.ph)*Math.sin(v.th),t.y+d*Math.cos(v.ph),t.z+d*Math.sin(v.ph)*Math.cos(v.th));cam.up.set(0,1,0);cam.lookAt(t);if(w){cam.aspect=w/h;cam.setViewOffset(w,h,sx,sy,w,h)}cam.updateMatrixWorld()};
   const q=V3(0,0,0),pt=(x,y,z)=>{q.set(x,y,z).project(cam);return [(q.x+1)/2*w,(1-q.y)/2*h]};
@@ -61,7 +61,7 @@ export function mount(host,o){const {THREE}=o,W=o.W,D=o.D,vs=Object.values(o.val
   const fit=()=>{const k=[v.th,v.ph,v.fv,w,h].map(x=>x.toFixed(4)).join();if(k===fk)return;fk=k;const p=[v.px,v.pz];v.px=v.pz=0;let a=1,b=20000,bb;const span=()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const c of corner){const [x,y]=pt(c.x,c.y,c.z);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return [x0,x1,y0,y1]};
     const iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;a=Math.hypot(W,D,H0)*.6;for(let i=0;i<30;i++){const m=Math.sqrt(a*b);aim(m);bb=span();if(bb[1]-bb[0]<=iw&&bb[3]-bb[2]<=ih)b=m;else a=m}
     dist=b;aim(b);bb=span();sx=(bb[0]+bb[1])/2-(pad.l+iw/2);sy=(bb[2]+bb[3])/2-(pad.t+ih/2);[v.px,v.pz]=p};
-  const size=()=>{const W1=host.clientWidth;if(W1===w||!W1)return;w=W1;h=Math.round(w<500?Math.min(430,Math.max(350,w*1.12)):Math.min(680,Math.max(430,w*.7)));ren.setSize(w,h,false);cv.style.height=h+"px";ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr);pad={l:Math.round(tw)+(w<500?22:34),r:w<500?20:40,t:w<500?52:44,b:w<500?40:42};dirty=true};
+  const size=()=>{const W1=host.clientWidth;if(W1===w||!W1)return;w=W1;h=Math.round(w<500?Math.min(430,Math.max(350,w*1.12)):Math.min(680,Math.max(430,w*.7)));ren.setSize(w,h,false);cv.style.height=h+"px";ov.width=Math.round(w*dpr);ov.height=Math.round(h*dpr);pad={l:Math.round(tw)+(w<500?22:34),r:w<500?20:40,t:w<500?52:44,b:w<500?40:42};touch()};
 
   /* ticks that get a number when the axis is L pixels long: all, else every 2nd, 4th... or only the powers of ten */
   const few=L=>{const room=k=>L/Math.max(1,k-1)>=14;let k=ax.ticks;if(room(k.length))return k;if(ax.lg){k=k.filter(t=>/^0*1$/.test(String(t).replace(/0+$/,"").replace(".","")));return k.length&&room(k.length)?k:[ax.lo,ax.hi]}
@@ -90,25 +90,27 @@ export function mount(host,o){const {THREE}=o,W=o.W,D=o.D,vs=Object.values(o.val
 
   /* pointing, turning, zooming */
   const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),tip=host.querySelector(".d3tip"),pts=new Map();let hov=null,sel=null,drag=null,moved=0,pd=0,pc=null;
-  const save=()=>{o.view.v={sid:o.sid,p:{...v,fv:ease?26:v.fv}}},go=(to,ms=420)=>{const a={...v};to={...to};to.th=a.th+Math.atan2(Math.sin(to.th-a.th),Math.cos(to.th-a.th));if(calm.matches){v=to;dirty=true;save();return}const t0=performance.now();anim=t=>{const k=Math.min(1,(t-t0)/ms),s=k<.5?4*k*k*k:1-(-2*k+2)**3/2;for(const i in v)v[i]=a[i]+(to[i]-a[i])*s;if(k===1){anim=null;save()}dirty=true}};
+  const save=()=>{o.view.v={sid:o.sid,p:{...v,fv:ease?26:v.fv}}},go=(to,ms=420)=>{const a={...v};to={...to};to.th=a.th+Math.atan2(Math.sin(to.th-a.th),Math.cos(to.th-a.th));if(calm.matches){v=to;touch();save();return}const t0=performance.now();anim=t=>{const k=Math.min(1,(t-t0)/ms),s=k<.5?4*k*k*k:1-(-2*k+2)**3/2;for(const i in v)v[i]=a[i]+(to[i]-a[i])*s;if(k===1){anim=null;save()}touch()};touch()};
   const free=()=>{anim=null;ease=v.fv<26;if(v.ph<.15)v.ph=.15;mark()};
-  const pan=(dx,dy)=>{const s=2*dist*v.zm*Math.tan(v.fv*Math.PI/360)/h,c=Math.cos(v.th),n=Math.sin(v.th);v.px=Math.max(-W/2,Math.min(W/2,v.px-(dx*c+dy*n)*s));v.pz=Math.max(-D/2,Math.min(D/2,v.pz-(-dx*n+dy*c)*s));dirty=true};
+  const pan=(dx,dy)=>{const s=2*dist*v.zm*Math.tan(v.fv*Math.PI/360)/h,c=Math.cos(v.th),n=Math.sin(v.th);v.px=Math.max(-W/2,Math.min(W/2,v.px-(dx*c+dy*n)*s));v.pz=Math.max(-D/2,Math.min(D/2,v.pz-(-dx*n+dy*c)*s));touch()};
   const at=e=>{const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const k=ray.intersectObjects(bars)[0];return k?k.object:null};
-  const setHov=(b,e)=>{if(b!==hov){dirty=true;if(hov)hov.material.emissive.setHex(0);if(b)b.material.emissive.setHex(0x2a2a2a);hov=b}if(b){const r=host.getBoundingClientRect(),d=b.userData;tip.hidden=false;tip.textContent=`${d.n}: ${d.txt||o.show(d.v)}`;tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-6,e.clientX-r.left+14))+"px";tip.style.top=(e.clientY-r.top+14)+"px";cv.style.cursor="pointer"}else{tip.hidden=true;cv.style.cursor="grab"}};
+  const setHov=(b,e)=>{if(b!==hov){touch();if(hov)hov.material.emissive.setHex(0);if(b)b.material.emissive.setHex(0x2a2a2a);hov=b}if(b){const r=host.getBoundingClientRect(),d=b.userData;tip.hidden=false;tip.textContent=`${d.n}: ${d.txt||o.show(d.v)}`;tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-6,e.clientX-r.left+14))+"px";tip.style.top=(e.clientY-r.top+14)+"px";cv.style.cursor="pointer"}else{tip.hidden=true;cv.style.cursor="grab"}};
   cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}drag=[e.clientX,e.clientY,v.th,v.ph];moved=0;cv.setPointerCapture(e.pointerId)});
   cv.addEventListener("pointermove",e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);
-    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];anim=null;if(pd)v.zm=Math.max(.15,Math.min(2.5,v.zm*pd/d));if(pc)pan(m[0]-pc[0],m[1]-pc[1]);pd=d;pc=m;moved=9;dirty=true;mark();return}
+    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];anim=null;if(pd)v.zm=Math.max(.15,Math.min(2.5,v.zm*pd/d));if(pc)pan(m[0]-pc[0],m[1]-pc[1]);pd=d;pc=m;moved=9;touch();mark();return}
     if(!drag){if(e.pointerType!=="touch")setHov(at(e),e);return}
     const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(e.buttons&2||e.shiftKey){anim=null;pan(dx,dy);drag=[e.clientX,e.clientY,v.th,v.ph];moved=9;setHov(null);mark();return}
-    moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>4){free();v.th=drag[2]-dx*.008;v.ph=Math.max(.15,Math.min(1.5,drag[3]-dy*.006));setHov(null);dirty=true}});
+    moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>4){free();v.th=drag[2]-dx*.008;v.ph=Math.max(.15,Math.min(1.5,drag[3]-dy*.006));setHov(null);touch()}});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2){pd=0;pc=null}if(drag&&moved<5&&e.type==="pointerup"){const b=at(e);if(b)o.pick(b.userData.n)}drag=null;save()};
   cv.addEventListener("contextmenu",e=>e.preventDefault());cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",()=>{if(!drag)setHov(null)});
-  cv.addEventListener("wheel",e=>{e.preventDefault();anim=null;v.zm=Math.max(.15,Math.min(2.5,v.zm*(1+Math.sign(e.deltaY)*.1)));dirty=true;save();mark()},{passive:false});
+  cv.addEventListener("wheel",e=>{e.preventDefault();anim=null;v.zm=Math.max(.15,Math.min(2.5,v.zm*(1+Math.sign(e.deltaY)*.1)));touch();save();mark()},{passive:false});
   /* 3D (also: back to the start view) and from above */
   const bar=document.createElement("div");bar.className="seg d3v";bar.setAttribute("role","group");bar.setAttribute("aria-label","View");bar.innerHTML=`<button type="button" data-w="3d">3D</button><button type="button" data-w="top">Top</button>`;host.append(bar);
   const same=(a,b)=>["ph","zm","px","pz"].every(k=>Math.abs(a[k]-b[k])<.02),mark=(to=v)=>{bar.children[0].setAttribute("aria-pressed",String(same(to,HOME)&&Math.abs(Math.sin((to.th-HOME.th)/2))<.01));bar.children[1].setAttribute("aria-pressed",String(same(to,TOPV)))};
   bar.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;const to=b.dataset.w==="top"?TOPV:HOME;setHov(null);go(to);mark(to)});mark();
-  const wake=()=>{dirty=true};document.addEventListener("visibilitychange",wake);
-  /* drawn only when something changed */
-  const loop=t=>{if(!cv.isConnected){document.removeEventListener("visibilitychange",wake);trash.forEach(x=>x.dispose());ren.dispose();return}requestAnimationFrame(loop);size();if(!w)return;if(anim)anim(t);else if(ease){v.fv=Math.min(26,v.fv*1.25+.4);ease=v.fv<26;dirty=true}const n=o.chosen();if(n!==sel){sel=n;dirty=true}if(!dirty&&t-last<2000)return;dirty=false;last=t;fit();aim(dist*v.zm,sx,sy);draw()};requestAnimationFrame(loop);
+  const wake=()=>{touch()};document.addEventListener("visibilitychange",wake);
+  /* drawn only when something changed; a slow look five times a second for a new size or another chosen device */
+  function touch(){dirty=true;if(!raf&&cv.isConnected)raf=requestAnimationFrame(frame)}
+  function frame(t){raf=0;size();if(!w)return;if(anim)anim(t);else if(ease){v.fv=Math.min(26,v.fv*1.25+.4);ease=v.fv<26;touch()}if(!dirty)return;dirty=false;fit();aim(dist*v.zm,sx,sy);draw();if(anim||ease)touch()}
+  const look=setInterval(()=>{if(!cv.isConnected){clearInterval(look);cancelAnimationFrame(raf);document.removeEventListener("visibilitychange",wake);trash.forEach(x=>x.dispose());ren.dispose();return}const n=o.chosen();if(n!==sel){sel=n;touch()}else if(host.clientWidth!==w)touch()},200);sel=o.chosen();touch();
   return {ax,capd}}

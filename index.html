@@ -623,7 +623,7 @@ h1 .brand::after{display:none}
 @media (max-width:600px){body.guest .acct .note{display:none}body.guest .acct{flex:none;margin-right:4px}body.guest .acct .si{white-space:nowrap}}
 .publ{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tnote{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tnote h4{margin:0 0 6px}
 </style>
-<link rel="stylesheet" href="fx.css?v=8">
+<link rel="stylesheet" href="fx.css?v=9">
 <link rel="stylesheet" href="ui.css?v=6">
 <link rel="stylesheet" href="results.css?v=1">
 <link rel="stylesheet" href="glass.css?v=3">
@@ -1148,7 +1148,7 @@ async function mountStack(s,sid,sel){const host=$("#stkHost");if(!host)return;co
   cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();if(drag){th=drag[2]-(e.clientX-drag[0])*0.01;ph=Math.max(.55,Math.min(1.5,drag[3]-(e.clientY-drag[1])*0.008));return}
     mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(meshes.flat())[0];hi(h?h.object.userData.i:-1)});
   const size=()=>{const w=cv.clientWidth||400,h=cv.clientHeight||320;if(w===W&&h===Hh)return false;W=w;Hh=h;ren.setSize(w,h,false);colW=ent.length?Math.ceil(Math.max(...ls.map(e=>e.offsetWidth)))+46:0;ov.firstChild.setAttribute("viewBox",`0 0 ${w} ${h}`);cam.aspect=w/h;cam.setViewOffset(w,h,colW/2,0,w,h);cam.updateProjectionMatrix();return true};
-  const loop=()=>{if(!cv.isConnected&&(STK.canvas!==cv||view()!=="die")){api.dispose();return}raf=requestAnimationFrame(loop);if(!cv.isConnected)return;if(ov.parentNode!==cv.parentNode)cv.after(ov);
+  const loop=()=>{if(!cv.isConnected&&(STK.canvas!==cv||view()!=="die")){api.dispose();return}raf=cv.isConnected?requestAnimationFrame(loop):setTimeout(loop,300);if(!cv.isConnected)return;if(ov.parentNode!==cv.parentNode)cv.after(ov);
     const rs=size();ex=Math.abs(exT-ex)<.002?exT:ex+(exT-ex)*.16;const k=[th,ph,ex,W,Hh].map(v=>v.toFixed(4)).join();if(k===sig&&!rs)return;sig=k;place();for(let q=0;q<14;q++){camPos();fit()}camPos();ren.render(scene,cam);labels()};
   const api={explode(on){exT=on?1:0},reset(){th=.7;ph=1.2;exT=0;S.stkx=false;STK.view=null},hi,dispose(){cancelAnimationFrame(raf);ov.remove();[...geos,...mats,...extra].forEach(g=>g.dispose());ren.dispose();if(STK.canvas===cv){STK.canvas=null;STK.api=null;STK.key=null}}};
   host.prepend(cv);const ld=host.querySelector(".stkload");if(ld)ld.remove();STK.canvas=cv;STK.api=api;STK.key=key;bindStk();loop()}
@@ -1324,7 +1324,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-dq]"
 const D3={view:{}},D3T={rrh:"R min",bbw:"Broadband width"};
 /* the 3D bars themselves are in die3d.js; here only where each device stands on the die */
 async function mountDist(){const host=$("#d3Host");if(!host||host.dataset.on)return;host.dataset.on=1;const sid=host.dataset.sid,q=host.dataset.q,lg=!!host.dataset.lg;
-  let THREE,M;try{[THREE,M]=await Promise.all([loadThree(),import("./die3d.js?v=1")])}catch(e){host.dataset.on="";host.querySelector(".stkload").textContent="3D view unavailable (could not be loaded). Reload the page to try again.";return}if(!host.isConnected)return;
+  let THREE,M;try{[THREE,M]=await Promise.all([loadThree(),import("./die3d.js?v=2")])}catch(e){host.dataset.on="";host.querySelector(".stkload").textContent="3D view unavailable (could not be loaded). Reload the page to try again.";return}if(!host.isConnected)return;
   const m=DEV.maps[sid],g=geo(m),V0=distVals(sid,q),[lab,unit]=DQ[q],vals={};for(const [n,v] of Object.entries(V0))if(!lg||v>0)vals[n]=v;
   const open=new Set(q==="rmm"?devNames(sid).filter(n=>{const r=rmmOf(devGet(sid,n));return r&&r.open}):q==="bbw"?sdNoBB(sid):[]);
   const nc=g.cols.length,nr=g.rows.length,P=1.25,cells=[],LY=layOf(sid),U=2,W=LY?LY.w*U:nc*P+.5,D=LY?LY.d*U:nr*P+.5,lx=v=>v*U-W/2,lz=v=>v*U-D/2,cx=i=>(i-(nc-1)/2)*P,rz=i=>(i-(nr-1)/2)*P;
@@ -2011,7 +2011,7 @@ distSec=(o=>function(sid){if(sdIs(sid))resLoad(sid);return o(sid)})(distSec);
  let run=0;const calm=matchMedia("(prefers-reduced-motion:reduce)");function go(){if(run||calm.matches)return;run=1;const t0=performance.now(),T=3600;(function f(t){const u=Math.min(1,(t-t0)/T);draw(.36*Math.sin(Math.PI*Math.min(1,u*1.0))**.6*(1-u*.0)+.0,.9+u*6.2832*3);if(u<1)requestAnimationFrame(f);else{run=0;draw(0,0)}})(t0)}
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
-<script src="drift.js?v=1"></script>
-<script src="fx.js?v=8"></script>
+<script src="drift.js?v=2"></script>
+<script src="fx.js?v=9"></script>
 <script src="ui.js?v=8"></script>
 </body></html>

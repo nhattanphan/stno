@@ -17,7 +17,7 @@ const at=x=>{const u=clamp((x-left)/ST,0,N-1.001),i=Math.floor(u);return h[i]+(h
 function place(){const bar=document.querySelector(".tabbar"),host=phone.matches&&bar?bar:document.body;if(cv.parentNode!==host)host.appendChild(cv)}
 function size(){place();const w=cv.clientWidth,q=Math.min(2,devicePixelRatio||1),c=Math.round(phone.matches?118:200);if(!w)return;if(w===W&&c===CH&&q===Q&&h){pos();return}const old=h,oN=N;W=w;CH=c;Q=q;cv.style.height=CH+"px";cv.width=Math.round(W*Q);cv.height=Math.round(CH*Q);N=Math.ceil(W/ST)+2;const n=new Float32Array(N),src=old||(seed?seed.h:null),m=old?oN:src?src.length:0;if(m>1)for(let i=0;i<N;i++){const u=i/(N-1)*(m-1),k=Math.min(m-2,Math.floor(u));n[i]=src[k]+(src[k+1]-src[k])*(u-k)}if(!old&&seed)age=seed.t||0;h=n;pend=new Float32Array(N);cap=new Float32Array(N);for(let i=0;i<N;i++)cap[i]=hill(i*ST);men=men.length?men:[{u:.86,z:1,from:150,k:0,a:0,va:0,y:0,vy:0,f:1},{u:.1,z:.68,from:480,k:0,a:0,va:0,y:0,vy:0,f:-1}];pos();dirty=true}
 function pos(){const r=cv.getBoundingClientRect();base=r.bottom;left=r.left}
-function setOn(v){if(v===on)return;on=v;cv.hidden=!v;if(v){size()}else{P=[];publish(0)}}
+function setOn(v){if(v===on)return;on=v;cv.hidden=!v;if(v){size();if(h){draw();seen=Float32Array.from(h)}}else{P=[];publish(0)}}
 const publish=v=>{if(v===pub)return;pub=v;document.documentElement.style.setProperty("--drift",v+"px")};
 function save(){let s=[];const m=Math.min(140,N);for(let i=0;i<m;i++)s.push(+h[Math.round(i/(m-1)*(N-1))].toFixed(1));try{sessionStorage.setItem("lafhub_snow",JSON.stringify({s:S0,t:Math.round(age),h:s}))}catch(e){}}
 /* a flake of radius r lands at x: its snow is spread a little and comes up softly */
@@ -28,23 +28,29 @@ function sweep(x0,y0,x1,y1,dt){const vx=clamp((x1-x0)/dt,-1500,1500),vy=clamp((y
     if(got<.6)continue;hit=true;const dir=Math.sign(vx)||(Math.random()<.5?-1:1);/* half is pushed ahead, some flies, a little is lost */const a=c+dir*(R/ST+3);for(let i=Math.max(0,Math.floor(a-8));i<=Math.min(N-1,Math.ceil(a+8));i++){const d=(i-a)/4;pend[i]+=got*.5/7.1*Math.exp(-d*d)}
     let fly=got*.32;while(fly>.3&&P.length<150){const q=Math.min(fly,rnd(.8,3.2));fly-=q;P.push({x:x+rnd(-R,R)*.6,y:base-at(x)-rnd(0,8),vx:vx*rnd(.15,.5)+rnd(-60,60),vy:Math.min(0,vy)*rnd(.1,.4)-rnd(70,230),r:1.1+q*.75,q})}}
   for(const m of men){if(m.k<.5)continue;const X=left+m.u*W,Y=base-at(X),H=men0(m);if(x1>X-H*.42&&x1<X+H*.42&&y1>Y-H-6&&y1<base){if(m.y===0&&Math.abs(vx)+Math.abs(vy)>40){m.vy=-clamp(90+Math.abs(vy)*.12,90,190);m.va+=clamp(vx*.006,-5,5)}hit=true}}
-  if(hit)dirty=true}
+  if(hit){dirty=true;wake()}}
 const men0=m=>(phone.matches?38:58)*m.z*m.k;
 function move(x,y){if(!on||!h)return;const t=performance.now();if(px!=null&&t-pt<140)sweep(px,py,x,y,Math.max(.008,(t-pt)/1e3));px=x;py=y;pt=t}
 addEventListener("pointermove",e=>{if(e.pointerType!=="touch")move(e.clientX,e.clientY)},{passive:true});
 /* a finger clears the snow only when it starts on it: scrolling the page leaves it alone */
 let fing=false;addEventListener("touchstart",e=>{const t=e.touches[0];fing=on&&!!h&&t.clientY>base-at(t.clientX)-14&&t.clientY<base+4;px=t.clientX;py=t.clientY;pt=performance.now()},{passive:true});addEventListener("touchmove",e=>{if(fing){const t=e.touches[0];move(t.clientX,t.clientY)}},{passive:true});addEventListener("touchend",()=>{fing=false;px=null},{passive:true});
-function step(dt){if(!on)return;if(!h){size();if(!h)return}age+=dt;const T=top(),g=1-Math.exp(-dt/260);let big=0;
+function step(dt,quiet){if(!on)return;if(!h){size();if(!h)return}age+=dt;const T=top(),g=1-Math.exp(-dt/260);let big=0;
   for(let i=0;i<N;i++){const lim=cap[i]*T;if(h[i]<lim)h[i]+=(lim-h[i])*g*.62;const p=pend[i]*(1-Math.exp(-dt*7));h[i]+=p;pend[i]-=p}
   /* snow slides where it is too steep, and rounds off */
   for(let k=0;k<2;k++)for(let i=1;i<N;i++){const d=h[i]-h[i-1],m=ST*1.05;if(Math.abs(d)>m){const e=(Math.abs(d)-m)*.42*Math.sign(d);h[i]-=e;h[i-1]+=e}}
   const s=1-Math.exp(-dt*1.1);let a=h[0];for(let i=1;i<N-1;i++){const b=h[i];h[i]+=((a+h[i+1])/2-b)*s;a=b}h[0]+=(h[1]-h[0])*s;h[N-1]+=(h[N-2]-h[N-1])*s;for(let i=0;i<N;i++){if(h[i]<0)h[i]=0;if(h[i]>CH-14)h[i]=CH-14;if(h[i]>big)big=h[i]}
   for(const p of P){p.vy+=760*dt;p.vx*=Math.exp(-dt*.9);p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<left||p.x>left+W){p.dead=true}else if(p.vy>0&&p.y>=base-at(p.x)){p.dead=true;const c=Math.round((p.x-left)/ST);for(let j=-2;j<=2;j++)if(c+j>=0&&c+j<N)pend[c+j]+=p.q*.18}}
   if(P.length){P=P.filter(p=>!p.dead);dirty=true}
-  for(const m of men){const X=left+m.u*W,want=age>m.from&&at(X)>8?1:m.k>.01&&at(X)>4?1:0,k0=m.k;m.k+=(want-m.k)*(1-Math.exp(-dt*(want?1.6:5)));if(Math.abs(m.k-k0)>.0005)dirty=true;if(m.y||m.vy){m.vy+=620*dt;m.y+=m.vy*dt;if(m.y>=0){m.y=0;if(m.vy>70)m.vy*=-.32;else m.vy=0}dirty=true}const i=clamp((X-left)/ST,3,N-4)|0,sl=clamp(Math.atan2(h[i-3]-h[i+3],6*ST),-.3,.3);m.va+=((sl-m.a)*70-m.va*5)*dt;m.a+=m.va*dt;if(Math.abs(m.va)>.02)dirty=true}
-  rt-=dt;if(rt<0){rt=.25;pos()}
+  for(const m of men){const X=left+m.u*W,want=age>m.from&&at(X)>8?1:m.k>.01&&at(X)>4?1:0,k0=m.k;m.k+=(want-m.k)*(1-Math.exp(-dt*(want?1.6:5)));if(Math.abs(m.k-k0)>.0005)dirty=grow=true;if(m.y||m.vy){m.vy+=620*dt;m.y+=m.vy*dt;if(m.y>=0){m.y=0;if(m.vy>70)m.vy*=-.32;else m.vy=0}dirty=true}const i=clamp((X-left)/ST,3,N-4)|0,sl=clamp(Math.atan2(h[i-3]-h[i+3],6*ST),-.3,.3);m.va+=((sl-m.a)*70-m.va*5)*dt;m.a+=m.va*dt;if(Math.abs(m.va)>.02)dirty=true}
+  rt-=dt;if(rt<0&&!quiet){rt=.25;pos()}
   saved+=dt;if(saved>4){saved=0;save();let mean=0;for(let i=0;i<N;i++)mean+=h[i];mean/=N;publish(Math.ceil((mean*.5+big*.5)/8)*8)}
-  wait+=dt;if(dirty||wait>.2){draw();wait=0;dirty=false}}
+  if(quiet)return;wait+=dt;if(dirty||wait>.2){draw();wait=0;dirty=false}}
+/* calm weather: once a second, and a new drawing only when the bank has changed. Something moves (thrown snow, the snowman): drawn frame by frame until it is still again */
+let raf=0,lt=0,grow=false,seen=null;
+const lively=()=>P.length>0||grow||men.some(m=>m.y||m.vy||Math.abs(m.va)>.03);
+function frame(t){raf=0;const dt=Math.min(.05,Math.max(.004,(t-lt)/1e3));lt=t;grow=false;step(dt);if(on&&lively())raf=requestAnimationFrame(frame);else if(h)seen=Float32Array.from(h)}
+function wake(){if(!raf&&on){lt=performance.now();raf=requestAnimationFrame(frame)}}
+function tick(s){if(!on||raf)return;grow=false;for(let i=0;i<s*20;i++)step(.05,true);if(!h)return;pos();if(lively()){wake();return}let d=seen&&seen.length===N?0:9;if(!d)for(let i=0;i<N;i++){const e=Math.abs(h[i]-seen[i]);if(e>d)d=e}if(d>.35){draw();seen=Float32Array.from(h);dirty=false}}
 function line(off,k){cx.beginPath();cx.moveTo(-6,CH+4);cx.lineTo(-6,CH-h[0]*k+off);for(let i=0;i<N-1;i++){const x=i*ST,y=CH-h[i]*k+off,X=(i+1)*ST,Y=CH-h[i+1]*k+off;cx.quadraticCurveTo(x,y,(x+X)/2,(y+Y)/2)}cx.lineTo(W+8,CH-h[N-1]*k+off);cx.lineTo(W+8,CH+4);cx.closePath()}
 function draw(){cx.setTransform(Q,0,0,Q,0,0);cx.clearRect(0,0,W,CH);let big=0;for(let i=0;i<N;i++)if(h[i]>big)big=h[i];if(big<.4&&!P.length)return;
   for(const m of men)if(m.k>.02)man(m);
@@ -63,5 +69,5 @@ function man(m){const X=m.u*W,H=men0(m),i=Math.min(N-1,Math.round(X/ST));cx.save
   cx.fillStyle="#2a3140";for(const s of [-3.4,4.6]){cx.beginPath();cx.arc(s,-38,1.45,0,TAU);cx.fill()}cx.fillStyle="#e98a4d";cx.beginPath();cx.moveTo(.6,-36);cx.lineTo(10.5,-33.6);cx.lineTo(.8,-32.6);cx.closePath();cx.fill();
   const L=(y,w,k,c)=>{cx.fillStyle=c;cx.beginPath();cx.roundRect(-w/2,y,w,k,1.2);cx.fill()};L(-46,21,2.8,"#5b708f");L(-51,14,5,"#8ea4c0");const g=cx.createLinearGradient(-7,0,7,0);["#ef8a6c","#f2c66d","#7ccbb0","#1e92ff","#7a5cc4"].forEach((c,k)=>g.addColorStop(k/4,c));L(-56,14,5,g);L(-57.2,14,1.6,"#f4f8fc");cx.restore()}
 let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(on)size()},140)});addEventListener("pagehide",()=>{if(on&&h)save()});phone.addEventListener("change",()=>{if(on)size()});
-window.HubDrift={setOn,step,land,at:x=>on&&h?at(x):0,get base(){return on&&h?base:Infinity},_:{get h(){return h},get age(){return age},set age(v){age=v},get men(){return men},get P(){return P},get base(){return base},draw}};
+window.HubDrift={setOn,step,tick,land,at:x=>on&&h?at(x):0,get base(){return on&&h?base:Infinity},_:{get h(){return h},get age(){return age},set age(v){age=v},get men(){return men},get P(){return P},get base(){return base},draw}};
 })();
