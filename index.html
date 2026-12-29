@@ -627,6 +627,7 @@ h1 .brand::after{display:none}
 </style>
 <link rel="stylesheet" href="fx.css?v=5">
 <link rel="stylesheet" href="ui.css?v=5">
+<link rel="stylesheet" href="results.css?v=1">
 <script>/* Christmas look, 1 Dec to 6 Jan, unless switched off on this device: set before the first paint */
 (d=>{let s=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);try{if(localStorage.getItem("lafhub_noel")==="0")s=false}catch(e){}if(s){document.documentElement.classList.add("noel");document.querySelector("meta[name=theme-color]").content="#cbdbe9"}})(new Date())</script>
 </head><body>
@@ -689,7 +690,7 @@ function devUndo(sid,n){const id=sid+"__"+n,it=LV.items["dev__"+id],was=it&&!it.
 let ACCESS=null; /* "admin" (team account, sees everything) or "guest" (Theory and Papers only) */
 const ADMINS=["nhat-tan.phan@cnrs-thales.fr","vincent.cros@cnrs-thales.fr","romain.lebrun@cnrs.fr"];
 function view(){if(/^#learn|^#p-[^-]+-learn/.test(location.hash))history.replaceState(null,"",location.hash.replace(/^#learn/,"#theory").replace(/^(#p-[^-]+-)learn/,"$1theory")); /* links saved before the rename */
-  const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");if(ACCESS==="guest")return v==="papers"?"papers":"theory";return ["overview","samples","die","meetings","talks","theory","papers","files","p","code","photos","meet"].includes(v)?v:"overview"}
+  const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");if(ACCESS==="guest")return v==="papers"?"papers":"theory";return ["overview","samples","die","res","meetings","talks","theory","papers","files","p","code","photos","meet"].includes(v)?v:"overview"}
 function drive(k){return (S.config&&S.config[k])||""}
 function myName(){try{return localStorage.getItem("lafhub_name")||""}catch(e){return ""}}
 function setName(n){if(n)try{localStorage.setItem("lafhub_name",n)}catch(e){}}
@@ -743,8 +744,8 @@ function measPos(sid,n){const L=devOrder(sid),M=L.filter(x=>x===n||isMeas(sid,x)
 function render(){
   const v=view();const nav=$("nav.tabs"),sig=(ACCESS||"")+MODE+"|"+S.projects.map(p=>p.key).join(",");if(nav.dataset.sig!==sig){nav.innerHTML=navHTML();nav.dataset.sig=sig}
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===MODE)));
-  let act=v==="die"?"samples":v==="talks"?"meetings":(v==="theory"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act="p-"+pkey();
-  if(MODE==="project"&&v==="die"){const s=S.samples.find(x=>x._id===dieId());if(s)act="p-"+s.project}
+  let act=v==="die"||v==="res"?"samples":v==="talks"?"meetings":(v==="theory"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act="p-"+pkey();
+  if(MODE==="project"&&(v==="die"||v==="res")){const s=S.samples.find(x=>x._id===(v==="res"?resAt()[0]:dieId()));if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
   const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",PH.got||navigator.onLine===false?phList().length:0);
   const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;const vb=$("#visioBtn");if(vb){if(view()==="meet")vb.setAttribute("aria-current","page");else vb.removeAttribute("aria-current")}
@@ -752,7 +753,7 @@ function render(){
   const keep={};["chatIn","chatName","dvNote","dvSt","updIn","updKind"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
   const ae=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.id,sel=ae&&document.activeElement.selectionStart;
   if(v==="die"){const dn=dieDev();S.dsel=dn?[dieId(),dn]:null}
-  const html=({meet:vMeet,photos:vPhotos,code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,theory:vLearn,papers:vPapers,files:vFiles})[v](),vk=v+"|"+baseHash(),same=el._k===vk;
+  const html=({meet:vMeet,photos:vPhotos,code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,res:vRes,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,theory:vLearn,papers:vPapers,files:vFiles})[v](),vk=v+"|"+baseHash(),same=el._k===vk;
   if(SOFT&&same&&el._h===html){if(window.HubUI)HubUI.dev();drawLive();return}
   const opn=SOFT&&same?[...el.querySelectorAll("details")].map(d=>d.open):null,y0=scrollY;
   if(same&&el.offsetHeight>innerHeight){el.style.minHeight=el.offsetHeight+"px";clearTimeout(el._mh);el._mh=setTimeout(()=>{el.style.minHeight=""},900)}
@@ -1841,7 +1842,7 @@ async function backupAll(say){const {fs,db}=await fbInit();const kd=await fs.get
   const out={format:"laf-stno-hub-backup",v:1,made:new Date().toISOString(),by:meName(),key:kd.data().k,note:"json = readable content; raw = AES-256-GCM (iv, ct in base64) opened with key",counts:{},docs:{}};let n=0;
   for(const col of ["items","updates","pdoc","pcom","phist"]){out.docs[col]={};let last=null;
     for(;;){const c=[fs.orderBy(fs.documentId()),fs.limit(25)];if(last)c.splice(1,0,fs.startAfter(last));const snap=await fs.getDocsFromServer(fs.query(fs.collection(db,col),...c));
-      for(const d of snap.docs){last=d.id;if(col==="phist"&&d.id.startsWith("mf_"))continue;const x=d.data(),o={t:x.t&&x.t.toMillis?x.t.toMillis():null};
+      for(const d of snap.docs){last=d.id;if(col==="phist"&&d.id.startsWith("mf_")||col==="pdoc"&&d.id.startsWith("rx_"))continue;const x=d.data(),o={t:x.t&&x.t.toMillis?x.t.toMillis():null};
         try{o.json=await decB(CR.k,x)}catch(e){o.raw={iv:x.iv,ct:x.ct}}out.docs[col][d.id]=o;n++}
       say(n+" records…");if(snap.docs.length<25)break}
     out.counts[col]=Object.keys(out.docs[col]).length}
@@ -2000,7 +2001,8 @@ function sdLoad(sid){if(sid in SD||SDL[sid]||!dbUp()||ACCESS!=="admin")return;SD
 const sdWin=(a,b)=>!b||((a.w>=1)!==(b.w>=1)?a.w>=1:a.w*Math.abs(a.m)>b.w*Math.abs(b.m));
 /* best run of each device; names follow the die map (C5J1 = C5_J1) */
 function sdDev(sid){const o=SD[sid];if(!o)return {};if(o._d)return o._d;const nm={};for(const n of devNames(sid)){const k=dxKey(n);if(k&&!nm[k])nm[k]=n}const R={};
-  for(const x of Object.values(o.files||{})){const n=nm[dxKey(x.dev)];if(!n)continue;const r=R[n]=R[n]||{runs:0,s:0,z:null,bb:null};r.runs++;
+  const BB=window.HubRes?HubRes.bands(sid):{}; /* same broadband definition as the Results page, where the procedure is stored there */
+  for(const [fn,x0] of Object.entries(o.files||{})){const x=fn in BB?{...x0,bb:BB[fn]}:x0;const n=nm[dxKey(x.dev)];if(!n)continue;const r=R[n]=R[n]||{runs:0,s:0,z:null,bb:null};r.runs++;
     if(x.m/x.P>r.s){r.s=x.m/x.P;r.v=x.m;r.sc=x.mc;r.sd=x.d}if(x.z&&x.z/x.P>(r.z||0)){r.z=x.z/x.P;r.zv=x.z;r.zc=x.zc;r.zd=x.d}if(x.bb&&sdWin(x.bb,r.bb))r.bb={...x.bb,d:x.d}}
   Object.defineProperty(o,"_d",{value:R,configurable:true});return R}
 const sdNoBB=sid=>Object.entries(sdDev(sid)).filter(([,r])=>!(r.bb&&r.bb.w>=1)).map(([n])=>n);
@@ -2014,21 +2016,24 @@ function sdTable(sid,q){const R=sdDev(sid);const val=r=>q==="s0"?r.z||0:q==="bbw
 distSec=(o=>function(sid){const sd=sdIs(sid);if(sd)sdLoad(sid);let h=o(sid);const cut=k=>{h=h.replace(new RegExp(`<button type="button" data-dq="${k}"[^>]*>[^<]*</button>`),"")};if(!sd){["smax","s0","bbw"].forEach(cut);return h}
   if(!(sid in RH))return h;const q=(h.match(/data-dq="(\w+)" aria-pressed="true"/)||[])[1];const X=q==="smax"||q==="s0"||q==="bbw"?sdTable(sid,q):"";
   if(q==="bbw"&&X)h=h.replace("Grey tiles = no value yet.","Dark tiles = measured, no window of 1 GHz or more. Grey tiles = not measured.");
-  const up=`<details class="rmmbulk"><summary>Update spin-diode numbers from measurement files</summary><p class="note">On the lab PC, choose <span class="mono">D:\\Tan</span> (or one die folder). The .nc files are read on this computer only; the hub keeps just the numbers, encrypted, for all VB01-23 dies found.</p><div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn primary sm">Choose folder<input type="file" id="sdDir" webkitdirectory multiple hidden></label><label class="btn ghost sm">Choose files<input type="file" id="sdFiles" accept=".nc" multiple hidden></label></div><p class="note" id="sdUp" role="status"></p></details>`;
+  const up=window.HubRes?`<details class="rmmbulk"><summary>Add measurements from the lab PC</summary><p class="note">Choose <span class="mono">D:\\Tan</span> once; after that, one click adds what is new, for all VB01-23 dies. The .nc files are read on this computer only; the hub keeps the curves and the numbers, encrypted.</p>${HubRes.addBox()}</details>`:"";
   return h.replace('<details class="rmmbulk"',()=>X+up+'<details class="rmmbulk"')})(distSec);
 async function sdSave(sid,files){const {fs,db}=FB;const ref=fs.doc(db,"pdoc","sd_"+sid);const d=await fs.getDoc(ref);const o=d.exists()?await decB(CR.k,d.data()):{files:{}};Object.assign(o.files,files);await fs.setDoc(ref,{t:fs.serverTimestamp(),...(await encB(CR.k,o))});SD[sid]={files:o.files}}
-let sdBusy=false;
-async function sdImport(list){if(sdBusy)return;sdBusy=true;const say=t=>{const e=document.getElementById("sdUp");if(e){e.textContent=t;const D=e.closest("details");if(D)D.open=true}};
-  try{const M=await import("./sd.js?v=2");const T=[];for(const f of list){const p=f.webkitRelativePath||f.name;if(!/\.nc$/i.test(p)||/_RH_|(^|[\\/])IV_/i.test(p))continue;const w=M.devOf(p);if(!w)continue;const sid=dxSid("VB01-23",w.die);if(sdIs(sid))T.push([f,p,w,sid])}
-    if(!T.length){say("No VB01-23 spin-diode file found here.");return}
-    const by={};let ok=0,no=0,bad=0;for(let i=0;i<T.length;i++){const [f,p,w,sid]=T[i];if(i%3===0)say(`Reading ${i+1} of ${T.length}: ${f.name}`);
-      try{const r=await M.readFile(f.name,new Uint8Array(await f.arrayBuffer()));if(r){(by[sid]=by[sid]||{})[f.name]={dev:w.dev,...r};ok++}else no++}catch(e){bad++;console.warn(p,e)}await new Promise(r=>setTimeout(r,0))}
-    for(const [sid,F] of Object.entries(by))await sdSave(sid,F);render();const msg=`${ok} runs added or updated${no?` · ${no} without usable data at −5 dBm`:""}${bad?` · ${bad} could not be read`:""}`;setTimeout(()=>say(msg),50);toast(msg)}
-  catch(e){say("Import failed ("+(e.code||e.message)+")")}finally{sdBusy=false}}
-document.addEventListener("change",e=>{if((e.target.id==="sdDir"||e.target.id==="sdFiles")&&e.target.files.length)sdImport([...e.target.files])});
 devPanel=(o=>function(sid,n){const h=o(sid,n);if(!sdIs(sid))return h;sdLoad(sid);const r=sdDev(sid)[n];if(!r)return h;
   return h.replace(/(<div class="rhbox" data-rh)/,`<p class="rhm">Spin diode (LAF, −5 dBm): max <b>${r.s.toFixed(1)} mV/mW</b>${sdLow(r.sc)} at ${sdC(r.sc)}${r.z!=null?` · H = 0: <b>${r.z.toFixed(1)} mV/mW</b> at ${r.zc[2].toFixed(2)} GHz`:""}${r.bb&&r.bb.w>=1?` · broadband ${r.bb.f1.toFixed(1)}–${r.bb.f2.toFixed(1)} GHz`:""}</p>$1`)})(devPanel);
 dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;color:var(--muted);font-size:11.5px}.sdlow{font-size:11px;font-weight:600;padding:0 5px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}.qseg{flex-wrap:wrap}`;
+
+/* ---------- Results of a device, as on the Results tab of the lab program: #res-<sample>~<device>~<start>. Page, store and import in results.js ---------- */
+let RESM=null;const resAt=()=>{const m=location.hash.match(/^#res-([^~]+)(?:~([^~]*))?(?:~(.*))?$/)||[];let d=m[2]||"";try{d=decodeURIComponent(d)}catch(e){}return [m[1]||"",d,m[3]||""]};
+const resMod=()=>RESM||(RESM=import("./results.js?v=1").then(m=>window.HubRes={...m,page:vRes}).catch(e=>{RESM=null;throw e}));
+function vRes(){const [sid,dev,run]=resAt();setTimeout(resMount,0);return `<div class="rv" id="resv" data-sid="${esc(sid)}" data-dev="${esc(dev)}" data-run="${esc(run)}"></div>`}
+async function resMount(){const el=document.getElementById("resv");if(!el||el._on)return;el._on=1;el.innerHTML=SKEL("list");for(let i=0;i<80&&!dbUp();i++)await new Promise(r=>setTimeout(r,200));
+  try{const m=await resMod();if(el.isConnected){el.innerHTML="";m.mount(el)}}catch(e){el._on=0;el.innerHTML=`<div class="empty">This page could not be loaded. Check the connection and reload.</div>`}}
+const RESL={};
+function resLoad(sid){if(RESL[sid]||!dbUp()||ACCESS!=="admin")return;RESL[sid]=1;resMod().then(m=>m.index(sid)).then(()=>{if(SD[sid])delete SD[sid]._d;softRender()}).catch(e=>{console.warn("results",e);setTimeout(()=>{delete RESL[sid]},8000)})}
+devPanel=(o=>function(sid,n){const h=o(sid,n);if(!sdIs(sid))return h;resLoad(sid);const R=window.HubRes?HubRes.runsOf(sid,n):[];if(!R.length)return h;const b=R.reduce((a,r)=>r.res&&(!a||Math.abs(r.res.v)>Math.abs(a.v))?r.res:a,null);
+  return h.replace('<div class="stq"',`<a class="dres" href="${HubRes.hash(sid,R[0].dev)}"><span><b>Results</b><small>${R.length} procedure${R.length===1?"":"s"}, last ${esc(fmtD(R[0].start.slice(0,10),1))}${b?`, up to ${b.v>0?"+":"−"}${Math.abs(b.v).toFixed(1)} mV`:""}</small></span>${IC("next")}</a><div class="stq"`)})(devPanel);
+distSec=(o=>function(sid){if(sdIs(sid))resLoad(sid);return o(sid)})(distSec);
 
 /* the mark: a magnetic vortex seen from above. Colour = magnetisation direction, white dot = core. It gyrates for a moment on load and on hover. */
 (()=>{const c=document.getElementById("vmark");if(!c)return;const x=c.getContext("2d"),N=96,im=x.createImageData(N,N),D=im.data,ST=[[239,138,108],[242,198,109],[124,203,176],[30,146,255],[122,92,196]];
@@ -2040,5 +2045,5 @@ dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;colo
 </script>
 <script src="drift.js?v=1"></script>
 <script src="fx.js?v=5"></script>
-<script src="ui.js?v=7"></script>
+<script src="ui.js?v=8"></script>
 </body></html>

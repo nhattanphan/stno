@@ -132,9 +132,9 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-search]"))openS
 
 /* ---------- compact bar: where you are, back, search ---------- */
 const mini=el("div","",`<button type="button" class="mi" data-mback aria-label="Back">${IC("prev")}</button><button type="button" class="mt1" data-mtop aria-label="Back to the top"></button><button type="button" class="mi" data-search aria-label="Search">${IC("search")}</button>`);mini.id="mini";document.body.appendChild(mini);
-const parent=()=>{const v=view();if(v==="die"){const s=smp(dieId());return SCR["#p-"+(s&&s.project)]!=null&&lastFrom==="p"?"#p-"+s.project:"#samples"}if(v==="p")return psub()?"#p-"+pkey():"#overview";if(v==="meet"||v==="code"||v==="files")return "#overview";return ""};
+const parent=()=>{const v=view();if(v==="res"){const [a,b]=resAt();return devHash(a,b)}if(v==="die"){const s=smp(dieId());return SCR["#p-"+(s&&s.project)]!=null&&lastFrom==="p"?"#p-"+s.project:"#samples"}if(v==="p")return psub()?"#p-"+pkey():"#overview";if(v==="meet"||v==="code"||v==="files")return "#overview";return ""};
 let lastFrom="";
-function title(){const v=view(),T={overview:"LAF STNO Hub",samples:"Samples",meetings:"Meetings & talks",talks:"Meetings & talks",theory:"Theory",papers:"Papers",photos:"Photos",meet:"Meeting room",code:"Code",files:"Files"};return v==="die"?sname(dieId()):v==="p"?PJ[pkey()]||"Project":T[v]||"LAF STNO Hub"}
+function title(){const v=view(),T={overview:"LAF STNO Hub",samples:"Samples",meetings:"Meetings & talks",talks:"Meetings & talks",theory:"Theory",papers:"Papers",photos:"Photos",meet:"Meeting room",code:"Code",files:"Files"};return v==="res"?resAt()[1]+" results":v==="die"?sname(dieId()):v==="p"?PJ[pkey()]||"Project":T[v]||"LAF STNO Hub"}
 let mt="",mp=null;function bar(){const t=title(),p=parent();if(t!==mt){mt=t;mini.querySelector(".mt1").textContent=t}if(p!==mp){mp=p;mini.querySelector("[data-mback]").style.visibility=p?"visible":"hidden"}mini.classList.toggle("on",phoneW.matches&&scrollY>120&&!document.body.classList.contains("locked"))}
 let bq=0;addEventListener("scroll",()=>{if(!bq)bq=requestAnimationFrame(()=>{bq=0;bar()})},{passive:true});
 document.addEventListener("click",e=>{const top=()=>window.scrollTo({top:0,behavior:calm.matches?"auto":"smooth"});
