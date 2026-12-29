@@ -52,7 +52,7 @@ html.noel header{position:relative}
 html.noel header .wrap{padding-top:36px}
 html.noel #garland{display:block;position:absolute;left:0;top:0;width:100%;height:42px;cursor:pointer}
 html.noel .hat{display:block;position:absolute;left:15px;top:-9px;width:31px;height:auto;pointer-events:none}
-html.noel .greet{display:block;margin-left:auto;margin-right:8px;font:600 15px var(--display);color:rgba(255,255,255,.88)}
+html.noel .greet{display:block;margin:-7px 0 0 61px;font:500 13px/1.3 var(--body);color:rgba(255,255,255,.78)}
 @media (max-width:1000px){html.noel .greet{display:none}}
 @media (max-width:600px){
  html.noel header .wrap{padding-top:33px}

@@ -114,7 +114,7 @@ addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){mx=e.clientX;my=e
 
 const HAT='<svg class="hat" viewBox="0 0 62 44" aria-hidden="true"><path d="M8 34C12 15 27 3 42 6c7 1.500 11 8 13 17l-6-3c-1-4-3-6-6-6 5 7 7 13 7 20z" fill="#bf2f45"/><path d="M29 8c-6 7-9 16-9 26H8C12 18 19 10 29 8z" fill="#d94a5e" opacity=".55"/><rect x="3" y="31" width="51" height="11" rx="5.500" fill="#fff" stroke="#cfdae5" stroke-width="1"/><circle cx="55" cy="25" r="6" fill="#fff" stroke="#cfdae5" stroke-width="1"/></svg>';
 function dress(){const h=document.querySelector("body>header");if(!h)return;if(!ga.isConnected)h.appendChild(ga);const a=h.querySelector(".brand");if(a&&!a.querySelector(".hat"))a.insertAdjacentHTML("beforeend",HAT);
-  const w=h.querySelector(".wrap");if(w&&season&&!w.querySelector(".greet")){const s=document.createElement("p");s.className="greet";s.style.marginBlock=0;s.lang="fr";s.textContent=mo===11&&da<=26?"Joyeux Noël":`Bonne année ${mo===11?D.getFullYear()+1:D.getFullYear()}`;w.insertBefore(s,w.querySelector(".hbtns"))}}
+  const w=h.querySelector(".wrap>div");if(w&&season&&!w.querySelector(".greet")){const s=document.createElement("p");s.className="greet";s.style.marginBlock=0;s.lang="fr";s.textContent=mo===11&&da<=26?"Joyeux Noël":`Bonne année ${mo===11?D.getFullYear()+1:D.getFullYear()}`;w.appendChild(s)}}
 
 function init(){document.body.prepend(lv,cv);document.body.appendChild(sc);sprites();dress();size();garland();draw();mark();start();
   const r0=window.render;if(typeof r0==="function")window.render=function(){try{return r0.apply(this,arguments)}finally{mark()}};

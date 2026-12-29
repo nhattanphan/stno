@@ -39,7 +39,9 @@
 .hbtns #driveRoot.btn:not(#_):hover{background:#eaf1f8!important}
 .sfield{min-height:40px;padding:0 8px 0 15px;border:0;border-radius:99px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 2px rgba(8,20,38,.16);color:rgba(255,255,255,.88);font-size:15px}
 .sfield:hover{background:rgba(255,255,255,.2)}.sfield span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acct .who2{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);border-color:transparent}.acct .btn.si.si{border:0;border-radius:99px;box-shadow:var(--upn)}
+.acct .who2{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);border-color:transparent}
+/* account: last row of the menu, in line with the tabs */
+@media (min-width:1001px){.acct .who2{box-sizing:border-box;width:100%;gap:10px;min-height:46px;padding:6px 14px 6px 7px;border:0;border-radius:14px;font:600 14.5px var(--body);background:rgba(255,255,255,.1);box-shadow:none}.acct .who2:hover,.acct .who2[aria-expanded="true"]{background:rgba(255,255,255,.2)}.acct .av{width:32px;height:32px;font-size:14px}.acct .who2::after{content:"\25B4";margin-left:auto;opacity:.75}.acct .menu{width:100%;min-width:232px;box-sizing:border-box}}.acct .btn.si.si{border:0;border-radius:99px;box-shadow:var(--upn)}
 
 /* ---------- buttons ---------- */
 :is(#view,#ed,#pv,#sheet,#lock,.pwd) .btn{min-height:38px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--ring),var(--up);font:600 14px/1.2 var(--body)}
@@ -61,9 +63,11 @@
 #pv .pvz{border-radius:99px;padding:3px}#pv .pvz .btn{min-height:32px;padding:0 10px;background:none;box-shadow:none}#pv .pvz .btn:hover{background:#fff;box-shadow:var(--up)}
 #phv .btn{border-radius:99px}
 /* links that act as buttons */
-#view a.more,#view .links>a:not(.btn),#view .lk,#view .psec .note>a,#view .shead a.note{display:inline-flex;align-items:center;gap:5px;min-height:33px;padding:0 12px;margin-inline:-4px;border-radius:99px;font-weight:600;font-size:13.5px;text-decoration:none;color:var(--navy)}
-#view a.more:hover,#view .links>a:not(.btn):hover,#view .lk:hover,#view .psec .note>a:hover,#view .shead a.note:hover{background:var(--t08);color:var(--accent)}
-#view a.more::after{content:"\2192";transition:transform .18s}#view a.more:hover::after{transform:translateX(3px)}
+#view a.more,#view .links>a:not(.btn),#view .lk,#view .psec .note>a,#view .shead a.note,#view .lth>.note>a{display:inline-flex;align-items:center;gap:5px;min-height:33px;padding:0 12px;margin-inline:-4px;border-radius:99px;font-weight:600;font-size:13.5px;text-decoration:none;color:var(--navy)}
+#view a.more:hover,#view .links>a:not(.btn):hover,#view .lk:hover,#view .psec .note>a:hover,#view .shead a.note:hover,#view .lth>.note>a:hover{background:var(--t08);color:var(--accent)}
+#view :is(a.more,.pcard .links>a:first-child)::after{content:"\2192";transition:transform .18s}#view :is(a.more,.pcard .links>a:first-child):hover::after{transform:translateX(3px)}
+/* the first one stands exactly under the text above it */
+#view .links>:is(a:not(.btn),.btn.ghost):first-child,#view .lk:first-child,#view .slink .lk{margin-left:-12px}#view .links{gap:6px 8px;align-items:center}#view .simf{gap:4px}#view .slink .lk{min-height:28px}
 
 /* ---------- switches: a white piece slides to the chosen side (slide() in fx.js) ---------- */
 .libnav,.dseg,.pvtabs,.rvviews,#view .seg{position:relative;isolation:isolate;gap:0;padding:3px;border:0;border-radius:99px;background:rgba(28,65,102,.12);box-shadow:inset 0 1px 2px rgba(15,42,69,.13)}

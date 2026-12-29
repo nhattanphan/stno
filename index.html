@@ -623,11 +623,11 @@ h1 .brand::after{display:none}
 @media (max-width:600px){body.guest .acct .note{display:none}body.guest .acct{flex:none;margin-right:4px}body.guest .acct .si{white-space:nowrap}}
 .publ{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tnote{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tnote h4{margin:0 0 6px}
 </style>
-<link rel="stylesheet" href="fx.css?v=7">
+<link rel="stylesheet" href="fx.css?v=8">
 <link rel="stylesheet" href="ui.css?v=6">
 <link rel="stylesheet" href="results.css?v=1">
-<link rel="stylesheet" href="glass.css?v=2">
-<link rel="stylesheet" href="controls.css?v=1">
+<link rel="stylesheet" href="glass.css?v=3">
+<link rel="stylesheet" href="controls.css?v=2">
 <script>/* Christmas look, 1 Dec to 6 Jan, unless switched off on this device: set before the first paint */
 (d=>{let s=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);try{if(localStorage.getItem("lafhub_noel")==="0")s=false}catch(e){}if(s){document.documentElement.classList.add("noel")}})(new Date())</script>
 </head><body>
@@ -652,7 +652,6 @@ h1 .brand::after{display:none}
   </nav>
   <button type="button" class="sbtn" data-search aria-keyshortcuts="/ Control+K"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd>/</kbd></button>
   <div class="acct" id="acct"></div>
-  <p class="navfoot">Laboratoire Albert Fert<br>CNRS, Thales</p>
 </div></div>
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="skel" role="status" aria-label="Loading"><i style="width:38%;height:26px"></i><i></i><i style="height:180px"></i><i></i></div></div></main>
@@ -782,7 +781,7 @@ function vOverview(){
   const R=[...S.runs].sort(byDate),M=[...S.meetings].sort(byDate),T=[...S.talks].sort(byDate);
   const tile=(href,k,v,d)=>`<a class="tile" href="${href}"><span class="k">${k}</span><span class="v">${v}</span><span class="d">${d}</span></a>`;
   const ev=[],TAG={meetings:["Meeting","--navy","#meetings"],talks:["Talk / poster","--vio","#talks"],refs:["Paper","--accent","#papers"],samples:["Sample","--ok","#samples"],projects:["Project","--accent","#overview"]};
-  const live=new Set();
+  const FI={Meeting:"cal",Paper:"doc",Sample:"grid",Device:"grid",Project:"slides",sDrive:"folder"};const live=new Set();
   for(const it of Object.values(LV.items)){if(!it||!it.t)continue;live.add(it.coll+"/"+it.id);
     if(it.coll==="dev"&&it.del)continue;
     if(it.coll==="dev"){const i=it.id.indexOf("__"),sid=it.id.slice(0,i),n=it.id.slice(i+2),o=it.item||{},smp=S.samples.find(x=>x._id===sid);
@@ -798,15 +797,15 @@ function vOverview(){
     <form id="updForm" class="uform"><select id="updKind" aria-label="Type of note">${UPK.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><input id="updIn" autocomplete="off" maxlength="600" placeholder="One line: what you measured, found or plan…" aria-label="Note for the team"><button class="btn primary" type="submit">Post</button></form>
     <div id="updList" class="ulist" aria-live="polite"></div></div>
   <div class="lcol"><div class="shead"><h2>Recent activity</h2>${nNew?`<span class="newn">${nNew} new since ${esc(fmtD(isoOf(SEEN),1))}</span>`:""}</div>
-   ${act.length?`<ol class="feed">${act.map(a=>`<li${a.nw?' class="isnew"':""}><time class="ago">${esc(when(a.ms))}</time><span class="dot" style="--c:var(${a.c})" aria-hidden="true"></span><div><div class="t"><a href="${a.h}"${a.dsel?` data-dsel="${esc(a.dsel)}"`:""}>${esc(a.k)} · ${esc(a.t)}</a></div>${a.s?`<div class="s">${esc(a.s)}</div>`:""}</div>${a.u&&/^https?:/.test(a.u)?`<a class="btn sm" href="${esc(a.u)}" target="_blank" rel="noopener">Open ↗</a>`:"<span></span>"}</li>`).join("")}</ol>${all.length>act.length||S.actAll?`<button type="button" class="btn sm actmore" data-actall>${S.actAll?"Show fewer":"Show more"}</button>`:""}`:`<div class="empty">Nothing new yet.</div>`}</div></section>
+   ${act.length?`<ol class="feed">${act.map(a=>`<li${a.nw?' class="isnew"':""}><time class="ago">${esc(when(a.ms))}</time><span class="fi2" style="--c:var(${a.c})" role="img" aria-label="${esc(a.k)}" title="${esc(a.k)}">${IC(FI[a.k.replace(" removed","")]||"mic")}</span><div><div class="t"><a href="${a.h}"${a.dsel?` data-dsel="${esc(a.dsel)}"`:""}>${/ removed$/.test(a.k)?"Removed: ":""}${esc(a.t)}</a></div>${a.s?`<div class="s">${esc(a.s)}</div>`:""}</div>${a.u&&/^https?:/.test(a.u)?`<a class="btn sm" href="${esc(a.u)}" target="_blank" rel="noopener">Open ↗</a>`:"<span></span>"}</li>`).join("")}</ol>${all.length>act.length||S.actAll?`<button type="button" class="btn sm actmore" data-actall>${S.actAll?"Show fewer":"Show more"}</button>`:""}`:`<div class="empty">Nothing new yet.</div>`}</div></section>
   <section id="overview-projects"><div class="shead"><h2>Projects</h2></div><div class="grid pgrid">${P.map(projCard).join("")}</div></section>
-  <section class="help"><h3>How to use this hub</h3><ol>
+  <details class="help"><summary>How to use this hub</summary><ol>
    <li><b>Search</b> finds any device (type <i>EN A2J1</i>), paper, meeting or file. On a computer, press <b>/</b> or <b>Ctrl K</b>.</li>
    <li><b>Samples:</b> open a die, then a device. The arrows go through the measured devices; the link button copies an address you can send.</li>
    <li><b>Add things</b> with the <b>+ Add</b> button on each tab (a meeting or talk, a paper) and fix any card with <b><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit</b>; device status is changed from the die map.</li>
    <li><b>Files stay on sDrive.</b> Upload slides or data there, then paste the link (on sDrive: ⋯ next to the file › <i>Copy internal link</i>).</li>
    <li><b>On the phone,</b> add the hub to the home screen: it opens like an app and still shows the last saved data without a connection.</li>
-  </ol></section>`}
+  </ol></details>`}
 
 /* drawings computed from the physics (art/*.webp); colour = in-plane magnetisation / phase angle */
 const ART={ep:"Riemann surface around an exceptional point, with the closed two-turn loop",stvo:"Four phase-locked vortex pillars; colour is the magnetisation direction",sd:"RF signal rectified by a tunnel junction with a canted free layer",floq:"Floquet quasi-frequencies of two coupled modes"};
@@ -1191,7 +1190,7 @@ function vMeetings(){
   const years=[...new Set(all.map(m=>String(m.date).slice(0,4)))].sort().reverse();
   const L=all.filter(m=>(mf==="all"||mType(m)===mf)&&(my==="all"||String(m.date).startsWith(my))&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
   const by={};L.forEach(m=>{const y=String(m.date).slice(0,4);(by[y]=by[y]||[]).push(m)});
-  return `<section class="ptitle"><div><h2>Meetings<span class="cn">${all.length}</span></h2><p>Put the slides in ${link(drive("meet"),"sDrive › 03_Meetings ↗")||"sDrive › 03_Meetings"} (one folder per meeting, YYYY-MM-DD_type), then add the meeting here.</p></div>${addBtn("meetings","Add a meeting")}</section>
+  return `<section class="ptitle"><div><h2>Meetings<span class="cn">${all.length}</span></h2><p>Slides are kept in ${link(drive("meet"),"sDrive › 03_Meetings ↗")||"sDrive › 03_Meetings"}.</p></div>${addBtn("meetings","Add a meeting")}</section>
   <div class="tools">${chipB("mf","all","All",all.length)}${Object.keys(MT).filter(k=>cnt(k)).map(k=>chipB("mf",k,MT[k][0],cnt(k))).join("")}</div>
   <div class="tools">${chipB("my","all","All years")}${years.map(y=>chipB("my",y,y)).join("")}<input class="search" id="mq" type="search" placeholder="Search title, people, decisions…" value="${esc(S.mq)}" aria-label="Search meetings"></div>
   ${L.length?Object.keys(by).sort().reverse().map(y=>`<section><h2 class="yh">${y} <span class="cn">${by[y].length}</span></h2><div class="mlist rows">${by[y].map(meetCard).join("")}</div></section>`).join(""):`<div class="empty">${all.length?"No meeting matches.":"No meetings logged yet."}</div>`}
@@ -1206,7 +1205,7 @@ function talkCard(t){const [y,mo]=String(t.date).split("-");const k=TK[t.kind]||
 function vTalks(){
   const all=[...S.talks].sort(byDate),tf=S.tf,cnt=k=>all.filter(t=>t.kind===k).length;
   const L=all.filter(t=>tf==="all"||t.kind===tf);const by={};L.forEach(t=>{const y=String(t.date).slice(0,4);(by[y]=by[y]||[]).push(t)});
-  return `<section class="ptitle"><div><h2>Talks & posters<span class="cn">${all.length}</span></h2><p>Slides and posters live in ${link(drive("conf"),"sDrive › 06_Conferences ↗")||"sDrive › 06_Conferences"}, one folder per conference (YYYY-MM_Conference_City).</p></div>${addBtn("talks","Add a talk or poster")}</section>
+  return `<section class="ptitle"><div><h2>Talks & posters<span class="cn">${all.length}</span></h2><p>Slides and posters are kept in ${link(drive("conf"),"sDrive › 06_Conferences ↗")||"sDrive › 06_Conferences"}.</p></div>${addBtn("talks","Add a talk or poster")}</section>
   <div class="tools">${chipB("tf","all","All",all.length)}${Object.keys(TK).filter(k=>cnt(k)).map(k=>chipB("tf",k,TK[k][0],cnt(k))).join("")}</div>
   ${L.length?Object.keys(by).sort().reverse().map(y=>`<section><h2 class="yh">${y} <span class="cn">${by[y].length}</span></h2><div class="mlist rows">${by[y].map(talkCard).join("")}</div></section>`).join(""):`<div class="empty">No talks or posters yet.</div>`}`}
 
@@ -1304,7 +1303,7 @@ function distHist(vals0,unit,lg){const vals=lg?Object.fromEntries(Object.entries
   pts.forEach(([n,v])=>bins[Math.min(nb-1,Math.floor((v-x0)/bw))].push(n));const W=460,H=130,L=44,R=8,T=8,B=26,cm=Math.max(...bins.map(x=>x.length)),X=i=>L+i*(W-L-R)/nb,Y=c=>T+(1-c/cm)*(H-T-B),fx=v=>+v.toFixed(6);
   const mx=x=>L+(x-x0)/(nb*bw)*(W-L-R);
   return `<svg class="dhist" viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram, ${vs.length} devices, median ${med.toFixed(1)} ${unit}"><g font-size="10.5" fill="#5b6070">${[...new Set([0,Math.ceil(cm/2),cm])].map(c=>`<line x1="${L}" x2="${W-R}" y1="${Y(c)}" y2="${Y(c)}" stroke="#e3e6ee"/><text x="${L-5}" y="${Y(c)+4}" text-anchor="end">${c}</text>`).join("")}
-  ${bins.map((d,i)=>d.length?`<rect x="${X(i)+1.5}" y="${Y(d.length)}" width="${Math.max(1,(W-L-R)/nb-3)}" height="${H-B-Y(d.length)}" rx="2" fill="#1d2a6b"><title>${tl(x0+i*bw)}–${tl(x0+(i+1)*bw)} ${unit}: ${esc(d.join(", "))}</title></rect>`:"").join("")}
+  ${bins.map((d,i)=>d.length?`<rect x="${X(i)+1.5}" y="${Y(d.length)}" width="${Math.max(1,(W-L-R)/nb-3)}" height="${H-B-Y(d.length)}" rx="2" fill="#1c4166"><title>${tl(x0+i*bw)}–${tl(x0+(i+1)*bw)} ${unit}: ${esc(d.join(", "))}</title></rect>`:"").join("")}
   ${Array.from({length:nb+1},(_,i)=>i).filter(i=>i%Math.ceil((nb+1)/8)===0).map(i=>`<text x="${X(i)}" y="${H-B+13}" text-anchor="middle">${tl(x0+i*bw)}</text>`).join("")}
   <line x1="${mx(med)}" x2="${mx(med)}" y1="${T-4}" y2="${H-B}" stroke="#c2185b" stroke-width="1.6" stroke-dasharray="4 3"/><text x="${(L+W-R)/2}" y="${H-2}" text-anchor="middle">${unit}${lg?" (log scale)":""} · median dashed</text><text transform="translate(12 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">devices</text></g></svg>
   <div class="rhm">n = <b>${vs.length}</b> · median <b>${lg?fmtR(10**med):med.toFixed(1)+" "+unit}</b> · ${lg?"geometric mean "+fmtR(10**mean):"mean "+mean.toFixed(1)+" "+unit} · range ${lg?fmtR(10**lo)+"–"+fmtR(10**hi):lo.toFixed(1)+"–"+hi.toFixed(1)+" "+unit}</div>`}
@@ -1499,10 +1498,10 @@ let MODE="type"; /* single layout; each project has its own page (Open project p
 const PSH={ep:"EP",floq:"Floquet",stvo:"STVO",sd:"Diode"};
 const pkey=()=>(location.hash.match(/^#p-([^-]+)/)||[])[1]||"";
 const TI=v=>{const k=v.startsWith("p-")?"slides":{overview:"home",samples:"grid",meetings:"cal",code:"code",library:"book",theory:"book",papers:"doc",photos:"image",meet:"video"}[v]||"file";return `<svg class="ic ti" aria-hidden="true"><use href="#i-${k}"/></svg>`};
-function navHTML(){if(ACCESS==="guest")return `<a class="tab" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP"></span></a>`;const lib=`<a class="tab onebar" href="#theory" data-v="library">${TI("library")}Library<span class="n" id="nP"></span></a><span class="tcap">Library</span><a class="tab side" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab side" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP2"></span></a>`;
+function navHTML(){if(ACCESS==="guest")return `<a class="tab" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP"></span></a>`;const lib=`<a class="tab onebar" href="#theory" data-v="library">${TI("library")}Library<span class="n" id="nP"></span></a><span class="tsep" aria-hidden="true"></span><a class="tab side" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab side" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP2"></span></a>`;
   if(MODE==="project"){const P=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9));
-    return `<span class="tcap">Lab</span><a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}">${TI("p-")}<span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
-  return `<span class="tcap">Lab</span><a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">${TI("samples")}Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings">${TI("meetings")}<span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>${codeFiles()>=3?`<a class="tab" href="#code" data-v="code">${TI("code")}Code<span class="n" id="nC"></span></a>`:""}<a class="tab side" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh2"></span></a>${lib}<a class="tab onebar" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
+    return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}">${TI("p-")}<span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
+  return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">${TI("samples")}Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings">${TI("meetings")}<span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>${codeFiles()>=3?`<a class="tab" href="#code" data-v="code">${TI("code")}Code<span class="n" id="nC"></span></a>`:""}<a class="tab side" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh2"></span></a>${lib}<a class="tab onebar" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem("lafhub_mode",MODE)}catch(x){}
   if(MODE==="project"&&/^#(samples|meetings|talks)?$/.test(location.hash)&&location.hash!==""){const f=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9))[0];if(f){location.hash="#p-"+f.key;return}}
   render()});
@@ -1572,10 +1571,10 @@ const FS={
  meetings:{one:"meeting",f:[{k:"date",l:"Date",t:"date",req:1},{k:"type",l:"Type",t:"sel",o:()=>Object.entries(MT).map(([k,v])=>[k,v[0]]),req:1},
   {k:"title",l:"Title",ph:"e.g. Group meeting · spin-diode EN/DM",req:1,w:1},{k:"who",l:"Participants",ph:"e.g. Vincent, Romain, Tan",w:1},
   {k:"decisions",l:"Decisions",t:"area",w:1},{k:"actions",l:"Actions",t:"area",ph:"Who does what, by when",w:1},
-  {k:"slides",l:"Slides link",t:"url",ph:"https://sdrive.cnrs.fr/f/…",w:1,h:"Upload the slides to 03_Meetings first. "+LINKH}]},
+  {k:"slides",l:"Slides link",t:"url",ph:"https://sdrive.cnrs.fr/f/…",w:1,h:"First upload the slides to 03_Meetings, in a folder named like 2027-01-15_group. "+LINKH}]},
  talks:{one:"talk or poster",f:[{k:"date",l:"Date",t:"date",req:1},{k:"kind",l:"Kind",t:"sel",o:()=>Object.entries(TK).map(([k,v])=>[k,v[0]]),req:1},
   {k:"title",l:"Title",req:1,w:1},{k:"conf",l:"Conference",req:1,w:1,ph:"e.g. INTERMAG 2027"},{k:"place",l:"City, country"},{k:"dates",l:"Dates",ph:"e.g. 13–17 Apr 2027"},
-  {k:"project",l:"Project",t:"sel",o:()=>[["","—"]].concat(PJO())},{k:"url",l:"Conference website",t:"url"},{k:"files",l:"Slides or poster link",t:"url",w:1,h:LINKH}]},
+  {k:"project",l:"Project",t:"sel",o:()=>[["","—"]].concat(PJO())},{k:"url",l:"Conference website",t:"url"},{k:"files",l:"Slides or poster link",t:"url",w:1,h:"First upload it to 06_Conferences, in a folder named like 2027-04_INTERMAG_City. "+LINKH}]},
  samples:{one:"sample",f:[{k:"name",l:"Name",req:1,w:1,ph:"e.g. VB01-23 · die EN"},{k:"project",l:"Project",t:"sel",o:PJO,req:1},{k:"subtitle",l:"Short description",ph:"wafer, die, stack in a few words"},
   {k:"anneal",l:"Anneal field direction (° on the die map: 0 = →, 90 = ↑)",ph:"e.g. 0"},
   {k:"stack",l:"Layer stack, bottom → top (nm)",t:"area",w:1,ph:"5 Ta / 6 IrMn / 2.6 CoFeB / MgO [8 Ω·µm²] / 2 CoFeB / 7 NiFe / 5 Ru · annealed 300 °C. Leave empty to keep the recorded stack."},
@@ -1789,7 +1788,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#acctBtn"),m=$("
   if(m&&!m.hidden&&!e.target.closest("#acctMenu")){m.hidden=true;const bb=$("#acctBtn");if(bb)bb.setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{const m=$("#acctMenu");if(e.key==="Escape"&&m&&!m.hidden){m.hidden=true;const b=$("#acctBtn");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
 function setFoot(){drawAcct();const f=$("footer.site");if(!f)return;f.innerHTML=ACCESS==="guest"?`Guest view: the physics notes and the reference library. Team members: sign in for samples, data and meetings.${window.HubFX?HubFX.foot():""}`
-  :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team.`}
+  :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team.<span class="labn">Laboratoire Albert Fert, CNRS, Thales</span>`}
 /* each team member sets their own password: re-enter the current one, then the new one */
 function pwDialog(){let d=$("#pwd");if(!d){d=document.createElement("dialog");d.id="pwd";d.className="pwd";document.body.appendChild(d)}
   d.innerHTML=`<form class="lbox" id="pwf" method="dialog" style="margin:0"><h2>Change your password</h2><p class="note" style="margin:0">${esc((FB&&FB.auth.currentUser&&FB.auth.currentUser.email)||"")}</p>
@@ -2013,6 +2012,6 @@ distSec=(o=>function(sid){if(sdIs(sid))resLoad(sid);return o(sid)})(distSec);
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
 <script src="drift.js?v=1"></script>
-<script src="fx.js?v=7"></script>
+<script src="fx.js?v=8"></script>
 <script src="ui.js?v=8"></script>
 </body></html>
