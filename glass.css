@@ -110,7 +110,7 @@ dialog#ed::backdrop,dialog.pwd::backdrop,#srch::backdrop{background:rgba(15,42,6
 /* small windows and tablets: icons with a short name */
 @media (min-width:601px) and (max-width:1000px){
  :root{--rail:88px}.tab .lg,.tab .n,.tab.side{display:none}.tab .sm{display:inline}.tab.onebar{display:flex}.tabbar>.wrap{padding:0 8px}
- .hbtns .bl{display:none}main{padding-right:10px}main>.wrap{padding:16px 16px 26px}}
+ body>header{grid-template-columns:auto minmax(92px,1fr) auto auto}.hbtns .bl{display:none}main{padding-right:10px}main>.wrap{padding:16px 16px 26px}}
 
 /* ---------- phone: bar at the bottom ---------- */
 @media (max-width:600px){
