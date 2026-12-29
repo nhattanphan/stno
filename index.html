@@ -6,20 +6,18 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e6effa">
+<meta name="theme-color" content="#0f2a45">
 <meta name="apple-mobile-web-app-title" content="STNO Hub">
 <meta name="robots" content="noindex,nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  /* Horizon palette: #D9D9D9 · #EF8A6C · #1E92FF · #B8DCFE */
-  --h-grey:#D9D9D9; --h-coral:#EF8A6C; --h-blue:#1E92FF; --h-sky:#B8DCFE;
-  --horizon:linear-gradient(90deg,#D9D9D9 0%,#EF8A6C 37%,#1E92FF 67%,#B8DCFE 100%);
-  --bg:#f6f6f7; --surface:#fbfbfc; --raised:#fff; --ink:#15171c; --muted:#555b67; --faint:#7d828e; --line:#e3e4e9; color-scheme:light;
-  --navy:#136fd8; --navy-soft:#eaf4ff; --accent:#c9532c; --accent-soft:#fdeee8;
+  /* palette of the lab program (MTJ_SpinDiode_Glass.py) = LAF slide template: navy, magenta, orange. Status colours are data colours: not touched */
+  --h-grey:#D9D9D9; --h-coral:#D9822B; --h-blue:#2F7DB8; --h-sky:#C5D5E6;
+  --horizon:linear-gradient(90deg,#1C4166 0%,#4B2E6C 55%,#A31969 100%);
+  --bg:#E9EDF3; --surface:#fff; --raised:#fff; --ink:#17283D; --muted:#4C5A6E; --faint:#66748A; --line:#D9E0E9; color-scheme:light;
+  --navy:#1C4166; --navy-soft:#E4EBF3; --accent:#A31969; --accent-soft:#F7E6EF;
   --ok:#2e8a5c; --warn:#b5770f; --bad:#d0412f; --bad2:#3d4049; --vio:#7a5cc4; --open:#1E92FF; --idle:#D9D9D9;
-  --display:"Inter","IBM Plex Sans",system-ui,sans-serif; --body:"Inter","IBM Plex Sans",system-ui,-apple-system,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --display:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,sans-serif; --body:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif; --mono:"Cascadia Mono",Consolas,ui-monospace,Menlo,monospace;
   --r:14px; --shadow:0 1px 2px rgba(21,23,28,.04),0 6px 18px rgba(21,23,28,.05);
 }
 *{box-sizing:border-box}
@@ -471,7 +469,7 @@ body{position:relative;isolation:isolate;background:var(--bg)}
 body::before{content:none}
 header{background:transparent}
 .tabbar{background:rgba(246,246,247,.55)}
-:root{--bg:#f4f6f9;--surface:#fff;--line:#dfe4eb;--glass:#fff;--glass-hi:#fff;--glass-line:var(--line);--glass-shadow:none;--shadow:none}
+:root{--glass:#fff;--glass-hi:#fff;--glass-line:var(--line);--glass-shadow:none;--shadow:none}
 .card,.panel,.tile,.feed,.log,ol.tl,.mt,.libnav,.files a,.heat,.dscroll,.help,.empty,.ffold,.fslist,.phc,.btn:not(.primary):not(.pink):not(.ghost),.chip:not([aria-pressed="true"]),.dseg,.minibox,.stk3d{
   background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-shadow)}
 .tile:hover,.files a:hover,.btn:not(.primary):not(.pink):not(.ghost):hover{background:var(--glass-hi)}
@@ -625,11 +623,12 @@ h1 .brand::after{display:none}
 @media (max-width:600px){body.guest .acct .note{display:none}body.guest .acct{flex:none;margin-right:4px}body.guest .acct .si{white-space:nowrap}}
 .publ{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tnote{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tnote h4{margin:0 0 6px}
 </style>
-<link rel="stylesheet" href="fx.css?v=5">
-<link rel="stylesheet" href="ui.css?v=5">
+<link rel="stylesheet" href="fx.css?v=6">
+<link rel="stylesheet" href="ui.css?v=6">
 <link rel="stylesheet" href="results.css?v=1">
+<link rel="stylesheet" href="glass.css?v=1">
 <script>/* Christmas look, 1 Dec to 6 Jan, unless switched off on this device: set before the first paint */
-(d=>{let s=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);try{if(localStorage.getItem("lafhub_noel")==="0")s=false}catch(e){}if(s){document.documentElement.classList.add("noel");document.querySelector("meta[name=theme-color]").content="#cbdbe9"}})(new Date())</script>
+(d=>{let s=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);try{if(localStorage.getItem("lafhub_noel")==="0")s=false}catch(e){}if(s){document.documentElement.classList.add("noel")}})(new Date())</script>
 </head><body>
 <script src="fit.js?v=1"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V7a1.5 1.5 0 0 1 1.5-1.5h4.4c.5 0 .9.2 1.2.6l1.3 1.6c.3.4.7.6 1.2.6h6.9A1.5 1.5 0 0 1 21 9.8V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/><path d="M3 11h18"/></symbol><symbol id="i-files" viewBox="0 0 24 24"><path d="M6.5 8.5v-4h11v4"/><path d="M3 19V9.8a1.3 1.3 0 0 1 1.3-1.3h4.3c.4 0 .8.2 1 .5l1.2 1.4c.3.3.6.5 1 .5h7.9A1.3 1.3 0 0 1 21 12.2V19a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 19z"/></symbol><symbol id="i-lifebuoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M6 6l3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.8A2.8 2.8 0 0 1 6.8 4h10.4A2.8 2.8 0 0 1 20 6.8v6.4a2.8 2.8 0 0 1-2.8 2.8H11l-4.6 3.6V16A2.8 2.8 0 0 1 4 13.2z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01" stroke-width="2.4"/></symbol><symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M12 16.5V20M8.5 20h7M8 13v-2.5M12 13V8M16 13v-1.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.8C10.4 5.4 8 4.9 3.8 5.1v13c4.2-.2 6.6.3 8.2 1.7 1.6-1.4 4-1.9 8.2-1.7v-13c-4.2-.2-6.6.3-8.2 1.7z"/><path d="M12 6.8v13"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v12.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5z"/><path d="M13.5 3.5v4h4M9 12.5h6M9 16h4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v12.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5z"/><path d="M13.5 3.5v4h4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.2 6l-2.4 12"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5l.9-3.8L16 5.1a2 2 0 0 1 2.9 0 2 2 0 0 1 0 2.9L8.3 18.6z"/><path d="M14.3 6.8l2.9 2.9M13 19.5h6.5"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.6V19.5h4.3v-5.2h3v5.2h4.3V9.6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.8 3.5 8.3 12 12.8l8.5-4.5z"/><path d="M3.5 12.3 12 16.8l8.5-4.5M3.5 16.2 12 20.7l8.5-4.5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 4.5-6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></g></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M3.5 17l5-5 4 4 2.5-2.5 5.5 5"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/></symbol><symbol id="i-term" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 9.5 10.5 12l-3 2.5M12.5 15h4"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 7h16v3.5H4zM5.5 10.5V19h13v-8.5M10 14h4"/></symbol><symbol id="i-block" viewBox="0 0 24 24"><path d="M4.5 9h3.6a2 2 0 1 1 3.8 0h3.6v3.6a2 2 0 1 1 0 3.8V20h-11z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.500 15.500 20 20"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M9.800 14.200a3.600 3.600 0 0 0 5.100 0l3-3a3.600 3.600 0 0 0-5.100-5.100l-1.200 1.200"/><path d="M14.200 9.800a3.600 3.600 0 0 0-5.100 0l-3 3a3.600 3.600 0 0 0 5.100 5.100l1.200-1.200"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M14.500 6 8.500 12l6 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol></defs></svg>
@@ -652,6 +651,7 @@ h1 .brand::after{display:none}
   </nav>
   <button type="button" class="sbtn" data-search aria-keyshortcuts="/ Control+K"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd>/</kbd></button>
   <div class="acct" id="acct"></div>
+  <p class="navfoot">Laboratoire Albert Fert<br>CNRS, Thales</p>
 </div></div>
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="skel" role="status" aria-label="Loading"><i style="width:38%;height:26px"></i><i></i><i style="height:180px"></i><i></i></div></div></main>
@@ -744,10 +744,10 @@ function measPos(sid,n){const L=devOrder(sid),M=L.filter(x=>x===n||isMeas(sid,x)
 function render(){
   const v=view();const nav=$("nav.tabs"),sig=(ACCESS||"")+MODE+"|"+S.projects.map(p=>p.key).join(",");if(nav.dataset.sig!==sig){nav.innerHTML=navHTML();nav.dataset.sig=sig}
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===MODE)));
-  let act=v==="die"||v==="res"?"samples":v==="talks"?"meetings":(v==="theory"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act="p-"+pkey();
+  let act=v==="die"||v==="res"?"samples":v==="talks"?"meetings":(v==="theory"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act=MODE==="project"?"p-"+pkey():"overview";
   if(MODE==="project"&&(v==="die"||v==="res")){const s=S.samples.find(x=>x._id===(v==="res"?resAt()[0]:dieId()));if(s)act="p-"+s.project}
-  document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
-  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",PH.got||navigator.onLine===false?phList().length:0);
+  document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act||t.dataset.v===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
+  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nP2",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",PH.got||navigator.onLine===false?phList().length:0);cnt("nPh2",PH.got||navigator.onLine===false?phList().length:0);
   const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;const vb=$("#visioBtn");if(vb){if(view()==="meet")vb.setAttribute("aria-current","page");else vb.removeAttribute("aria-current")}
   const el=$("#view");if(!S.base){if(!el.querySelector(".skel"))el.innerHTML=SKEL("list");return}
   const keep={};["chatIn","chatName","dvNote","dvSt","updIn","updKind"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
@@ -915,7 +915,7 @@ function vDie(){const sid=dieId();const s=S.samples.find(x=>x._id===sid);
   if(!(sid in RH))rhGet(sid).then(o=>{if(view()==="die")softRender()});
   let mapHTML="";
   if(!m||m.list){const names=devNames(sid);mapHTML=`<div class="dlist">${names.length?names.map(n=>devBtn(sid,n,sel,hl,1)).join(""):`<div class="empty">No device list for this sample yet.</div>`}</div>`}
-  else{const g=geo(m);const hasCfg=Object.values(m.dev).some(d=>d.cfg);const cs=innerWidth>1100?Math.max(28,Math.min(48,Math.floor((Math.min(innerWidth,1440)-500)/g.cols.length)-5)):Math.max(24,Math.min(46,Math.floor((innerHeight-200)/(g.rows.length+1))-4));const cw=g.sub?0:hasCfg?cs:(g.cols.length>12?30:38);
+  else{const g=geo(m);const hasCfg=Object.values(m.dev).some(d=>d.cfg);const cs=innerWidth>1100?Math.max(28,Math.min(48,Math.floor((Math.min(innerWidth,1660)-(innerWidth>1000?730:610))/g.cols.length)-5)):Math.max(24,Math.min(46,Math.floor((innerHeight-200)/(g.rows.length+1))-4));const cw=g.sub?0:hasCfg?cs:(g.cols.length>12?30:38);
     mapHTML=`<div class="dscroll"${hasCfg?' style="max-height:none"':""}><div class="dmap${g.sub?" hasub":""}${!g.sub&&g.cols.length<=10?" fit":""}${hasCfg?" cfg":""}" style="--cs:${cw}px;--nc:${g.cols.length};grid-template-columns:auto repeat(${g.cols.length},${g.sub?"minmax(92px,1fr)":cw+"px"})">
      <div class="dcorner">${g.tr?"":""}</div>${g.cols.map(cn=>{const info=g.tr?((m.rowInfo||{})[cn]||""):((m.colInfo||{})[cn]||"");const dia=colØ(m,g,cn);if(dia)return `<div class="dch">${esc(dia)} nm<small>col ${esc(cn)}</small></div>`;return `<div class="dch">${esc(cn)}${info?`<small>${esc(info)}</small>`:""}</div>`}).join("")}
      ${g.rows.map(r=>{const ri=g.tr?((m.colInfo||{})[r]||""):((m.rowInfo||{})[r]||"");return `<div class="drh">${esc(r)}${ri?`<small>${esc(ri)}</small>`:""}</div>`+g.cols.map(cc=>{const cell=cellOf(m,g,r,cc);
@@ -1530,10 +1530,10 @@ let MODE="type"; /* single layout; each project has its own page (Open project p
 const PSH={ep:"EP",floq:"Floquet",stvo:"STVO",sd:"Diode"};
 const pkey=()=>(location.hash.match(/^#p-([^-]+)/)||[])[1]||"";
 const TI=v=>{const k=v.startsWith("p-")?"slides":{overview:"home",samples:"grid",meetings:"cal",code:"code",library:"book",theory:"book",papers:"doc",photos:"image",meet:"video"}[v]||"file";return `<svg class="ic ti" aria-hidden="true"><use href="#i-${k}"/></svg>`};
-function navHTML(){if(ACCESS==="guest")return `<a class="tab" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP"></span></a>`;const lib=`<a class="tab" href="#theory" data-v="library">${TI("library")}Library<span class="n" id="nP"></span></a>`;
+function navHTML(){if(ACCESS==="guest")return `<a class="tab" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP"></span></a>`;const lib=`<a class="tab onebar" href="#theory" data-v="library">${TI("library")}Library<span class="n" id="nP"></span></a><span class="tcap">Library</span><a class="tab side" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab side" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP2"></span></a>`;
   if(MODE==="project"){const P=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9));
-    return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}">${TI("p-")}<span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
-  return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">${TI("samples")}Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings">${TI("meetings")}<span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>${codeFiles()>=3?`<a class="tab" href="#code" data-v="code">${TI("code")}Code<span class="n" id="nC"></span></a>`:""}${lib}<a class="tab" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
+    return `<span class="tcap">Lab</span><a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}">${TI("p-")}<span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
+  return `<span class="tcap">Lab</span><a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">${TI("samples")}Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings">${TI("meetings")}<span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>${codeFiles()>=3?`<a class="tab" href="#code" data-v="code">${TI("code")}Code<span class="n" id="nC"></span></a>`:""}<a class="tab side" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh2"></span></a>${lib}<a class="tab onebar" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem("lafhub_mode",MODE)}catch(x){}
   if(MODE==="project"&&/^#(samples|meetings|talks)?$/.test(location.hash)&&location.hash!==""){const f=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9))[0];if(f){location.hash="#p-"+f.key;return}}
   render()});
@@ -1819,7 +1819,7 @@ function drawAcct(){const a=$("#acct");if(!a)return;const em=String((FB&&FB.auth
 document.addEventListener("click",e=>{const b=e.target.closest("#acctBtn"),m=$("#acctMenu");if(b){const o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",String(o));return}
   if(m&&!m.hidden&&!e.target.closest("#acctMenu")){m.hidden=true;const bb=$("#acctBtn");if(bb)bb.setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{const m=$("#acctMenu");if(e.key==="Escape"&&m&&!m.hidden){m.hidden=true;const b=$("#acctBtn");if(b){b.setAttribute("aria-expanded","false");b.focus()}}});
-function setFoot(){drawAcct();const f=$("footer.site");if(!f)return;f.innerHTML=ACCESS==="guest"?`Guest view: the physics notes and the reference library. Team members: sign in (top right) for samples, data and meetings.${window.HubFX?HubFX.foot():""}`
+function setFoot(){drawAcct();const f=$("footer.site");if(!f)return;f.innerHTML=ACCESS==="guest"?`Guest view: the physics notes and the reference library. Team members: sign in for samples, data and meetings.${window.HubFX?HubFX.foot():""}`
   :`Files live on CNRS sDrive (links need a CNRS login with access to the shared folder). Anything you add or edit here is saved instantly, encrypted, and seen by the team.`}
 /* each team member sets their own password: re-enter the current one, then the new one */
 function pwDialog(){let d=$("#pwd");if(!d){d=document.createElement("dialog");d.id="pwd";d.className="pwd";document.body.appendChild(d)}
@@ -2025,7 +2025,7 @@ dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;colo
 
 /* ---------- Results of a device, as on the Results tab of the lab program: #res-<sample>~<device>~<start>. Page, store and import in results.js ---------- */
 let RESM=null;const resAt=()=>{const m=location.hash.match(/^#res-([^~]+)(?:~([^~]*))?(?:~(.*))?$/)||[];let d=m[2]||"";try{d=decodeURIComponent(d)}catch(e){}return [m[1]||"",d,m[3]||""]};
-const resMod=()=>RESM||(RESM=import("./results.js?v=3").then(m=>window.HubRes={...m,page:vRes}).catch(e=>{RESM=null;throw e}));
+const resMod=()=>RESM||(RESM=import("./results.js?v=4").then(m=>window.HubRes={...m,page:vRes}).catch(e=>{RESM=null;throw e}));
 function vRes(){const [sid,dev,run]=resAt();setTimeout(resMount,0);return `<div class="rv" id="resv" data-sid="${esc(sid)}" data-dev="${esc(dev)}" data-run="${esc(run)}"></div>`}
 async function resMount(){const el=document.getElementById("resv");if(!el||el._on)return;el._on=1;el.innerHTML=SKEL("list");for(let i=0;i<80&&!dbUp();i++)await new Promise(r=>setTimeout(r,200));
   try{const m=await resMod();if(el.isConnected){el.innerHTML="";m.mount(el)}}catch(e){el._on=0;el.innerHTML=`<div class="empty">This page could not be loaded. Check the connection and reload.</div>`}}
@@ -2044,6 +2044,6 @@ distSec=(o=>function(sid){if(sdIs(sid))resLoad(sid);return o(sid)})(distSec);
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
 <script src="drift.js?v=1"></script>
-<script src="fx.js?v=5"></script>
+<script src="fx.js?v=6"></script>
 <script src="ui.js?v=8"></script>
 </body></html>

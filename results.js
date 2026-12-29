@@ -80,7 +80,7 @@ document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("[d
 const RB=["053061","2166ac","4393c3","92c5de","d1e5f0","f7f7f7","fddbc7","f4a582","d6604d","b2182b","67001f"].map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))),LUT=new Uint8Array(1024*4);
 for(let i=0;i<1024;i++){const u=i/1023*10,k=Math.min(9,u|0),t=u-k;for(let c=0;c<3;c++)LUT[i*4+c]=RB[k][c]*(1-t)+RB[k+1][c]*t;LUT[i*4+3]=255}
 function ticks(a,b,n){const r=(b-a)/Math.max(n,1),m=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=r*.999)||m*10,o=[];for(let x=Math.ceil(a/s-1e-9)*s;x<=b+s*1e-9;x+=s)o.push(Math.abs(x)<s*1e-6?0:+x.toPrecision(12));return {o,d:Math.max(0,-Math.floor(Math.log10(s)+1e-9)+(/[^0]25|^25/.test(String(+(s/m).toPrecision(3)).replace(".",""))?1:0))}}
-const FT="Inter,system-ui,sans-serif";
+const FT="'Segoe UI',system-ui,sans-serif";
 /* order of the columns of a map, for the direction that holds column j */
 function side(H,j){const g=C.legs(H),l=j==null?g[0]:g.find(q=>q.includes(j))||g[0],o=[...l].sort((a,b)=>H[a]-H[b]);return {o,up:H[l[l.length-1]]>=H[l[0]],one:g.length<2}}
 export const lim=v=>{const s=[];const st=Math.max(1,v.length>>14);for(let i=0;i<v.length;i+=st)if(isFinite(v[i]))s.push(Math.abs(v[i]));s.sort((a,b)=>a-b);return s[Math.floor((s.length-1)*.99)]||1};

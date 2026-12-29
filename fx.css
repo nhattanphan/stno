@@ -1,7 +1,9 @@
 /* LAF STNO Hub: moving background, glass, transitions, Christmas look. Loaded after the main styles.
    Data colours (device status, die maps, charts) are never touched here. */
-body{background-color:#e6effa}html.noel body{background-color:#cbdbe9}
-#sky{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#e6effa 0%,#f3f6fa 52%,#fbf1ec 100%)}
+html,body{background-color:#1c4166}
+#lines,#sky{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+/* make_background() of the lab program: LAF gradient and two glows; the spectra are drawn by fx.js */
+#lines{background:radial-gradient(circle at 5% 100%,rgba(179,32,111,.47),transparent 55vmax),radial-gradient(circle at 98% 0,rgba(47,125,184,.37),transparent 42vmax),linear-gradient(to bottom right,#0f2a45,#1c4166 32%,#4b2e6c 62%,#8a1d68 86%,#a31969)}
 /* near snow: in front of the page, under messages and open dialogs; it never takes a click */
 #snow{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:55;pointer-events:none;view-transition-name:snow}
 #snow[hidden],html.stg #snow,#drift[hidden],html.stg #drift{display:none}
@@ -10,23 +12,9 @@ body{background-color:#e6effa}html.noel body{background-color:#cbdbe9}
 .tabbar>#drift{position:absolute;bottom:100%;z-index:0}
 footer.site{padding-bottom:calc(32px + var(--drift,0px))}html{scroll-padding-bottom:var(--drift,0px)}
 ::view-transition-old(snow){display:none}::view-transition-new(snow){animation:none;opacity:1}
-:root{--glass:rgba(255,255,255,.74);--glass-hi:rgba(255,255,255,.93);--glass-line:rgba(190,201,216,.6)}
-.tabbar{background:rgba(243,247,251,.72)}
-.help{background:var(--glass)}
-.acct .menu{background:#fff}
-@media (prefers-reduced-transparency:reduce){:root{--glass:#fbfbfc;--glass-hi:#fff;--glass-line:var(--line)}.tabbar{background:#f6f6f7}}
-@media print{#sky,#snow,#drift,#garland{display:none}}
-
 /* sign-in: the box floats over the moving background, the empty page behind it is hidden */
 #lock{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 body.locked>header,body.locked>.tabbar,body.locked>main,body.locked>footer{visibility:hidden}
-
-/* the marker under the active tab slides to the new one */
-nav.tabs{position:relative}
-#tabInd{position:absolute;left:0;bottom:0;height:3px;width:100px;transform-origin:0 50%;background:var(--h-coral);border-radius:3px 3px 0 0;pointer-events:none;z-index:-1}
-nav.tabs.ind{isolation:isolate}
-@media (min-width:601px){nav.tabs.ind .tab[aria-current="page"]{border-bottom-color:transparent}}
-@media (max-width:600px){#tabInd{top:0;bottom:0;height:auto;border-radius:12px;background:rgba(30,146,255,.13)}nav.tabs.ind .tab[aria-current="page"]{background:none}}
 
 /* account menu switches */
 .acct .menu .sw{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -37,7 +25,7 @@ nav.tabs.ind{isolation:isolate}
 
 @media (prefers-reduced-motion:no-preference){
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:ease}
- #tabInd.go{transition:transform .34s cubic-bezier(.3,.9,.3,1)}
+ #tabInd.go{transition:transform .19s cubic-bezier(.2,.8,.2,1),width .19s,height .19s}
  .btn,.chip,.tab,.tile,.libnav a,.files a{transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
  .btn:active,.chip:active{transform:scale(.97)}
  .sw i,.sw i::after{transition:background-color .2s,transform .2s}
@@ -60,24 +48,14 @@ nav.tabs.ind{isolation:isolate}
 
 /* ---------- Christmas look: 1 December to 6 January ---------- */
 #garland,.hat,.greet{display:none}
-html.noel{--bg:#dde8f1;--h-coral:#bf2f45;--accent:#b3263a;--faint:#5b6270;--glass:rgba(255,255,255,.79);--glass-line:rgba(170,188,208,.62)}
-html.noel #sky{background:linear-gradient(180deg,#cbdbe9 0%,#dde8f1 45%,#eef3f7 100%)}
-:where(html.noel) a{color:#0d55a6}:where(html.noel) a:hover{color:var(--accent)}
-html.noel .tabbar{background:rgba(220,231,241,.72)}
-html.noel .btn.primary{background:#1c5c46;border-color:#1c5c46}html.noel .btn.primary:hover{background:#154836}
-html.noel .acct .av{background:#1c5c46}
-html.noel h1 span,html.noel .lt span{background-image:linear-gradient(90deg,#c02d44,#1c6b4f)}
-html.noel h1 .brand::after{background:linear-gradient(90deg,#c02d44,#1c6b4f)}
+/* only the ornaments: the colours stay those of the lab program */
 html.noel header{position:relative}
 html.noel header .wrap{padding-top:36px}
 html.noel #garland{display:block;position:absolute;left:0;top:0;width:100%;height:42px;cursor:pointer}
 html.noel .hat{display:block;position:absolute;left:15px;top:-9px;width:31px;height:auto;pointer-events:none}
-html.noel .greet{display:block;margin-left:auto;margin-right:8px;font:600 15px var(--display);color:#8f2032;letter-spacing:-.01em}
+html.noel .greet{display:block;margin-left:auto;margin-right:8px;font:600 15px var(--display);color:rgba(255,255,255,.88)}
 @media (max-width:1000px){html.noel .greet{display:none}}
 @media (max-width:600px){
  html.noel header .wrap{padding-top:33px}
  html.noel .hat{left:10px;top:-6px;width:21px}
- html.noel .tabbar{background:rgba(236,242,247,.9)}
- html.noel #tabInd{background:rgba(191,47,69,.13)}
- html.noel .tab[aria-current="page"]{color:#a62338}
 }
