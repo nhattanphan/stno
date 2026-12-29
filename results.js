@@ -1,6 +1,6 @@
 /* Results pages: #res-<sample>~<device>~<start>. One procedure of the lab program, with the four views of its Results tab.
    Uses the globals of index.html (S, DEV, FB, CR, KDB, esc, toast, pdocGet, …). Numbers: results-core.js. Files: results-read.js. */
-import * as C from "./results-core.js?v=1";
+import * as C from "./results-core.js?v=2";
 const NAVY="#1c4166",MAG="#a31969",ORA="#d9822b",INK="#17283d",MUT="#4c5a6e",ZERO="#8fa0b4",GRID="#e6eaf0";
 const mn=s=>String(s).replace(/-(?=[\d.])/g,"−"),sg=(x,n)=>mn((x>0?"+":"")+x.toFixed(n)),fmH=h=>mn((h>0?"+":"")+(+h.toFixed(1))),dg=a=>+(+a).toFixed(1)+"°";
 const ohm=r=>!isFinite(r)||r==null?"–":r>=1000?(r/1000).toFixed(2)+" kΩ":r.toFixed(0)+" Ω";
@@ -34,11 +34,14 @@ export function entry(dev,parts){
   if(iv){const q=C.ivFit(iv.S[0].I,iv.S[0].V);o.iv={R0:q?Math.round(q.R0):null}}return o}
 const zeros=p=>{const o=[];p.H.forEach((h,j)=>{const v=C.col(p,0,j);let i=-1;v.forEach((x,k)=>{if(isFinite(x)&&(i<0||Math.abs(x)>Math.abs(v[i])))i=k});if(i<0||!v[i])return;const z=Math.abs(h)<=5;o.push({key:"h"+j,zero:z,name:z&&j?`H = 0 after ${fmH(p.H[j-1])} mT`:`At ${fmH(h)} mT`,f:p.f,v,i,R:p.R[0][j],angle:p.ang[0],P:p.P})});return o.sort((a,b)=>b.zero-a.zero)};
 
+/* nothing above 0.1 mV: a dead or unconnected device, not kept */
+export const alive=e=>!!(e.res&&Math.abs(e.res.v)>=.1||e.bb);
+
 /* ---------- adding measurements ---------- */
 const uid=()=>Math.random().toString(36).slice(2,10);
 /* items: {path,name,size,mtime,get()} */
 export async function add(items,say){
-  const M=await import("./results-read.js?v=1"),SDM=await import("./sd.js?v=2");await M.ready();
+  const M=await import("./results-read.js?v=2"),SDM=await import("./sd.js?v=2");await M.ready();
   let live=0;const T={},now=Date.now();
   for(const x of items){if(!/\.nc$/i.test(x.name)||/waiting_time_test/i.test(x.path)||!M.stamp(x.name))continue;const w=SDM.devOf(x.path);if(!w)continue;const sid=dxSid("VB01-23",w.die);if(!sdIs(sid))continue;if(x.mtime&&now-x.mtime<24e4){live++;continue}((T[sid]=T[sid]||{})[w.dev]=T[sid][w.dev]||[]).push({...x,d:M.stamp(x.name)})}
   let nRun=0,nFile=0,bad=0,found=0;
@@ -47,7 +50,7 @@ export async function add(items,say){
       /* read again from the procedure before the oldest new file: a run that was not complete the last time is completed */
       const first=N.map(x=>x.d).sort()[0],from=(runs.find(r=>r.start<=first)||{}).start||"",R=L.filter(x=>x.d>=from).sort((a,b)=>a.d.localeCompare(b.d)),parts=[],num={},late={};
       for(const x of R){say(`${dev}: ${x.name}`);try{const u=new Uint8Array(await x.get()),p=M.readPart(x.name,u);if(p){p._s=x.size;if(p.part)late[x.name]=x.mtime||1;parts.push(p)}if(isNew(x)&&/_RF_/.test(x.name)){const q=await SDM.readFile(x.name,u);if(q)num[x.name]={dev,...q}}nFile++}catch(e){bad++;console.warn(x.path,e)}await new Promise(r=>setTimeout(r,0))}
-      const G=M.group(parts),E={};for(const g of G){const pp=g.map(({_s,...q})=>q),e=entry(dev,pp);g.forEach(p=>{e.files[p.file]=p._s});const id=dev+"_"+e.start,u=await M.pack(dev,pp);say(`${dev}: saving ${dt(e.start)}`);e.sz=u.length;e.rev=uid();e.n=await rxPut(sid,id,u);E[id]=e;nRun++}
+      const G=M.group(parts),E={};for(const g of G){const pp=g.map(({_s,...q})=>q),e=entry(dev,pp);if(!alive(e))continue;g.forEach(p=>{e.files[p.file]=p._s});const id=dev+"_"+e.start,u=await M.pack(dev,pp);say(`${dev}: saving ${dt(e.start)}`);e.sz=u.length;e.rev=uid();e.n=await rxPut(sid,id,u);E[id]=e;nRun++}
       const used=new Set(Object.values(E).flatMap(e=>Object.keys(e.files)));
       await idxPut(sid,o=>{for(const [id,r] of Object.entries(o.runs))if(r.dev===dev&&r.start>=from&&!E[id])delete o.runs[id];Object.assign(o.runs,E);o.part=o.part||{};for(const x of R){if(late[x.name])o.part[x.name]=late[x.name];else delete o.part[x.name]}for(const x of R)if(!used.has(x.name))o.seen[x.name]=x.size;else delete o.seen[x.name]});
       if(Object.keys(num).length)await sdSave(sid,num)}}
