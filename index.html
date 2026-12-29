@@ -2025,7 +2025,7 @@ dxCSS.textContent+=`.sdtab td{vertical-align:top}.sdtab small{display:block;colo
 
 /* ---------- Results of a device, as on the Results tab of the lab program: #res-<sample>~<device>~<start>. Page, store and import in results.js ---------- */
 let RESM=null;const resAt=()=>{const m=location.hash.match(/^#res-([^~]+)(?:~([^~]*))?(?:~(.*))?$/)||[];let d=m[2]||"";try{d=decodeURIComponent(d)}catch(e){}return [m[1]||"",d,m[3]||""]};
-const resMod=()=>RESM||(RESM=import("./results.js?v=2").then(m=>window.HubRes={...m,page:vRes}).catch(e=>{RESM=null;throw e}));
+const resMod=()=>RESM||(RESM=import("./results.js?v=3").then(m=>window.HubRes={...m,page:vRes}).catch(e=>{RESM=null;throw e}));
 function vRes(){const [sid,dev,run]=resAt();setTimeout(resMount,0);return `<div class="rv" id="resv" data-sid="${esc(sid)}" data-dev="${esc(dev)}" data-run="${esc(run)}"></div>`}
 async function resMount(){const el=document.getElementById("resv");if(!el||el._on)return;el._on=1;el.innerHTML=SKEL("list");for(let i=0;i<80&&!dbUp();i++)await new Promise(r=>setTimeout(r,200));
   try{const m=await resMod();if(el.isConnected){el.innerHTML="";m.mount(el)}}catch(e){el._on=0;el.innerHTML=`<div class="empty">This page could not be loaded. Check the connection and reload.</div>`}}
