@@ -821,8 +821,8 @@ function bar(c,t){const parts=STC.map(([k,,v])=>[k,c[k]||0,v]).filter(x=>x[1]);i
 let DEV=null;
 const STL={alive:"Alive",untested:"Untested",suspect:"Suspect",dead:"Dead",measdead:"Died in measurement",short:"Short",open:"Open",skip:"Not used (C-state)"};
 const STV={alive:"--ok",untested:"--idle",suspect:"--warn",dead:"--bad",measdead:"--bad2",short:"--vio",open:"--open",skip:"--skip"};
-async function loadDev(){try{const x=await fetch("devices.enc.json",{cache:"no-store"}).then(r=>r.json());DEV=await decB(CR.k,x);
-  try{const r=await fetch("scan.enc.json",{cache:"no-store"});if(r.ok){const sc=await decB(CR.k,await r.json());if(sc&&sc.files){DEV.files=sc.files;DEV.scanned=sc.scanned;if(sc.days)DEV.days=sc.days;if(sc.pdays)DEV.pdays=sc.pdays;if(sc.proj)DEV.proj=sc.proj;if(sc.code)DEV.code=sc.code}}}catch(e){}softRender()}catch(e){DEV={maps:{},files:{},err:1};softRender()}}
+async function loadDev(){try{const x=await fetch("devices.enc.json",{cache:"no-cache"}).then(r=>r.json());DEV=await decB(CR.k,x);
+  try{const r=await fetch("scan.enc.json",{cache:"no-cache"});if(r.ok){const sc=await decB(CR.k,await r.json());if(sc&&sc.files){DEV.files=sc.files;DEV.scanned=sc.scanned;if(sc.days)DEV.days=sc.days;if(sc.pdays)DEV.pdays=sc.pdays;if(sc.proj)DEV.proj=sc.proj;if(sc.code)DEV.code=sc.code}}}catch(e){}softRender()}catch(e){DEV={maps:{},files:{},err:1};softRender()}}
 function devGet(sid,name){const m=DEV&&DEV.maps[sid];if(!m)return null;const b=m.dev[name];const it=LV.items["dev__"+sid+"__"+name];
   if(!it||it.del)return b;return {...(b||{}),...it.item,_by:it.by,_t:it.t}}
 function devNames(sid){const m=DEV&&DEV.maps[sid];if(!m)return [];const n=new Set(Object.keys(m.dev));for(const k of Object.keys(LV.items))if(k.startsWith("dev__"+sid+"__"))n.add(k.slice(7+sid.length));return [...n]}
@@ -1432,7 +1432,7 @@ window.addEventListener("resize",()=>{const d=$("#pv");if(d&&d.open&&PV.doc)layo
 /* ---------- Photo album: repo photos/<id>.bin (+ .t.bin thumbnail) listed in photos.enc.json; photos added from the site go
    to Firestore "pdoc" (doc "ph_<id>", encrypted with the hub key, image ≤ ~450 kB). Edits/deletes of any photo = a "ph_<id>" doc. ---------- */
 const PH={base:[],live:{},sub:false,url:{},i:0,list:[],alb:"all",edit:false};
-async function loadPhotos(){try{const r=await fetch("photos.enc.json",{cache:"no-store"});if(r.ok){PH.base=(await decB(CR.k,await r.json())).photos||[];softRender()}}catch(e){}}
+async function loadPhotos(){try{const r=await fetch("photos.enc.json",{cache:"no-cache"});if(r.ok){PH.base=(await decB(CR.k,await r.json())).photos||[];softRender()}}catch(e){}}
 function phSub(){if(PH.sub||!LV.on)return;PH.sub=true;const fs=LV.fs;
   /* only the photo records (ph_*): the same collection holds the R(H) curves and die maps, several MB */
   fs.onSnapshot(fs.where&&fs.documentId?fs.query(fs.collection(LV.db,"pdoc"),fs.where(fs.documentId(),">=","ph_"),fs.where(fs.documentId(),"<","ph`")):fs.collection(LV.db,"pdoc"),async snap=>{const o={};for(const d of snap.docs){if(!d.id.startsWith("ph_"))continue;const x=d.data();try{const v=await decB(CR.k,x);if(v.kind==="photo")o[d.id.slice(3)]={...v,t:tms(x)}}catch(e){}}PH.live=o;PH.got=true;if(view()==="photos")softRender();else{const e=document.getElementById("nPh");if(e)e.textContent=phList().length||""}},()=>{PH.sub=false})}
@@ -1555,9 +1555,12 @@ const HELP={esc,link,PJ,chipB,editBtn,addBtn,drive:k=>drive(k),guest:()=>ACCESS=
 const libNav=v=>`<nav class="libnav" aria-label="Library"><a href="#theory"${v==="theory"?' aria-current="page"':""}>${IC("book")}Theory <small>physics behind the projects</small></a><a href="#papers"${v==="papers"?' aria-current="page"':""}>${IC("doc")}Papers <small>${S.refs.length} references</small></a></nav>`;
 function vLearn(){return libNav("theory")+(MOD?MOD.learn(S,S.lf):`<div class="empty">${MODerr||"Loading the Theory section…"}</div>`)}
 function vPapers(){return libNav("papers")+(MOD?MOD.papers(S,S.rf,S.rq):`<div class="empty">${MODerr||"Loading the reference library…"}</div>`)}
-async function loadLearn(){if(ACCESS==="admin"&&CR.k)try{TNOTE=await decB(CR.k,await fetch("theory-team.enc.json",{cache:"no-store"}).then(r=>r.json()))}catch(e){}
-  try{const {js}=await fetch("learn.pub.json",{cache:"no-store"}).then(r=>r.json());
-  MOD=new Function("H",js)(HELP);const st=document.createElement("style");st.textContent=MOD.css;document.head.appendChild(st);S.base.refs=MOD.refs;merge();softRender();
+/* Data files: "no-cache" = the browser asks each time whether the file has changed and downloads it only then (never "no-store": 640 kB at each opening).
+   The Theory and Papers code is large: it is read when the page has a quiet moment, at once when one of its pages is opened. */
+const quiet=()=>/^(theory|papers|p)$/.test(view())?0:new Promise(r=>{addEventListener("hashchange",r,{once:true});window.requestIdleCallback?requestIdleCallback(r,{timeout:2500}):setTimeout(r,700)});
+async function loadLearn(){if(ACCESS==="admin"&&CR.k)try{TNOTE=await decB(CR.k,await fetch("theory-team.enc.json",{cache:"no-cache"}).then(r=>r.json()))}catch(e){}
+  try{const {js}=await fetch("learn.pub.json",{cache:"no-cache"}).then(r=>r.json());
+  await quiet();MOD=new Function("H",js)(HELP);const st=document.createElement("style");st.textContent=MOD.css;document.head.appendChild(st);S.base.refs=MOD.refs;merge();softRender();
   if(location.hash.includes("-")){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView(),50)}}catch(e){MODerr="Could not load this section.";render()}}
 
 /* ---------- editor ---------- */
@@ -1863,7 +1866,7 @@ function lockScreen(msg){document.body.classList.add("locked");let L=$("#lock");
   setTimeout(()=>{const i=$("#lem")||$("#lcode");if(i)i.focus()},50)};draw()}
 async function lockOut(){try{localStorage.removeItem("lafhub_pw");localStorage.removeItem("lafhub_guest")}catch(e){}await KDB.del();try{const {A,auth}=await fbInit();await A.signOut(auth)}catch(e){}location.reload()}
 render();
-fetch("data.enc.json",{cache:"no-store"}).then(r=>r.json()).then(async e=>{ENC=e;try{localStorage.removeItem("lafhub_pw")}catch(x){}
+fetch("data.enc.json",{cache:"no-cache"}).then(r=>r.json()).then(async e=>{ENC=e;try{localStorage.removeItem("lafhub_pw")}catch(x){}
   const sk=await KDB.get();if(sk&&sk.k&&sk.v===2){try{await openWith(sk.k,true);return}catch(x){await KDB.del()}}else if(sk)await KDB.del();
   /* not remembered on this device: a sign-in from this browser session (tab still open, page reloaded) still opens the hub */
   try{const {auth}=await fbInit();if(isAdmin(auth.currentUser)){const k=await teamKey();if(k){await openWith(k,false);return}}}catch(x){}
