@@ -6,7 +6,7 @@
 const R=document.documentElement,calm=matchMedia("(prefers-reduced-motion:reduce)"),phone=matchMedia("(max-width:600px)");
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const D=new Date(),mo=D.getMonth(),da=D.getDate(),season=mo===11||(mo===0&&da<=6);
-let noel=season&&LS.get("lafhub_noel")!=="0",motion=LS.get("lafhub_motion")!=="0";
+let noel=season&&LS.get("lafhub_noel")!=="0",motion=LS.get("lafhub_motion")==="1"; /* snow only for who turns it on (Tan, 2026-12-29) */
 R.classList.toggle("noel",noel);
 const WHEEL=[[239,138,108],[242,198,109],[124,203,176],[30,146,255],[122,92,196]]; /* the phase wheel of the logo */
 const wheel=(u,a)=>{u=((u%1)+1)%1*5;const i=Math.floor(u),f=u-i,p=WHEEL[i%5],q=WHEEL[(i+1)%5];return `rgba(${p.map((v,k)=>Math.round(v+(q[k]-v)*f)).join()},${a==null?1:a})`};
@@ -43,7 +43,7 @@ function stop(){run=false;if(can()){for(const f of FL)f.a&&f.a.pause()}else{clea
 function size(){const w=lv.clientWidth||innerWidth,h=lv.clientHeight||innerHeight;if(w===W&&h===H)return;const w0=W;W=w;H=h;const q=Math.min(window.devicePixelRatio||1,2);lv.width=Math.round(W*q);lv.height=Math.round(H*q);lines();if(run&&w!==w0)snow()}
 /* a slow device gets half the flakes, then none for this visit */
 let pt=0;function probe(){clearTimeout(pt);pt=setTimeout(()=>{if(!run)return;let n=0,t0=0,bad=0;requestAnimationFrame(function f(t){if(!run)return;if(n&&t-t0>42)bad++;t0=t;if(++n<50){requestAnimationFrame(f);return}if(bad>18){tier=tier===1?.5:0;try{sessionStorage.setItem("lafhub_tier",tier)}catch(e){}if(tier){snow();probe()}else stop()}})},4000)}
-let beat=0;setInterval(()=>{if(busy()||!can()){if(run)stop();return}if(!run)start();lights();if(DF&&++beat%7===0)DF.tick(1)},150);
+let beat=0;setInterval(()=>{const w=busy();if(!w&&!calm.matches)lights();if(w||!can()){if(run)stop();return}if(!run)start();if(DF&&++beat%7===0)DF.tick(1)},150);
 document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
 
 /* ---------- fairy lights: a chain of coupled oscillators. They start out of phase and lock together (Kuramoto model); a click kicks them apart ---------- */
@@ -88,7 +88,7 @@ document.addEventListener("click",slide,true);
 
 /* ---------- switches ---------- */
 function setNoel(on){noel=on;LS.set("lafhub_noel",on?"1":"0");R.classList.toggle("noel",on);dress();garland();mark();if(on)start();else stop()}
-function setMotion(on){motion=on;LS.set("lafhub_motion",on?"1":"0");if(on){tier=tier||1;start()}else{stop();glow(1)}}
+function setMotion(on){motion=on;LS.set("lafhub_motion",on?"1":"0");if(on){tier=tier||1;start()}else stop()}
 const sw=(id,l,on)=>`<button type="button" role="menuitemcheckbox" class="sw" data-fx="${id}" aria-checked="${on}">${l}<i aria-hidden="true"></i></button>`;
 const menu=()=>(season?sw("noel","Christmas look",noel):"")+(season&&!calm.matches?sw("motion","Falling snow",motion):"");
 const foot=()=>season?` <button type="button" class="fxfoot" data-fx="noel">${noel?"Turn off the Christmas look":"Turn on the Christmas look"}</button>`:"";
