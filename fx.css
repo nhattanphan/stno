@@ -25,7 +25,6 @@ body.locked>header,body.locked>.tabbar,body.locked>main,body.locked>footer{visib
 
 @media (prefers-reduced-motion:no-preference){
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:ease}
- #tabInd.go{transition:transform .19s cubic-bezier(.2,.8,.2,1),width .19s,height .19s}
  .btn,.chip,.tab,.tile,.libnav a,.files a{transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
  .btn:active,.chip:active{transform:scale(.97)}
  .sw i,.sw i::after{transition:background-color .2s,transform .2s}

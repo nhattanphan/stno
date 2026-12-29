@@ -1,4 +1,4 @@
-/* LAF STNO Hub: the look of the lab program (MTJ_SpinDiode_Glass.py, glass_qss and its painted widgets). Loaded last.
+/* LAF STNO Hub: the look of the lab program (MTJ_SpinDiode_Glass.py, glass_qss and its painted widgets). controls.css comes after it: menu, buttons, switches, filters, fields.
    Dark LAF gradient, white lettering on it, side menu with a white tab that slides, one frosted sheet per page, white wells on the sheet.
    Colours and lettering are variables in index.html; the background is drawn by fx.js. Data colours (status, maps, curves) are not touched. */
 :root{--glass:#fff;--glass-hi:#fff;--glass-line:rgba(28,65,102,.14);--line:rgba(28,65,102,.15);--shadow:none;--glass-shadow:none;--r:11px;
@@ -11,21 +11,12 @@ h1,h2,h3,h4,.brand,.mth,.dtitle,.ptitle h2,.phead h2,.tile .v,.dkpi .v,.libnav a
 /* ---------- top line, on the dark background ---------- */
 body>header{color:#fff}
 h1 .brand{color:#fff}h1 .brand span,h1 span{background:none;color:inherit;font-weight:600}h1 .brand::after{background:#fff}
-h1 .brand:focus-visible,.hbtns .btn:focus-visible,.sfield:focus-visible,.tab:focus-visible,.acct .who2:focus-visible,footer.site a:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.hbtns .btn.btn:not(#_){background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);color:#fff;border-radius:9px;box-shadow:none}
-.hbtns .btn.btn:not(#_):hover{background:rgba(255,255,255,.27);color:#fff}
-.hbtns #driveRoot.btn:not(#_),.hbtns .btn.visio[aria-current="page"]:not(#_){background:#fff!important;border-color:#fff;color:var(--navy)!important}
-.hbtns #driveRoot.btn:not(#_):hover{background:#e9f0f8!important}
-.sfield{min-height:38px;border-radius:9px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.86);font-size:15px}
-.sfield:hover{background:rgba(255,255,255,.2)}
+h1 .brand:focus-visible,.hbtns .btn:focus-visible,.sfield:focus-visible,.acct .who2:focus-visible,footer.site a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .greet{white-space:nowrap}
 
 /* ---------- menu ---------- */
 .tabbar,.tabbar::after{background:none}.tabbar{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 nav.tabs{position:relative;isolation:isolate}
-#tabInd{position:absolute;left:0;top:0;z-index:-1;border-radius:9px;background:rgba(255,255,255,.93);pointer-events:none}
-.tab,.tab:hover{color:var(--w)}.tab .n{color:inherit;opacity:.72}
-.tab[aria-current="page"],.tab[aria-current="page"]:hover{color:var(--navy);background:none;box-shadow:none;border:0}
 .tcap,.navfoot{display:none}
 .acct .who2{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.28);color:#fff}.acct .who2:hover,.acct .who2[aria-expanded="true"]{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5)}
 .acct .av{background:#fff;color:var(--navy)}.acct>.note{color:var(--w)}.acct .btn.si.si{background:#fff;border-color:#fff;color:var(--navy)}
@@ -47,35 +38,8 @@ h2,.yh{font-size:18.5px}.ptitle h2,.dtitle,.phead h2,.mth{font-size:26px!importa
 .part,.minibox{background:#eff3f8}
 .card.dcard:hover,.card.pcard:hover{border-color:rgba(28,65,102,.34)}
 .md b{color:var(--navy)}
-/* buttons */
-.btn{border-radius:9px}
-:where(.btn:not(.primary):not(.pink):not(.ghost):not(.danger)).btn{color:var(--navy)}
-#view .btn:not(.primary):not(.pink):not(.ghost):not(.danger),dialog .btn:not(.primary):not(.pink):not(.ghost):not(.danger),#sheet .btn:not(.primary):not(.ghost){background:rgba(255,255,255,.75);border-color:rgba(28,65,102,.27)}
-#view .btn:not(.primary):not(.pink):not(.ghost):not(.danger):hover,dialog .btn:not(.primary):not(.pink):not(.ghost):not(.danger):hover{background:#fff;border-color:var(--navy)}
-.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.primary:hover{background:#2a5c8e;border-color:#2a5c8e}.btn.primary:active{background:#122d49}
-.btn.primary:focus-visible{outline-color:var(--accent)}
-.btn.ghost:hover{background:var(--t08);color:var(--navy)}
-/* the one main action of a page: the Run button of the lab program */
-.mtbtns .btn.primary,.lbox button.primary[type="submit"],#edSave,.dres{background:linear-gradient(90deg,#1c4166,#a31969)!important;border:0!important;color:#fff!important;border-radius:11px;font-family:var(--display);font-size:15.5px}
-.mtbtns .btn.primary:hover,.lbox button.primary[type="submit"]:hover,#edSave:hover,.dres:hover{background:linear-gradient(90deg,#24578a,#c42380)!important}
-/* filters: tabs of the lab program */
-.chip{border-radius:8px;border-color:transparent!important;background:var(--t08)!important;color:var(--navy);font-weight:600}
-.chip:hover{background:rgba(28,65,102,.15)!important}
-.chip[aria-pressed="true"]{background:var(--navy)!important;color:#fff}.chip[aria-pressed="true"] .cn{color:rgba(255,255,255,.8)}
-.lchip b{box-shadow:0 0 0 1px rgba(28,65,102,.22)}.tag,.pill,.spill{border-radius:7px}.stq button{border-radius:8px}
-/* choice between views: the preset bar */
-.libnav,.dseg,.pvtabs,#view .seg{background:var(--t08)!important;border:1px solid rgba(28,65,102,.13)!important;border-radius:12px!important;padding:3px!important;box-shadow:none}
+.tag,.pill,.spill{border-radius:7px}.rvbody{border-radius:11px}
 .libnav a,.dseg button,.pvtabs button,#view .seg button{border-radius:9px!important;border:0;margin:0;color:var(--navy);background:none}#view .seg{gap:2px;width:max-content;max-width:100%}
-.libnav a:hover,.dseg button:hover,.pvtabs button:hover,#view .seg button:hover{background:rgba(255,255,255,.62)}
-.libnav a[aria-current="page"],.dseg button[aria-selected="true"],.pvtabs button[aria-pressed="true"],#view .seg button[aria-pressed="true"],#view .seg button[aria-selected="true"]{background:var(--navy)!important;color:#fff!important;box-shadow:none}
-.libnav a small{color:var(--muted)}.libnav a[aria-current="page"] small{color:rgba(255,255,255,.82)}
-.rvviews{background:var(--t08);border:1px solid rgba(28,65,102,.13)}.rvviews button:hover{background:rgba(255,255,255,.62)}.rvbody{border-radius:11px}
-.rhbox .rhc button{border-radius:7px;background:var(--t08);border-color:transparent;color:var(--navy);font-weight:600}.rhbox .rhc button[aria-pressed="true"]{background:var(--navy);color:#fff}
-/* fields */
-input,textarea,select{background:rgba(255,255,255,.9);border-color:#c9d2de;border-radius:8px}
-input:hover,textarea:hover,select:hover{border-color:#93a6bc}input:focus,textarea:focus,select:focus{background:#fff;border-color:var(--navy);outline:2px solid rgba(28,65,102,.22);outline-offset:0}
-input[type="checkbox"],input[type="radio"]{accent-color:var(--navy)}
-#srch input,#srch input:hover,#srch input:focus{background:none;border:0;border-radius:0;outline:none}
 .dnote{border-left:0;border-radius:8px;background:#faf3ea}
 /* pages of the Theory module: its style sheet arrives later, hence #view. The full-screen simulations are not in #view and keep their own look */
 #view .simt h3,#view .paper h3,#view .topic h3,#view .topic h4,#view .psec{font-family:var(--display);letter-spacing:0;font-weight:600;color:var(--navy)}
@@ -109,9 +73,6 @@ dialog#ed::backdrop,dialog.pwd::backdrop,#srch::backdrop{background:rgba(15,42,6
  .tabbar::after{display:none}
  .tabbar>.wrap{display:block;padding:0 12px;max-width:none}
  nav.tabs{display:grid;gap:4px;overflow:visible;margin:0;padding:0}
- .tab,.tab:hover{display:flex;align-items:center;gap:11px;padding:10px 12px;border:0;border-radius:9px;font:600 14.5px/1.35 var(--body)}
- .tab:hover:not([aria-current]){background:rgba(255,255,255,.15);color:#fff}
- .tab .ti{display:block;width:20px;height:20px}.tab .n{margin-left:auto;font-size:12.5px}
  .tab.onebar{display:none}.sbtn{display:none}
  .acct{margin:16px 0 0;order:0}.acct .menu{left:0;right:auto}
  main{grid-column:2;grid-row:2;min-width:0}
@@ -126,15 +87,13 @@ dialog#ed::backdrop,dialog.pwd::backdrop,#srch::backdrop{background:rgba(15,42,6
  .dside{max-height:calc(100vh - 28px - var(--drift,0px))!important}}
 /* small windows and tablets: icons with a short name */
 @media (min-width:601px) and (max-width:1000px){
- :root{--rail:88px}.tab,.tab:hover{flex-direction:column;gap:3px;padding:9px 2px 8px;font-size:12px;text-align:center}.tab .lg,.tab .n,.tab.side{display:none}.tab .sm{display:inline}.tab.onebar{display:flex}.tabbar>.wrap{padding:0 8px}
- .tab .ti{width:22px;height:22px}.acct{justify-content:center}.acct .nm{display:none}.acct .who2{padding:4px}.hbtns .bl{display:none}main{padding-right:10px}main>.wrap{padding:16px 16px 26px}}
+ :root{--rail:88px}.tab .lg,.tab .n,.tab.side{display:none}.tab .sm{display:inline}.tab.onebar{display:flex}.tabbar>.wrap{padding:0 8px}
+ .acct{justify-content:center}.acct .nm{display:none}.acct .who2{padding:4px}.hbtns .bl{display:none}main{padding-right:10px}main>.wrap{padding:16px 16px 26px}}
 
 /* ---------- phone: bar at the bottom ---------- */
 @media (max-width:600px){
- .sfield{min-height:44px;font-size:16px;border-radius:11px}
- .tabbar{background:rgba(15,42,69,.95);box-shadow:0 -1px 0 rgba(255,255,255,.14)}.tabbar::after{display:none}
- .tab,.tab:hover{color:rgba(255,255,255,.84)}.tab[aria-current="page"],.tab[aria-current="page"]:hover{color:var(--navy)}.tab.side{display:none}
- #tabInd{border-radius:11px}.acct .av{background:rgba(255,255,255,.93)}
+ .tabbar{background:rgba(15,42,69,.985);box-shadow:0 -1px 0 rgba(255,255,255,.14)}.tabbar::after{display:none}
+ .acct .av{background:rgba(255,255,255,.93)}
  main>.wrap#view{margin-inline:8px;padding:14px 12px 24px;min-height:62vh}
  .dleg,#sheet .stq{margin-inline:-12px;padding-inline:12px}
  #mini{background:rgba(15,42,69,.96)!important;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.14)}#mini .mi{color:#fff}
@@ -148,6 +107,6 @@ html:has(body.theorysite){background:#1c4166}
 body.theorysite::before{content:"";position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(circle at 5% 100%,rgba(179,32,111,.47),transparent 55vmax),radial-gradient(circle at 98% 0,rgba(47,125,184,.37),transparent 42vmax),linear-gradient(to bottom right,#0f2a45,#1c4166 32%,#4b2e6c 62%,#8a1d68 86%,#a31969)}
 body.theorysite.theorysite{display:block;padding-bottom:0}
 body.theorysite>header.thh{display:flex;padding-inline:max(16px,env(safe-area-inset-left,0px));padding-bottom:12px;max-width:1440px;margin:auto}
-.theorysite .thh a.b{color:#fff;font:600 20px var(--display);letter-spacing:0}.theorysite .thh .btn.btn.btn{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);color:#fff}.theorysite .thh .btn.btn.btn:hover{background:rgba(255,255,255,.27)}
+.theorysite .thh a.b{color:#fff;font:600 20px var(--display);letter-spacing:0}
 .theorysite main{padding:0 10px;max-width:1440px;margin:auto}.theorysite main>.wrap#view{margin:0;max-width:none}
 .theorysite .thf{color:rgba(255,255,255,.84);border:0;margin-top:0;padding-top:16px}

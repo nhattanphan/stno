@@ -81,12 +81,26 @@ function go(fn,v,same){const o=from==null?0:ORD[from]??0,n=ORD[v]??0,dir=same?0:
   if(document.startViewTransition){let done=0;const t=document.startViewTransition(()=>{done=1;fn();enter()});[t.ready,t.finished,t.updateCallbackDone].forEach(p=>p.catch(()=>{}))}
   else{fn();enter()}}
 
-/* white tab behind the chosen page: it slides in the side menu (computer) and in the bar (phone) */
+/* white tab behind the chosen page: it slides in the side menu (computer) and in the bar (phone). The menu is written anew with each page,
+   so the place it comes from is kept here, and a page drawn twice during the slide carries on where it was */
+let trip=null;
 function mark(){const nav=document.querySelector("nav.tabs");if(!nav)return;let i=document.getElementById("tabInd");const a=[...nav.querySelectorAll('.tab[aria-current="page"]')].find(x=>x.offsetWidth);
   if(!i||i.parentNode!==nav){i=document.createElement("i");i.id="tabInd";i.setAttribute("aria-hidden","true");nav.appendChild(i)}
-  if(!a){nav.classList.remove("ind");i.hidden=true;return}
-  const first=i.hidden||!nav.classList.contains("ind");i.hidden=false;nav.classList.add("ind");if(first)i.classList.remove("go");
-  i.style.cssText=`transform:translate(${a.offsetLeft}px,${a.offsetTop}px);width:${a.offsetWidth}px;height:${a.offsetHeight}px`;if(first)requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add("go")))}
+  if(!a){i.hidden=true;trip=null;return}i.hidden=false;
+  /* --ind (controls.css): page = as far as the sheet, icon = a capsule behind the icon */
+  const how=getComputedStyle(nav).getPropertyValue("--ind").trim(),t=a.querySelector(".ti");let b=[a.offsetLeft,a.offsetTop,a.offsetWidth,a.offsetHeight];
+  if(how==="page")b[2]=nav.offsetWidth-b[0];else if(how==="icon"&&t){const n=nav.getBoundingClientRect(),r=t.getBoundingClientRect();b=[r.left-n.left+nav.scrollLeft+r.width/2-29,r.top-n.top+r.height/2-15,58,30]}
+  const css=r=>({transform:`translate(${r[0]}px,${r[1]}px)`,width:r[2]+"px",height:r[3]+"px"}),k=how+a.getAttribute("href"),now=performance.now(),D=320;Object.assign(i.style,css(b));
+  if(!trip||!trip.k.startsWith(how))trip={k,to:b};else if(trip.k!==k)trip={k,from:trip.to,to:b,t0:now};else trip.to=b;
+  if(trip.from&&now-trip.t0<D&&!calm.matches&&i.animate&&!(i.getAnimations&&i.getAnimations().length)){const w=i.animate([css(trip.from),css(b)],{duration:D,easing:"cubic-bezier(.3,1.14,.4,1)"});w.currentTime=now-trip.t0}}
+
+/* switches (All / One, 3D / Top, Theory / Papers): the white piece slides from the side chosen before, also when the page is drawn again */
+const SEG=".libnav,.dseg,.seg,.pvtabs,.rvviews",ON='[aria-pressed="true"],[aria-selected="true"],[aria-current="page"]',segKey=g=>(g.getAttribute("aria-label")||"")+g.className,segAt=b=>[b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight];
+function slide(e){const g=e.target.closest&&e.target.closest(SEG),a=g&&g.querySelector(ON);if(!a||calm.matches)return;const k=segKey(g),from=segAt(a),t0=performance.now();
+  (function look(){const n=[...document.querySelectorAll(SEG)].find(x=>segKey(x)===k),b=n&&n.querySelector(ON),to=b&&segAt(b);
+    if(to&&to[2]&&Math.abs(to[0]-from[0])+Math.abs(to[1]-from[1])>2){try{b.animate([{left:from[0]-to[0]+"px",top:from[1]-to[1]+"px",width:from[2]+"px",height:from[3]+"px"},{left:0,top:0,width:to[2]+"px",height:to[3]+"px"}],{duration:280,easing:"cubic-bezier(.3,1.2,.4,1)",pseudoElement:"::before"})}catch(x){}}
+    else if(performance.now()-t0<700)requestAnimationFrame(look)})()}
+document.addEventListener("click",slide,true);
 
 /* ---------- switches ---------- */
 function setNoel(on){noel=on;LS.set("lafhub_noel",on?"1":"0");R.classList.toggle("noel",on);sprites();F=[];fill();dress();garland();draw();mark()}
@@ -103,7 +117,7 @@ function dress(){const h=document.querySelector("body>header");if(!h)return;if(!
   const w=h.querySelector(".wrap");if(w&&season&&!w.querySelector(".greet")){const s=document.createElement("p");s.className="greet";s.style.marginBlock=0;s.lang="fr";s.textContent=mo===11&&da<=26?"Joyeux Noël":`Bonne année ${mo===11?D.getFullYear()+1:D.getFullYear()}`;w.insertBefore(s,w.querySelector(".hbtns"))}}
 
 function init(){document.body.prepend(lv,cv);document.body.appendChild(sc);sprites();dress();size();garland();draw();mark();start();
-  const r0=window.render;if(typeof r0==="function")window.render=function(){const out=r0.apply(this,arguments);mark();return out};
+  const r0=window.render;if(typeof r0==="function")window.render=function(){try{return r0.apply(this,arguments)}finally{mark()}};
   let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{size();if(ga.clientWidth!==GW)garland();mark()},120)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mark);
   calm.addEventListener("change",()=>{if(calm.matches){stop();draw();glow(1)}else start()});
