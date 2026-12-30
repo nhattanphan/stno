@@ -1,7 +1,7 @@
 /* The eight experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=17";
-import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge,glass,disk,car,probe,heart,mike,dice} from "./props.js?v=17";
-import {hand} from "./hand.js?v=17";
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=18";
+import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge,glass,disk,car,probe,heart,mike,dice} from "./props.js?v=18";
+import {hand} from "./hand.js?v=18";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */
@@ -87,7 +87,7 @@ function gmr(X){const sc=X.scene;const L=lights(sc,4.2);const A=new THREE.Group(
       else{T.forEach(o=>turn(o,dt));const per=6.4,u=(t%per)/per*5,i=Math.min(4,Math.floor(u)),f=u-i;const tx=(i-2+(f>.72?ease((f-.72)/.28):0))*W;hx+=((i===4&&f>.72?mix(2*W,-2*W,ease((f-.72)/.28)):tx)-hx)*smooth(dt,16);hd.g.rotation.y=Math.atan2(hx,3.4);hd.g.scale.z=Math.hypot(hx,3.4)/3.4;hd.light(bits[i]&&f<.72?1:0,dt);if(f<.05&&!this._k){this._k=true;X.snd.blip(bits[i]?660:330,.07,.12)}if(f>.2)this._k=false;
         T.forEach((o,j)=>X.tag("b"+j,String(bits[j]),V3((j-2)*W,.08,.78),2));const c=letters[val()];if(lb&&sh!==c+bits){sh=c+bits;lb.querySelector("b").textContent=c;lb.querySelector("span").innerHTML=`${X.t.read}<br>${bits.join(" ")}`}X.pulse(V3(1*W,.54,.7))}}};return S}
 
-/* ---------- 4. The vortex. The visitor pushes the core (it stops), pushes it again and again (tiring), then the electrons push in place of the hand,
+/* ---------- 4. The vortex. The visitor pushes the core (it stops), pushes it again and again (tiring), sends electrons through the fixed magnet (only the red ones pass), then these electrons push in place of the hand,
    and at last one listens to it. Push and friction are shown as two hands, a red one for the red electrons and a dark one that holds back ---------- */
 const VX={Ith:3,xi:3.5,f:(I,s)=>270*(1+.02*I)*(1+.35*s*s),s0:I=>I<=3?0:Math.min(.8,Math.sqrt((I/3-1)/3.5))};
 /* the stack opens (e from 0 to 1) to show why the core turns: the fixed magnet lets only the red electrons through, and they push the whirl */
@@ -100,30 +100,33 @@ function whirl(X){const sc=X.scene;lights(sc,3.6);const R=1.45,G=new THREE.Group
   /* three arrows on the core, along its path: the visitor's push (white), the push of the electrons (red), friction (blue) */
   const PC="#ff6b5b",FC="#1f2b57",fa=c=>{const g=arrowGeo(1,.42,.05,.014);g.translate(.5,0,0);const m=mesh(g,paint(c,{roughness:.35,emissive:c,emissiveIntensity:.25}),G,[0,.2,0]);m.visible=false;return m},fw=fa(new THREE.Color(0xffffff)),fp=fa(new THREE.Color(PC)),ff=fa(new THREE.Color(FC)),aim=(m,l,al,from)=>{m.visible=l>.03;m.scale.set(Math.max(l,.001),1.3,.6+.6*l);m.rotation.y=al;m.position.set(x*R+from*Math.cos(al),.34,-y*R-from*Math.sin(al))};
   let kick=0,used=false,tk=0,pushes=0,since=0;
-  let e=0,e1=0,top=0,yF=0;const lay=()=>{yF=.06+HF/2+e*.62;F.position.y=yF;cones.scale.set(1,Math.max(.001,e),1);top=yF+HF/2+e*.98+b;G.position.y=top};lay();
+  let e=0,e1=0,g=0,g1=0,red=0,blue=0,back=0,tl=null,top=0,yF=0;const lay=()=>{yF=.06+HF/2+e*(.62+g*.5);F.position.y=yF;cones.scale.set(1,Math.max(.001,e),1);top=yF+HF/2+e*.98+b;G.position.y=top};lay();
   let x=.0,y=.0,gr=false,far=false,I=0,sl=null,hold=0,i0=0,on=false,ph=0,sp=null,br=null,sco=null,ga=null;
   const rd=()=>{const s=Math.hypot(x,y);return I>VX.Ith?`${Math.round(VX.f(I,VX.s0(I))/10)*10} <small>${X.t.mt}</small>`:`0 <small>${X.t.off}</small>`};
   const freq=()=>VX.f(I,VX.s0(I));const sound=()=>{if(on&&I>VX.Ith){X.snd.tone(freq(),.06+.2*VX.s0(I))}else X.snd.tone(0)};
   const S={view:{at:[0,.6,0],dir:[0,1,1.02],rx:1.75,ry:1.55},
-    step(k){X.pulse(null);hold=0;gr=false;used=false;tk=kick=pushes=since=0;for(const m of [fw,fp,ff])m.visible=false;e1=k>1?1:0;S.view=k>1?{at:[0,k===2?1.3:1.42,0],dir:[0,.46,1],rx:1.8,ry:k===2?2.02:1.82}:{at:[0,.6,0],dir:[0,1,1.02],rx:1.75,ry:1.55};if(k===0){I=0;far=false;x=.02;y=0}if(k===1){I=0;x=.55;y=0}if(k===2){I=1.3;x=0;y=-.01}if(k===3){if(I<4)I=4;i0=0;on=false}else{on=false;sound()}},
-    ui(k){sl=br=sco=ga=null;if(k===1){ga=X.gauge(X.t.swing);X.btn(X.t.kick,()=>S.kick(),{cls:"tap",fast:true})}if(k>1)sl=X.slider({min:0,max:8,val:I,a:X.t.none,b:X.t.strong,label:X.t.cur,fmt:rd,on:z=>{I=z;sound()}});if(k===2)br=X.bars([[X.t.push,PC,1],[X.t.fric,FC,1]]);if(k===3){sp=X.btn(on?X.t.stop:X.t.listen,()=>{on=!on;if(on&&!X.snd.on)X.snd.set(true);if(on)i0=I;sound();sp.textContent=on?X.t.stop:X.t.listen;sp.setAttribute("aria-pressed",String(on))},{on});sco=X.scope();X.row()}},
+    step(k){X.pulse(null);hold=0;gr=false;used=false;tk=kick=pushes=since=0;for(const m of [fw,fp,ff])m.visible=false;e1=k>1?1:0;g1=k===2?1:0;S.view=k===2?{at:[0,1.42,0],dir:[0,.4,1],rx:1.8,ry:2.2}:k>1?{at:[0,k===3?1.36:1.42,0],dir:[0,.46,1],rx:1.8,ry:k===3?1.86:1.82}:{at:[0,.6,0],dir:[0,1,1.02],rx:1.75,ry:1.55};if(k===0){I=0;far=false;x=.02;y=0}if(k===1){I=0;x=.55;y=0}if(k===2){I=x=y=red=blue=back=0;for(const q of E)q.off=true}else for(const q of E)if(q.off){q.off=false;q.wait=0;born(q,.1+Math.random()*1.2);if(q.s<0)q.y=.1+Math.random()*.4}if(k===3){I=1.3;x=0;y=-.01}if(k===4){if(I<4)I=4;i0=0;on=false}else{on=false;sound()}},
+    ui(k){sl=br=sco=ga=tl=null;if(k===1){ga=X.gauge(X.t.swing);X.btn(X.t.kick,()=>S.kick(),{cls:"tap",fast:true})}if(k===2){X.btn(X.t.send,()=>S.send(),{cls:"tap wide",fast:true});tl=[...X.html(`<div class="score"><span>${X.t.got[0]} <b>${red}</b></span><span>${X.t.got[1]} <b>${blue}</b></span></div>`).querySelectorAll("b")]}if(k>2)sl=X.slider({min:0,max:8,val:I,a:X.t.none,b:X.t.strong,label:X.t.cur,fmt:rd,on:z=>{I=z;sound()}});if(k===3)br=X.bars([[X.t.push,PC,1],[X.t.fric,FC,1]]);if(k===4){sp=X.btn(on?X.t.stop:X.t.listen,()=>{on=!on;if(on&&!X.snd.on)X.snd.set(true);if(on)i0=I;sound();sp.textContent=on?X.t.stop:X.t.listen;sp.setAttribute("aria-pressed",String(on))},{on});sco=X.scope();X.row()}},
+    /* a handful of electrons, as many red as blue */
+    send(){let n=0;for(const q of E){if(!q.off)continue;born(q,.09);q.s=n%2?1:-1;q.wait=Math.random()*1.1;q.off=false;if(++n===24)break}X.snd.blip(320,.12,.2,"sine")},
     /* one push along the way the core turns */
     kick(){used=true;kick=.42;pushes++;X.snd.blip(180,.1,.3,"sine");const s=Math.hypot(x,y);if(s<.06){x=.06;y=0}},
     down(ev){if(X.step===1){const h=X.hit(ev,top+.2);if(!h||Math.hypot(h.x,h.z)>R*1.2)return false;S.kick();return true}if(X.step>1)return false;const h=X.hit(ev,top+.2);if(!h||Math.hypot(h.x,h.z)>R*1.15)return false;gr=true;used=true;this.move(ev)},move(ev){if(!gr)return;const h=X.hit(ev,top+.2);if(!h)return;let a=h.x/R,c=-h.z/R;const r=Math.hypot(a,c);if(r>.82){a*=.82/r;c*=.82/r}x=a;y=c;if(r>.3)far=true},up(){gr=false},hover(ev){if(X.step>1)return false;const h=X.hit(ev,top+.2);return h&&Math.hypot(h.x-x*R,h.z+y*R)<(X.step?R:.4)},key(k){if(k===" "&&X.step===0){used=true;x=.7;y=0;far=true;return true}if(k===" "&&X.step===1){S.kick();return true}return false},
     off(){X.snd.tone(0)},
-    update(dt,t){e+=(e1-e)*smooth(dt,3.2);lay();tk+=dt;
+    update(dt,t){e+=(e1-e)*smooth(dt,3.2);g+=(g1-g)*smooth(dt,3.2);lay();tk+=dt;
       if(!gr){const n=4,h=dt/n;for(let q=0;q<n;q++){const s2=x*x+y*y,w=TAU*.5*VX.f(I,Math.sqrt(s2))/300;let a;if(I>VX.Ith){const s0=VX.s0(I);a=1.15*(1-s2/(s0*s0))*Math.min(1,.35+(I-3)*.3);if(s2<4e-4){x+=.01*Math.random();y+=.01*Math.random()}}else a=-.42*(1-I/VX.Ith*.75);if(kick>0)a+=s2<.55?3.4*(1-s2/.62):0;const c=Math.exp(a*h),cs=Math.cos(w*h),sn=Math.sin(w*h),nx=c*(x*cs-y*sn);y=c*(x*sn+y*cs);x=nx}}
-      v.set(x,y);const s=Math.hypot(x,y),fi=Math.atan2(y,x),pow=I>VX.Ith?s:0;v.U.uHot.value=pow*.8;glow.material.opacity+=(I/9-glow.material.opacity)*smooth(dt,6);ph=(ph+dt*.32)%1;wv.forEach((m,i)=>{const u=(ph+i/5)%1;m.scale.setScalar(R*1.05+u*2.6);m.material.opacity=(X.step===2?.3:.75)*pow*(1-u)*(1-u)});if(sl)sl.show();
+      v.set(x,y);const s=Math.hypot(x,y),fi=Math.atan2(y,x),pow=I>VX.Ith?s:0;v.U.uHot.value=pow*.8;glow.material.opacity+=(I/9-glow.material.opacity)*smooth(dt,6);ph=(ph+dt*.32)%1;wv.forEach((m,i)=>{const u=(ph+i/5)%1;m.scale.setScalar(R*1.05+u*2.6);m.material.opacity=(X.step===3?.3:.75)*pow*(1-u)*(1-u)});if(sl)sl.show();
       /* one push: a white arrow behind the core. Shown by itself now and then until the visitor tries */
       if(X.step===1){if(!used&&!X.calm()&&kick<=0&&tk>1.4&&(tk-1.4)%2.6<.42)kick=.42;kick=Math.max(0,kick-dt);const u=kick/.42;aim(fw,u>0?.85*Math.sin(Math.PI*Math.min(1,u*1.15)):0,fi+Math.PI/2,-1.02+.2*(1-u));
         if(ga)ga(clamp(s/.78,0,1),"");if(pushes>0)since+=dt;if(pushes>3&&since>5&&s>.3)X.done()}
       /* push grows with the current; friction grows with the size of the orbit: they end up equal */
-      const pu=I/VX.Ith,fr=1+VX.xi*s*s;if(br)br([pu/2.8,fr/2.8]);if(X.step===2){const z=e>.6?clamp((s-.04)/.1,0,1):0;aim(fp,z*clamp(.25+pu*s*.75,0,1.25),fi+Math.PI/2,.16);aim(ff,z*clamp(.25+fr*s*.75,0,1.25),fi-Math.PI/2,.16)}
-      /* the flow of electrons; in step 3 it swells and fades once per turn */
-      const wob=X.step===3?1+.85*Math.min(1,s*1.6)*Math.cos(fi):1,sp0=(.55+I*.16)*wob,act=Math.round(N*Math.min(1,.18+I/7)*(I>.05?1:0)),y0=.09,yb=yF-HF/2-.05,yd=top-b-.05;em.visible=tm.visible=e>.25;
-      for(let i=0;i<N;i++){const q=E[i];if(i>=act){M.makeScale(0,0,0);em.setMatrixAt(i,M);tm.setMatrixAt(i,M);if(q.y>yd)born(q,y0);continue}q.y+=sp0*q.v*dt*(q.v<0?.7:1);if(q.v>0&&q.s<0&&q.y>yb){q.y=yb;q.v=-1}if(q.y>yd||q.y<y0-.02)born(q,y0);const hid=q.y>yb+.04&&q.y<yF+HF/2;M.compose(V3(q.x,q.y,q.z),q.s>0?Q:QF,hid?V3(.001,.001,.001):ONE);em.setMatrixAt(i,M);tm.setMatrixAt(i,M);em.setColorAt(i,q.s>0?RED:BLUE)}em.instanceMatrix.needsUpdate=tm.instanceMatrix.needsUpdate=true;em.instanceColor.needsUpdate=true;
-      if(sco)sco(clamp(s*1.35,0,1)*Math.cos(fi),dt);const lb=X.step===2&&e>.7;X.tag("o",lb?X.t.only:null,V3(0,yF+.1,R),0);X.tag("c",lb?X.t.inn:null,V3(0,.0,R*1.04),-8);
-      if(X.step===0){if(far&&!gr&&s<.07)X.done();X.pulse(gr?null:V3(x*R,top+.42,-y*R))}else if(X.step===1){}else if(X.step===2){if(I>VX.Ith&&s>.22&&fr/pu>.8){hold+=dt;if(hold>1.2)X.done()}else hold=0}else if(on&&Math.abs(I-i0)>.8&&I>VX.Ith)X.done();
+      const pu=I/VX.Ith,fr=1+VX.xi*s*s;if(br)br([pu/2.8,fr/2.8]);if(X.step===3){const z=e>.6?clamp((s-.04)/.1,0,1):0;aim(fp,z*clamp(.25+pu*s*.75,0,1.25),fi+Math.PI/2,.16);aim(ff,z*clamp(.25+fr*s*.75,0,1.25),fi-Math.PI/2,.16)}
+      /* the flow of electrons; in the last step it swells and fades once per turn */
+      const wob=X.step===4?1+.85*Math.min(1,s*1.6)*Math.cos(fi):1,sp0=(.55+I*.16)*wob,act=Math.round(N*Math.min(1,.18+I/7)*(I>.05?1:0)),y0=.09,yb=yF-HF/2-.05,yd=top-b-.05;em.visible=tm.visible=e>.25;
+      for(let i=0;i<N;i++){const q=E[i];if(X.step===2){if(q.off||(q.wait-=dt)>0){M.makeScale(0,0,0);em.setMatrixAt(i,M);tm.setMatrixAt(i,M);continue}q.y+=1.25*q.v*dt;if(q.v>0&&q.s<0&&q.y>yb){q.y=yb;q.v=-1}if(q.y>yd){q.off=true;red++}else if(q.y<y0-.02){q.off=true;back++}}
+        else if(i>=act){M.makeScale(0,0,0);em.setMatrixAt(i,M);tm.setMatrixAt(i,M);if(q.y>yd)born(q,y0);continue}else{q.y+=sp0*q.v*dt*(q.v<0?.7:1);if(q.v>0&&q.s<0&&q.y>yb){q.y=yb;q.v=-1}if(q.y>yd||q.y<y0-.02)born(q,y0)}const hid=q.y>yb+.04&&q.y<yF+HF/2;M.compose(V3(q.x,q.y,q.z),q.s>0?Q:QF,hid?V3(.001,.001,.001):ONE);em.setMatrixAt(i,M);tm.setMatrixAt(i,M);em.setColorAt(i,q.s>0?RED:BLUE)}em.instanceMatrix.needsUpdate=tm.instanceMatrix.needsUpdate=true;em.instanceColor.needsUpdate=true;
+      if(sco)sco(clamp(s*1.35,0,1)*Math.cos(fi),dt);const lb=X.step===2&&e>.7;X.tag("o",lb?`<em>${X.t.only}</em>`:null,V3(0,yF,R),-14);X.tag("c",lb&&(X.land||innerHeight>720)?X.t.inn:null,V3(0,0,R*1.09),12);if(tl){tl[0].textContent=red;tl[1].textContent=blue}
+      if(X.step===0){if(far&&!gr&&s<.07)X.done();X.pulse(gr?null:V3(x*R,top+.42,-y*R))}else if(X.step===1){}else if(X.step===2){if(red>10&&back>10)X.done()}else if(X.step===3){if(I>VX.Ith&&s>.22&&fr/pu>.8){hold+=dt;if(hold>1.2)X.done()}else hold=0}else if(on&&Math.abs(I-i0)>.8&&I>VX.Ith)X.done();
       if(on&&!X.snd.on){on=false;if(sp){sp.textContent=X.t.listen;sp.setAttribute("aria-pressed","false")}}}};return S}
 
 /* ---------- 5. Getting in step: metronomes on a board, then two oscillators that feel each other, then the visitor's own rhythm ---------- */
