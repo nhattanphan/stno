@@ -1,7 +1,7 @@
-/* The nine experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=19";
-import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge,glass,disk,car,probe,heart,mike,dice,radio,dial,bit,knife,bar} from "./props.js?v=19";
-import {hand} from "./hand.js?v=19";
+/* The experiments, and the scene of the entrance. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=20";
+import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge,glass,disk,car,probe,heart,mike,dice,radio,dial,bit,knife,bar} from "./props.js?v=20";
+import {hand} from "./hand.js?v=20";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */
@@ -280,7 +280,7 @@ function sense(X){const sc=X.scene;lights(sc,4.4);const air=waves(sc,{n:12,seg:1
     down(ev){if(X.step!==1)return false;const o=X.pick(ev,M.map(m=>m.g));if(!o)return false;S.plug(M.findIndex(m=>m.g===o));return true},plug(i){const m=M[i];if(!m||m.c)return;m.c=1;X.snd.blip(260*2**(i*2/12*1.5),.16,.3,"sine")},hover(ev){return X.step===1&&!!X.pick(ev,M.filter(m=>!m.c).map(m=>m.g))},key(k){if(k!==" ")return false;if(X.step===1){S.plug(M.findIndex(m=>!m.c));return true}if(X.step===2){S.lesson();return true}return false},
     update(dt,t){const k=X.step,hid=k===3;tw+=dt;D.run(dt);if(les){les.t+=dt;if(les.t>.75)judge()}
       if(k===3&&r){if(r.g!=null){r.t+=dt;if(r.t>3)ask()}ck+=((r.g==null?1:0)-ck)*smooth(dt,r.g==null?7:4.5);e=r.g!=null||ck<.4?r.c:e;if(ck>.92)e=r.c}else ck+=(0-ck)*smooth(dt,6);cl.set(ck);
-      EM.forEach((m,i)=>{const to=(hid?i===r.c&&(r.g!=null||ck>.9):i===e)?1:0;m.k+=(to-m.k)*smooth(dt,to?9:13);m.q.visible=m.k>.02;m.q.scale.setScalar(Math.max(.001,m.k));m.q.position.y=EY+(1-m.k)*.5+.05*Math.sin(t*1.7+i);m.q.rotation.z=i?0:.045*Math.sin(t*1.3);m.q.rotation.y=i===0?.5+.16*Math.sin(t*.7):0});
+      EM.forEach((m,i)=>{const to=(hid?i===r.c&&r.g!=null:i===e)?1:0;m.k+=(to-m.k)*smooth(dt,to?9:13);m.q.visible=m.k>.02;m.q.scale.setScalar(Math.max(.001,m.k));m.q.position.y=EY+(1-m.k)*.5+.05*Math.sin(t*1.7+i);m.q.rotation.z=i?0:.045*Math.sin(t*1.3);m.q.rotation.y=i===0?.5+.16*Math.sin(t*.7):0});
       {const L=[],g=.62,u=(t*.85)%g;for(let i=0;i<11;i++){const q=.35+u+i*g;L.push({x:0,z:EZ,r:q,w:.15,a:.75*Math.min(1,1/(.55+.45*q))*sst(.35,.8,q)*(1-sst(4.6,6.8,q))})}air.set(L)}
       M.forEach((m,i)=>{const w0=TAU*(.85+.22*i);m.A+=(a[i]*(1+.05*Math.sin(t*2.3+i*2))-m.A)*smooth(dt,4.5);m.ph+=dt*w0;m.pin.rotation.y=Math.PI/2+1.15*m.A*Math.sin(m.ph);m.nd.material.color.copy(wheel(m.pin.rotation.y,.78,.05+.12*m.A));m.cv+=((k?m.c:0)-m.cv)*smooth(dt,6);m.mt.set(.93*Math.min(1.05,m.A*m.A)*m.cv);const z=k?1:.001;m.mt.g.scale.y+=(z-m.mt.g.scale.y)*smooth(dt,7);m.mt.g.visible=m.mt.g.scale.y>.02;m.cb.visible=k>0&&m.cv>.05});
       lx+=((k>1?1:0)-lx)*smooth(dt,6);BD.forEach((b,j)=>{b.g.visible=lx>.02;b.g.scale.setScalar(Math.max(.001,lx));b.l+=(b.to-b.l)*smooth(dt,10);b.lit(b.l);X.tag("l"+j,k>1?X.t.names[j]:null,V3(LX[j],0,LZ+.45),6)});rod.visible=lx>.02;
@@ -305,4 +305,46 @@ function uses(X){const sc=X.scene;lights(sc,4.6);const PX=[-2.4,0,2.4],cr=X.col(
         ang+=(to-ang)*smooth(dt,sel===1||sel===4||sel===3?22:11);G.pin.rotation.y=ang;G.nd.material.color.copy(wheel(ang,.76,.15));if(seen[X.step].filter(Boolean).length===3){hold+=dt;if(hold>2.2)X.done()}}
       const nx=[0,1,2].find(j=>!seen[X.step][j]);X.pulse(sel<0&&nx!=null?V3(PX[1],1,.3):null);for(let j=0;j<3;j++)X.tag("n"+j,X.t.names[p+j],V3(PX[j],0,1.12),6)}};return S}
 
-export const ST=[zoom,compasses,gmr,whirl,together,harvest,jobs,sense,uses];
+/* ---------- 10. Find the hidden magnet: our magnet, held over the cups, feels the field through them; its core moves aside and the needle follows ---------- */
+function find(X){const sc=X.scene;lights(sc,4.8);const CX=[-2.95,-1.62,-.29,1.04],TB=.15,PY=1.74,FAR=.62,pk=plank(5.9,TB,1.7);pk.position.set(-.95,TB/2,0);sc.add(pk);
+  const col=[.62,.72,.62,.72],cg=new THREE.LatheGeometry([[0,1.02],[.33,1.02],[.365,.99],[.375,.95],[.5,.05],[.53,.045],[.535,0],[.49,0],[.35,.93],[0,.95]].map(q=>new THREE.Vector2(...q)),72),cups=CX.map((x,i)=>{const g=new THREE.Group();g.position.set(x,TB,0);mesh(cg,paint(X.col(col[i],.12),{roughness:.36,side:2}),g);const r=mesh(new THREE.TorusGeometry(.43,.018,10,72),paint(0xffffff),g,[0,.5,0],false);r.rotation.x=Math.PI/2;sc.add(g);return {g,k:0,to:0}});
+  const mg=bar();mg.scale.setScalar(.62);sc.add(mg);const di=dial();di.g.position.set(3.36,0,-.1);di.g.rotation.y=-.24;di.g.scale.setScalar(1.12);sc.add(di.g);
+  /* the probe: the same whirl on its stack, in a ring with a handle */
+  const R=.52,Pb=new THREE.Group(),v=vortex(R,{arrows:.12,rise:.2,seg:130,rings:70});Pb.add(v.g);pillar(Pb,R,-.16,.3);sc.add(Pb);const rg=mesh(new THREE.TorusGeometry(R*1.16,.055,16,100),paint(0xffffff,{roughness:.3}),Pb,[0,-.14,0]);rg.rotation.x=Math.PI/2;const hd=mesh(new THREE.CapsuleGeometry(.07,.62,8,20),paint(0x23304a,{roughness:.4}),Pb,[.62,-.12,.62]);hd.rotation.set(Math.PI/2,0,-Math.PI/4);
+  const cm=paint(0x1f2638,{roughness:.45}),cb=mesh(new THREE.BufferGeometry(),cm,sc);let cx0=9;const wire=()=>{if(Math.abs(px-cx0)<.004)return;cx0=px;cb.geometry.dispose();cb.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[px+.9,PY-.14,.9],[px+1.14,PY-.3,1.12],[mix(px+1.1,2.5,.55),.5,1.3],[2.55,.05,1.15],[3.0,.05,.75],[3.3,.09,.3]].map(p=>V3(...p)),false,"centripetal"),60,.034,10)};
+  let hid=0,px=.4,pt=.4,pz=0,x=0,y=0,A=0,gr=null,tap=null,moved=0,used=false,found=false,hold=0,no=0,rb=null;const field=()=>1/Math.pow(1+((px-CX[hid])/FAR)**2,1.5);
+  const hide=()=>{const o=hid;do hid=Math.floor(Math.random()*4);while(hid===o||Math.abs(CX[hid]-pt)<1);cups.forEach(c=>{c.to=0});found=false;hold=0};
+  const lift=i=>{if(found||cups[i].to)return;used=true;cups[i].to=1;X.snd.blip(i===hid?620:220,.14,.24);if(i===hid){found=true;hold=0}else{no=1.6;if(!X.ok)X.say(X.t.no)}};
+  const S={view:{at:[.08,1.02,0],dir:[0,.46,1],rx:4.05,ry:1.95},step(){hid=1;pt=px=.4;hide();used=false;no=0},
+    ui(){rb=X.btn(X.t.redo,()=>{if(found)hide()},{cls:"sec"});rb.style.visibility="hidden"},
+    down(ev){moved=0;tap=X.pick(ev,cups.map(c=>c.g));const h=X.hit(ev,PY);if(!h)return false;gr=X.pick(ev,[Pb])||!tap?(Math.abs(h.x-px)<1?pt-h.x:0):null;if(gr!=null)tap=null;S.at=ev.x;if(gr===0&&!tap)this.move(ev);return true},
+    move(ev){moved+=Math.abs(ev.x-S.at);S.at=ev.x;if(tap&&moved>14){tap=null;const h=X.hit(ev,PY);gr=0;if(h)pt=clamp(h.x,-3.3,1.4)}if(gr==null)return;const h=X.hit(ev,PY);if(h){pt=clamp(h.x+gr,-3.3,1.4);used=true}},
+    up(){if(tap)lift(cups.findIndex(c=>c.g===tap));tap=null;gr=null},hover(ev){return !!X.pick(ev,[Pb,...cups.map(c=>c.g)])},
+    key(k){if(k==="ArrowLeft"||k==="ArrowRight"){pt=clamp(pt+(k==="ArrowLeft"?-.33:.33),-3.3,1.4);used=true;return true}if(k===" "){let b=0;CX.forEach((c,i)=>{if(Math.abs(c-px)<Math.abs(CX[b]-px))b=i});lift(b);return true}return false},
+    update(dt,t){px+=(pt-px)*smooth(dt,12);Pb.position.set(px,PY+.03*Math.sin(t*2),pz);wire();const B=field(),y0=-.62*B,w=TAU*.95*dt,c=Math.exp(-2*dt),cs=Math.cos(w),sn=Math.sin(w),q=y-y0,nx=c*(x*cs-q*sn);y=y0+c*(x*sn+q*cs);x=nx;v.set(x,y);A+=(B-A)*smooth(dt,9);di.set(clamp(.03+.94*A+.006*Math.sin(t*9),0,1));
+      cups.forEach((c,i)=>{c.k+=(c.to-c.k)*smooth(dt,7);c.g.position.set(CX[i],TB+1.02*c.k,-.75*c.k);c.g.rotation.x=-.5*c.k});mg.position.set(CX[hid],TB+.11,0);mg.visible=cups[hid].k>.03;
+      if(no>0){no-=dt;if(no<=0){cups.forEach((c,i)=>{if(i!==hid)c.to=0});if(!found&&!X.ok)X.say(X.t.s[0].t)}}
+      X.tag("p",`<em>${X.t.probe}</em>`,V3(px,PY+.62,0),-16);X.pulse(used?null:V3(px,PY+.1,0));if(rb)rb.style.visibility=found?"visible":"hidden";if(found){hold+=dt;if(hold>.8)X.done()}}};return S}
+
+/* ---------- the entrance: the magnet in the middle, its six jobs around it. One job after the other shows what it does; pointing at an object shows that one ---------- */
+export function centre(X){const sc=X.scene;lights(sc,5.4,.15);const R=1.62,H=.12,air=waves(sc,{n:9,seg:150}),cream=paint(0xffffff,{roughness:.32});
+  const P=[[-2.15,-2.45],[2.15,-2.45],[3.95,.05],[2.3,2.55],[-2.3,2.55],[-3.95,.05]];
+  const G=new THREE.Group(),v=vortex(R,{arrows:.24,rise:.52,seg:220,rings:110});G.add(v.g);const b=-pillar(G,R,-.16,.62);G.position.y=H+.06+b;sc.add(G);mesh(puck(R*1.24,H,.035,120),cream,sc,[0,H/2,0]);mesh(puck(R*1.1,.06,.02),metal(0xf0c468,{metalness:.45,roughness:.34}),sc,[0,H+.03,0]);
+  const rd=radio(),me=metronome(0x9c4527,0),th=thermo(),di=dial(),bi=bit(),dr=drone(),OB=[rd.g,me.g,th.g,di.g,bi.g,dr.g],SC=[.98,.94,1.02,.98,1,1.25];
+  const J=P.map(([x,z],i)=>{const c=X.hue(i,.66,.15),g=new THREE.Group(),o=new THREE.Group();g.position.set(x,0,z);sc.add(g);mesh(puck(1,H,.035,96),cream,g,[0,H/2,0]);const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false}),r=mesh(new THREE.TorusGeometry(1.03,.05,14,110),m,g,[0,H/2,0],false);r.rotation.x=Math.PI/2;
+    o.position.y=H;OB[i].scale.setScalar(SC[i]);OB[i].rotation.y=-.07*x;o.add(OB[i]);g.add(o);
+    const L=Math.hypot(x,z),ux=x/L,uz=z/L,e=(R*1.24+.02),f=L-1.03,p=[[ux*(R*1.08),H+.08,uz*(R*1.08)],[ux*e,H+.02,uz*e],[ux*(e+(f-e)*.5),.045,uz*(e+(f-e)*.5)],[ux*(f+.02),H+.03,uz*(f+.02)],[ux*(f+.3),H+.04,uz*(f+.3)]];sc.add(cable(p,.045,0x2a3350,40));const fl=current(p.map(q=>[q[0],q[1]+.04,q[2]]),3,.075);fl.m.material.color.copy(c);sc.add(fl.m);
+    return {g,o,r,m,c,lin:[c.r,c.g,c.b],fl,k:0,x,z}});dr.g.position.y=.42;bi.set(1,true);
+  let act=0,ta=0,x=.05,y=0,A=0,pol=1,h=1,tf=0,em=0,ec=J[0],spin=0;
+  const pick=e=>{const o=X.pick(e,J.map(j=>j.g));return o?J.findIndex(j=>j.g===o):-1};
+  return {view:{at:[0,.28,.1],dir:[0,.7,1],rx:4.98,ry:3.05},pickAt:pick,act:()=>act,
+    update(dt,t){ta+=dt;if(X.hot>=0&&X.hot<6){if(act!==X.hot){act=X.hot;ta=0;tf=0}}else if(ta>3.8&&!X.calm()){act=(act+1)%6;ta=0;tf=0}X.lead(act);const k=act,go=k!==3&&k!==4;
+      /* the core does what the job asks: turns by itself, follows the beat, is shaken by a wave, moves aside with a field, flips and stays */
+      const s0=[.52,.5,.36,0,0,.3][k],B=k===3?.5-.5*Math.cos(ta*1.75):0,y0=-.62*B,s2=x*x+y*y,a=go?1.6*(1-s2/(s0*s0)):-1.7;if(go&&s2<9e-4){x+=.012;y+=.004}{const c=Math.exp(clamp(a,-3.4,3)*dt),w=TAU*.6*(pol>0?1:-1)*dt,cs=Math.cos(w),sn=Math.sin(w),q=y-y0,nx=c*(x*cs-q*sn);y=y0+c*(x*sn+q*cs);x=nx}
+      if(k===4){tf+=dt;if(tf>1.25){tf=0;pol=-pol;x+=.2;bi.set(pol>0?1:0,true)}}else if(pol<0&&k!==4&&ta>.3){pol=1;bi.set(1,true)}h+=(pol-h)*smooth(dt,8);v.U.uH.value=.52*h;v.set(x,y);A+=((go?clamp(Math.hypot(x,y)/s0,0,1):0)-A)*smooth(dt,4);
+      J.forEach((j,i)=>{j.k+=((i===k?1:0)-j.k)*smooth(dt,6);j.o.scale.setScalar(1+.12*j.k);j.o.position.y=H+.05*j.k;j.r.scale.set(1+.05*j.k,1+.05*j.k,1+1.3*j.k);j.fl.run(i===2||i===3?dt:dt,j.k>.2?j.k:0);X.tag("j"+i,X.wide?X.T.pages[i].n:null,i<2?V3(j.x+(i?0:-.3),i?2.05:1.62,j.z):V3(j.x,0,j.z+1.12),i<2?-24:2)});
+      const f=Math.atan2(y,x);rd.run(J[0].k,Math.sin(t*26),dt);me.pv.rotation.z=.42*Math.sin(f)*clamp(J[1].k*1.1,0,1)*(k===1?A:1);th.show(k===2&&J[2].k>.6);di.set(clamp(k===3?Math.hypot(x,y)/.62:J[3].k*.3,0,1));spin+=(((k===5?1:.12))-spin)*smooth(dt,3);dr.run(dt*spin);dr.g.position.y=.42+.5*J[5].k+.03*Math.sin(t*2.1)*J[5].k;dr.g.rotation.z=.05*Math.sin(t*1.6)*J[5].k;
+      /* waves leave the magnet when it sends, the drone when it is the one that is heard */
+      const src=k===0?0:k===5?1:-1;em+=((src>=0?1:0)-em)*smooth(dt,src>=0?3:6);if(src>=0)ec=J[k];const Q=[],gp=.8,u=(t*.85)%gp,x0=ec===J[5]?J[5].x:0,z0=ec===J[5]?J[5].z:0,r0=ec===J[5]?1.05:R*1.26;if(em>.02)for(let i=0;i<8;i++){const q=r0+u+i*gp;Q.push({x:x0,z:z0,r:q,w:.15,c:ec.lin,a:em*.75*sst(r0,r0+.4,q)*(1-sst(3,5.6,q-r0+1))})}air.set(Q)}}}
+
+export const ST=[zoom,compasses,gmr,whirl,together,harvest,jobs,sense,uses,find];

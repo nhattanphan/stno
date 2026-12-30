@@ -1,5 +1,5 @@
 /* Detailed objects of the exhibit: metronome, plank and rollers, lamp, battery, reading arm, wifi box, circuit board, thermometer. All drawn here, no outside files. */
-import {THREE,TAU,clamp,mix,RED,BLUE,paint,metal,mesh,puck,rbox,GLOW,pillar,arrowGeo,needleGeo} from "./kit.js?v=19";
+import {THREE,TAU,clamp,mix,RED,BLUE,paint,metal,mesh,puck,rbox,GLOW,pillar,arrowGeo,needleGeo} from "./kit.js?v=20";
 const V2=(x,y)=>new THREE.Vector2(x,y),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const canvas=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);return c};
 export const picture=(w,h,draw,srgb=true)=>{const t=new THREE.CanvasTexture(canvas(w,h,draw));if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
@@ -142,7 +142,7 @@ export function thermo(){const g=new THREE.Group(),wh=paint(0xf6f3ea,{roughness:
   for(let i=0;i<3;i++)mesh(rbox(.13,.035,.09,.014),dk,B,[-.36+i*.17,.44,0]);for(let i=0;i<5;i++)mesh(rbox(.07,.012,.008,.003),dk,B,[.42,-.385+i*.0,.0],false);const hs=new THREE.InstancedMesh(new THREE.CircleGeometry(.011,12),new THREE.MeshBasicMaterial({color:0x8a8576}),15),M=new THREE.Matrix4();for(let i=0;i<15;i++){M.makeTranslation(.44+(i%5)*.036,-.352-Math.floor(i/5)*.024,.127);hs.setMatrixAt(i,M)}B.add(hs);
   for(const s of [-1,1]){const f=mesh(rbox(.1,.1,.5,.03),dk,g,[s*.42,.06,-.03])}show(false);
   /* the light it gives: a bloom over the screen, a halo behind the case, a pool on the table, and a real lamp for the objects around. glow(k), k from 0 to 1 */
-  const soft=(w,h,q,par,pos,ro)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:BLOOM(ro===8),...(ro===8?{transparent:true,depthWrite:false}:GLOW),opacity:0,depthTest:false,toneMapped:false}));m.position.set(...pos);m.renderOrder=ro;m.userData.q=q;par.add(m);return m};
+  const soft=(w,h,q,par,pos,ro)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:BLOOM(ro===8),...(ro===8?{transparent:true,depthWrite:false}:GLOW),opacity:0,depthTest:false,toneMapped:false}));m.position.set(...pos);m.renderOrder=ro;m.userData.q=q;m.raycast=()=>{};par.add(m);return m}; /* light cannot be touched */
   g.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.renderOrder=o===gl?6:5}}); /* the case is drawn after the halo, so that the light stays behind it */
   const Lm=[soft(2.1,1.5,.2,B,[0,0,.16],8),soft(4.6,3.7,1,B,[0,.05,-.2],3),soft(3.4,2.3,.75,g,[0,.024,.8],2)];Lm[2].rotation.x=-Math.PI/2;const pl=new THREE.PointLight(0xb4ffcb,0,4,1.6);pl.position.set(0,.62,.8);g.add(pl);
   return {g,show,glow(k,pop=0){for(const m of Lm){m.visible=k>.004;m.material.opacity=m.userData.q*k}pl.intensity=5*k;B.scale.setScalar(1+.12*pop)}}}

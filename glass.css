@@ -122,6 +122,13 @@ dialog#ed::backdrop,dialog.pwd::backdrop,#srch::backdrop{background:rgba(15,42,6
  footer.site{padding:14px 18px calc(32px + var(--drift,0px))}
  .ptitle h2,.dtitle,.phead h2,.mth{font-size:23px!important}h2,.yh{font-size:18px}
  #sheet{background:#f7f9fb}#sheet .dph{background:#f7f9fb}}
+/* ---------- Exhibit: the public page fills the sheet; on a phone it takes the whole screen above the menu ---------- */
+body.expoon footer.site{display:none}
+.expobar{display:flex;align-items:center;gap:8px;padding:12px 16px 12px 22px}.expobar h2{margin:0}.expobar .sp{flex:1}
+.expo iframe{display:block;width:100%;border:0;background:#eceff6}
+@media (min-width:601px){body.expoon{height:100vh;height:100dvh;overflow:hidden}body.expoon main{min-height:0;padding-bottom:14px;display:flex;flex-direction:column}body.expoon main>.wrap#view{padding:0;overflow:hidden;min-height:0;flex:1;width:100%;max-width:none;display:flex;flex-direction:column}.expo{flex:1;min-height:0;display:flex;flex-direction:column}.expo iframe{flex:1;min-height:0}}
+@media (max-width:600px){body.expoon>header,.expobar{display:none}body.expoon main>.wrap#view{min-height:0;padding:0}
+ .expo{position:fixed;z-index:10;left:0;right:0;top:0;bottom:0;padding:var(--sat,env(safe-area-inset-top,0px)) 0 calc(58px + var(--sab,env(safe-area-inset-bottom,0px)));background:#0f2a45}.expo iframe{height:100%}}
 @media print{#view{background:none;box-shadow:none}body{display:block!important}}
 
 /* ---------- public Theory site: the same sheet, without the menu ---------- */
