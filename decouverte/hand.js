@@ -1,6 +1,6 @@
 /* The visitor's hand on the pendulums. The shape (main.bin) is the generic hand of the WebXR Input Profiles (MIT licence, see main.LICENCE.txt), made finer; the skin, nails,
    creases, veins and relief (peau*.webp) are painted for this page. In the files one unit is one metre. Axes of the hand: fingers +y, back of the hand +z, thumb -x. */
-import {THREE,clamp,mix,mesh} from "./kit.js?v=18";
+import {THREE,clamp,mix,mesh} from "./kit.js?v=19";
 const V=(...a)=>new THREE.Vector3(...a),DEG=Math.PI/180,PAR=[-1,0,1,2,3,0,5,6,7,8,0,10,11,12,13,0,15,16,17,18,0,20,21,22,23,0],F="?v=2";
 let files=null;const load=()=>files||(files=Promise.all([fetch("main.bin"+F).then(r=>{if(!r.ok)throw Error("main.bin "+r.status);return r.arrayBuffer()}),...["peau","peau_n","peau_r"].map(n=>new THREE.TextureLoader().loadAsync(n+".webp"+F))]).catch(e=>{files=null;throw e}));
 /* angles in degrees: t = thumb [base, middle, tip, spread, turn]; i m a p = the four fingers [knuckle, middle, tip, spread] */

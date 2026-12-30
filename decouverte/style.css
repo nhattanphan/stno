@@ -79,7 +79,7 @@ body:has(#way:not([hidden])) #bar{padding-top:calc(1.35rem + var(--safeT))}
 .big[aria-pressed="true"]{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 2.5px #fff}
 .big.sec{background:none;color:#fff;box-shadow:inset 0 0 0 2.5px var(--line);min-height:3.2rem;font-size:1.05rem;padding:0 1.4rem}
 .big.tap{min-width:9rem;min-height:5.6rem;border-radius:2rem;font-size:1.6rem}
-button:active{transform:scale(.97)}
+button:active{transform:scale(.97)}.big:disabled{opacity:.42;cursor:default;transform:none}
 
 /* controls */
 .sl{display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;font-weight:600;font-size:1.05rem;max-width:32rem}
@@ -138,7 +138,7 @@ html.fit #more{top:var(--sat);bottom:var(--fk);max-height:calc(var(--fh) - var(-
  #tags span{font-size:.95rem}#tags small{font-size:.82rem}#bar{padding-inline:.8rem}#more{padding:1.8rem 1.4rem}
 }
 @media (max-aspect-ratio:1/1) and (max-height:720px){#txt{font-size:1.04rem}#st{height:53%}#st h2{font-size:1.7rem}.act button{min-height:3rem}}
-/* the entrance lists eight experiments; a phone needs no code to open the page it already shows */
+/* the entrance lists nine experiments; a phone needs no code to open the page it already shows */
 @media (max-width:700px),(max-height:560px){#again{display:none}}
 @media (max-width:480px){#home .lead span,#home .or{display:none}#bShort{margin-bottom:.7rem;gap:.7rem}#end:has(#bShare:not([hidden])) #bBack{display:none}#bAll,#bShare{padding:0 1.05rem;font-size:1.02rem}#bShort span{font-size:.94rem}}
 @media (max-width:380px){#bShort{padding-inline:1.1rem;gap:.55rem}#bShort b{font-size:1.08rem}#bShort span{font-size:.86rem}}

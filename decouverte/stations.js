@@ -1,7 +1,7 @@
-/* The eight experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
-import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=18";
-import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge,glass,disk,car,probe,heart,mike,dice} from "./props.js?v=18";
-import {hand} from "./hand.js?v=18";
+/* The nine experiments. Each returns {view, step(k), ui(k), update(dt,t), down, move, up, key}. X is given by app.js; X.done() says the visitor has made it happen. */
+import {THREE,TAU,clamp,mix,ease,wrap,wheel,RED,BLUE,CREAM,STEEL,lights,paint,metal,mesh,puck,rbox,arrowGeo,needleGeo,vortex,pillar,waves,GLOW} from "./kit.js?v=19";
+import {picture,loft,wood,metronome,plank,roller,lamp,battery,cable,stand,readArm,wifiBox,receiver,thermo,current,drone,phone,cloud,meter,badge,glass,disk,car,probe,heart,mike,dice,radio,dial,bit,knife,bar} from "./props.js?v=19";
+import {hand} from "./hand.js?v=19";
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),smooth=(dt,k)=>1-Math.exp(-dt*k);
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* rings fade before they reach the words: left of the picture on a wide screen, below it on an upright one */
@@ -44,7 +44,7 @@ function zoom(X){const sc=X.scene;sc.add(new THREE.HemisphereLight(0xffffff,0xb9
 function compasses(X){const sc=X.scene;lights(sc,3.6);const nx=17,ny=12,a=.33,pos=[];for(let j=0;j<ny;j++)for(let i=0;i<nx-(j%2);i++)pos.push([(i-(nx-1)/2+(j%2)*.5)*a,(j-(ny-1)/2)*a*.866]);const n=pos.length,nb=pos.map((p,i)=>pos.map((q,j)=>[j,Math.hypot(p[0]-q[0],p[1]-q[1])]).filter(([j,d])=>j!==i&&d<a*1.1).map(x=>x[0]));
   mesh(rbox(nx*a+.5,.2,ny*a*.866+.5,.09),paint(X.col(.55),{roughness:.6,clearcoat:.2}),sc,[0,.1,0]);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V3(0,1,0),I=(g,m)=>{const x=new THREE.InstancedMesh(g,m,n);x.castShadow=x.receiveShadow=true;x.frustumCulled=false;sc.add(x);return x};
   const cup=I(puck(a*.43,.05,.02,22),paint(X.col(.34),{roughness:.7,clearcoat:.1})),pin=I(new THREE.SphereGeometry(.022,9,6),metal(0xf4e3b0)),tip=I(needleGeo(a*.38,a*.25,.03,1),paint(0xffffff,{roughness:.4})),tail=I(needleGeo(a*.38,a*.25,.03,-1),paint(0xf7f4ee,{roughness:.5}));cup.castShadow=pin.castShadow=false;const rg=new THREE.TorusGeometry(a*.425,.013,5,22);rg.rotateX(Math.PI/2);const rim=I(rg,metal(0xe6bd6a,{roughness:.3})),dg=new THREE.CircleGeometry(a*.4,22);dg.rotateX(-Math.PI/2);const dial=I(dg,new THREE.MeshStandardMaterial({roughness:.7,map:picture(128,128,x=>{x.fillStyle="#"+X.col(.3).getHexString();x.fillRect(0,0,128,128);x.translate(64,64);for(let i=0;i<24;i++){x.save();x.rotate(i/24*TAU);x.fillStyle=i%6?"rgba(255,255,255,.5)":"#fff";x.fillRect(-1.5,-61,3,i%6?8:15);x.restore()}x.strokeStyle="rgba(255,255,255,.22)";x.lineWidth=2;x.beginPath();x.arc(0,0,36,0,TAU);x.stroke()})}));dial.castShadow=rim.castShadow=false;pos.forEach(([x,z],i)=>{M.makeTranslation(x,.215,z);cup.setMatrixAt(i,M);M.makeTranslation(x,.243,z);dial.setMatrixAt(i,M);rim.setMatrixAt(i,M);M.makeTranslation(x,.32,z);pin.setMatrixAt(i,M)});
-  const mg=new THREE.Group();for(const [c,q] of [[RED,1],[BLUE,-1]]){mesh(rbox(.6,.3,.38,.025),paint(c,{roughness:.32,clearcoat:.9}),mg,[q*.302,0,0]);mesh(rbox(.05,.27,.35,.012),metal(0xc9d0da,{roughness:.35}),mg,[q*.615,0,0])}mesh(rbox(.02,.306,.386,.004),paint(0xffffff),mg);for(const [s,x] of [["N",.36],["S",-.36]]){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle="#fff";g.font='800 104px Bricolage, sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillText(s,64,70);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(x,.156,0);mg.add(m)}sc.add(mg);
+  const mg=bar();sc.add(mg);
   const th=new Float32Array(n),om=new Float32Array(n),sh=new Float32Array(n),c=new THREE.Color();for(let i=0;i<n;i++)th[i]=sh[i]=Math.random()*TAU;let mp=V3(1.5,.78,.5),mt=mp.clone(),grab=null,trip=0,Tk=1330,show=1,hold=0,sl=null,ga=null,m=0;const HY=.78;
   const kT=()=>2.35*(Tk/1043)**2; /* 200 compasses lose their order near 2.3; the scale is bent so that this falls at 770 degrees C and the strength follows that of iron */
   const deg=v=>`${Math.round((v-273)/10)*10}${"\u202f"}°C`;
@@ -215,7 +215,45 @@ function harvest(X){const sc=X.scene;lights(sc,4.2);const keep=new Set(sc.childr
       if(X.step===0){if(on&&A>.72&&line(f)>.8){hold+=dt;if(hold>.8)X.done()}else hold=0}else if(p>=NEED){hold+=dt;if(hold>.4)X.done()}else hold=0;
       X.tag("b",X.t.box,V3(box.position.x,0,.55),10);rc.run(X.cam,t,clamp(1.9/d,.25,1),((AX-box.position.x)-.3-(t*.78)%.7)/.7*TAU);X.tag("r",X.t.rec,V3(RX,0,.62),8);X.tag("m",X.t.mag,V3(RX+.36,1.36+.6,-.55),X.land?-30:-26);X.tag("t",X.t.thermo,X.land?V3(3.12,1.42,0):V3(3.06,0,.55),X.land?-6:8);if(X.step===2)X.pulse(V3(box.position.x,.3,.1))}};return S}
 
-/* ---------- 7. Who is sending? Five magnets listen, turn the waves into voltages, and a small network of wires learns to tell a drone from a telephone ---------- */
+/* ---------- 7. One magnet, several jobs (Tan's idea, 30 Dec: "show the STVO as one multifunctional device"). The whirl never leaves the middle; only the objects
+   around it change: battery and radio set, telephone and thermometer, magnet and dial, switch and display ---------- */
+function jobs(X){const sc=X.scene;lights(sc,4.8);const PX=2.86,H=.12,R=1.24,cream=paint(0xfbf6ea,{roughness:.35}),air=waves(sc,{n:15,seg:150,dim:clear(X,()=>S)});
+  for(const [x,r] of [[-PX,.96],[0,1.54],[PX,.96]])mesh(puck(r,H,.035,96),cream,sc,[x,H/2,0]);
+  const G=new THREE.Group(),v=vortex(R,{arrows:.2,rise:.42,seg:200,rings:95});G.add(v.g);const b=-pillar(G,R,-.16,.56),TOP=H+.06+b;G.position.y=TOP;sc.add(G);mesh(puck(R*1.11,.06,.02),metal(0xf0c468,{metalness:.45,roughness:.34}),sc,[0,H+.03,0]);
+  const glow=mesh(new THREE.TorusGeometry(R*1.14,.036,14,130),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,toneMapped:false}),sc,[0,H+.03,0],false);glow.rotation.x=Math.PI/2;
+  /* the objects; I and O say which one stands left and right at each step */
+  const set=(x,...o)=>{const g=new THREE.Group();g.position.set(x,H,0);o.forEach(q=>g.add(q));sc.add(g);return {g,k:0}};
+  const bt=battery(new THREE.Color(0x3aa76d)),kn=knife(),ph=phone(),mg=bar(),rd=radio(),th=thermo(),di=dial(),bi=bit();bt.position.set(-.36,0,-.12);kn.g.position.set(.34,0,.34);kn.g.rotation.y=-.18;kn.g.scale.setScalar(.92);ph.g.position.set(0,.71,0);ph.g.rotation.set(-.2,.34,0);ph.g.scale.setScalar(1.08);
+  rd.g.rotation.y=-.24;th.g.rotation.y=-.22;di.g.rotation.y=-.22;bi.g.rotation.y=-.22;
+  const L=[set(-PX,bt,kn.g),set(-PX,ph.g)],Rr=[rd.g,th.g,di.g,bi.g].map(o=>set(PX,o)),I=[0,1,-1,0];sc.add(mg);let mk=0;
+  /* cables: they grow out of the object when it comes, and carry bright beads when current flows */
+  const wire=(pts,n)=>{const c=cable(pts,.036,0x1f2638,90),f=current(pts.map(p=>[p[0],p[1]+.03,p[2]]),n,.055),N=c.geometry.index.count;sc.add(c,f.m);let k=0;return (want,run,dt)=>{k+=(want-k)*smooth(dt,6);c.visible=k>.02;c.geometry.setDrawRange(0,Math.floor(N/84*k)*84);f.run(dt,k>.9?run:0)}},wi=wire([[-PX+.72,H+.09,.27],[-PX+.95,H+.04,.32],[-1.72,.06,.46],[-1.5,H+.03,.44],[-1.3,H+.06,.36]],4),wo=wire([[1.3,H+.06,.36],[1.5,H+.03,.44],[1.72,.06,.48],[PX-.95,H+.04,.36],[PX-.58,H+.06,.18]],4),wb=wire([[-PX-.36,1.18,-.12],[-PX-.2,1.36,.0],[-PX+.02,.9,.16],[-PX-.02,H+.2,.26],[-PX+.1,H+.17,.29]],3);
+  const ar=new THREE.Group(),ag=arrowGeo(.66,.4,.09,.02);ag.rotateX(Math.PI/2);ag.rotateZ(Math.PI/2);const am=mesh(ag,paint(RED.clone(),{roughness:.35,emissive:0xffffff,emissiveIntensity:.16}),ar);sc.add(ar);let ak=0;
+  let x=0,y=0,on=false,tx=false,pol=1,pw=true,h=1,A=0,e=0,rk=0,hold=0,used=false,mx=-3.05,mt=-3.05,near=false,gr=null,sl=null,b1=null,b2=null,cut=false,flip=false,glo=0,pop=0,lit=false;const FAR=-3.05,NR=-2.1,q01=()=>(mx-FAR)/(NR-FAR);
+  const snd=()=>X.snd.tone(X.step===0&&on?392:0,.1),lab=()=>{if(X.step===3){b1.disabled=!pw;b2.textContent=pw?X.t.cut:X.t.again}else if(b1){const a=X.step===0?on:tx;b1.textContent=X.t.go[X.step][a?1:0];b1.setAttribute("aria-pressed",String(a))}};
+  const S={view:{at:[0,.95,0],dir:[0,.52,1],rx:3.86,ry:2},
+    tog(){used=true;hold=0;X.snd.blip(on||tx?220:330,.09,.25);if(X.step===0)on=!on;else if(X.step===1)tx=!tx;else if(X.step===3){pw=!pw;if(!pw&&flip)cut=true}snd();lab()},
+    turn(){if(!pw)return;used=true;pol=-pol;flip=true;hold=0;X.snd.blip(pol>0?520:300,.12,.25);const a=Math.random()*TAU;x+=.34*Math.cos(a);y+=.34*Math.sin(a)},
+    step(k){on=tx=false;used=cut=flip=near=false;pw=true;hold=0;gr=null;if(k!==3)pol=1;if(k===2)mx=mt=FAR;X.pulse(null);snd()},
+    ui(k){sl=b1=b2=null;if(k===2){sl=X.slider({min:0,max:1,val:(mt-FAR)/(NR-FAR),a:X.t.far,b:X.t.near,label:X.t.dist,on:q=>{used=true;mt=FAR+(NR-FAR)*q}});return}if(k===3){const d=X.html('<div class="tri"></div>');b1=X.btn(X.t.turn,()=>S.turn(),{cls:"sec"});b2=X.btn("",()=>S.tog(),{cls:"sec"});d.append(b1,b2)}else b1=X.btn("",()=>S.tog(),{on:false});lab()},
+    down(ev){const k=X.step;if(k===2){if(!X.pick(ev,[mg]))return false;const p=X.hit(ev,.8);gr=mt-p.x;used=true;return true}if(k===3&&X.pick(ev,[G])){S.turn();return true}if(X.pick(ev,[L[I[k]].g])){S.tog();return true}return false},
+    move(ev){if(gr==null)return;const p=X.hit(ev,.8);if(p){mt=clamp(p.x+gr,FAR,NR);if(sl)sl.set((mt-FAR)/(NR-FAR))}},up(){gr=null},hover(ev){const k=X.step;return !!X.pick(ev,k===2?[mg]:k===3?[G,L[0].g]:[L[I[k]].g])},
+    key(q){if(q!==" ")return false;if(X.step===2){mt=mt<-2.6?NR:FAR;used=true;if(sl)sl.set((mt-FAR)/(NR-FAR))}else S.tog();return true},off(){X.snd.tone(0)},
+    update(dt,t){const k=X.step,go=k===0&&on||k===1&&tx;
+      const pose=(o,w)=>{o.k+=(w-o.k)*smooth(dt,w?7:12);o.g.visible=o.k>.03;o.g.scale.setScalar(Math.max(.001,o.k))};L.forEach((o,i)=>pose(o,I[k]===i?1:0));Rr.forEach((o,i)=>pose(o,k===i?1:0));mk+=((k===2?1:0)-mk)*smooth(dt,k===2?7:12);mg.visible=mk>.03;mg.scale.setScalar(Math.max(.001,1.08*mk));
+      /* the core: turns by itself with current, shaken by the wave when it is in tune, pushed aside by a magnet, falls back to the centre otherwise */
+      mx+=(mt-mx)*smooth(dt,11);mg.position.set(mx,.92+.03*Math.sin(t*2),0);const B=k===2?.05+.95*Math.pow(clamp(q01(),0,1),1.6):0,y0=-.66*B,s0=k===0?.52:.4,s2=x*x+y*y,a=go?1.5*(1-s2/(s0*s0)):-1.5;if(go&&s2<9e-4){x+=.012;y+=.004}{const c=Math.exp(clamp(a,-3,3)*dt),w=TAU*(k===2?.9:.62)*(pol>0?1:-1)*dt,cs=Math.cos(w),sn=Math.sin(w),q=y-y0,nx=c*(x*cs-q*sn);y=y0+c*(x*sn+q*cs);x=nx}const r=Math.hypot(x,y);if(r>.8){x*=.8/r;y*=.8/r}
+      h+=(pol-h)*smooth(dt,8);v.U.uH.value=.42*h;v.set(x,y);A+=((go?clamp(r/s0,0,1):0)-A)*smooth(dt,4);glow.material.opacity+=((k===3&&!pw?0:k===2?.25+.6*B:Math.max(A,k===3?.7:0))*.9-glow.material.opacity)*smooth(dt,7);
+      ak+=((k===3?1:0)-ak)*smooth(dt,8);ar.visible=ak>.03;ar.scale.setScalar(Math.max(.001,ak));ar.position.set(x*R,TOP+1,-y*R);ar.rotation.x=Math.PI*(1-h)/2;am.material.color.set(0x9cc6ff).lerp(RED,(h+1)/2);
+      /* waves on the floor: from the whirl to the radio set, or from the telephone to the whirl */
+      e+=((k===0?A:k===1&&tx?1:0)-e)*smooth(dt,5);{const Q=[],g=.72,u=(t*.8)%g,x0=k===1?-PX:0,r0=k===1?.98:1.56;if(e>.02)for(let i=0;i<13;i++){const q=r0-.2+u+i*g;Q.push({x:x0,z:0,r:q,w:.17,a:e*Math.min(.9,1.5/(.6+.5*q))*sst(r0-.1,r0+.45,q)*(1-sst(5.4,8.6,q))})}air.set(Q)}
+      const phs=Math.atan2(y,x);rk+=((k===0&&on&&A>.55?1:0)-rk)*smooth(dt,4);rd.run(rk,Math.sin(t*26),dt);const cl=kn.run(k===3?pw:on,dt)>.9;wi(k===0||k===3?1:0,cl?1:0,dt);wb(k===0||k===3?1:0,cl?1:0,dt);wo(k?1:0,k===1?A*A:k===2?B:k===3&&pw?.6:0,dt);
+      const w=k===1&&tx&&A>.75;if(w&&!lit)pop=1;lit=w;th.show(w);pop*=Math.exp(-dt*5);glo+=((w?.95:0)-glo)*smooth(dt,w?9:5);th.glow(k===1?glo:0,pop);di.set(clamp(k===2?Math.hypot(x,y)/.66:0,0,1));bi.set(pol>0?1:0,pw);
+      const N=X.t.lab[k],yy=X.land?1.16:1.3;X.tag("l",N[0],V3(-PX,0,yy),0);X.tag("m",X.t.mid,V3(0,0,yy+.52),0);X.tag("r",N[1],V3(PX,0,yy),0);if(sl)sl.show();
+      X.pulse(used?null:k===2?V3(mx,1.1,0):k===3?V3(x*R,TOP+.5,-y*R):k===1?V3(-PX,.9,.1):V3(-PX+.1,.55,.4));
+      if(k===0?on&&A>.8:k===1?w:false){hold+=dt;if(hold>1.8)X.done()}else if(k===2){if(q01()>.86)near=true;if(near){hold+=dt;if(hold>1.3)X.done()}}else if(k===3){if(cut&&pw){hold+=dt;if(hold>.9)X.done()}else hold=0}else hold=0}};return S}
+
+/* ---------- 8. Who is sending? Five magnets listen, turn the waves into voltages, and a small network of wires learns to tell a drone from a telephone ---------- */
 function sense(X){const sc=X.scene;lights(sc,4.4);const air=waves(sc,{n:12,seg:150,dim:clear(X,()=>S)}),EY=2.62,EZ=-1.25,Z0=.05,KIND=["drone","phone","wifi"];
   /* how strongly each device sends on each of the five notes (made up for the exhibit) */
   const SIG=[[.2,.95,.35,1,.25],[1,.3,.85,.2,.4],[.35,.5,.95,.45,1]],NO=.15,noisy=c=>SIG[c].map(a=>clamp(a+NO*gauss(),0,1.15)),sq=L=>L.map(a=>a*a);
@@ -250,7 +288,7 @@ function sense(X){const sc=X.scene;lights(sc,4.4);const air=waves(sc,{n:12,seg:1
       X.tag("q",hid&&r&&r.g==null&&ck>.7?`<b class="qm">?</b>`:null,V3(0,EY-.02,EZ+1),0);X.tag("v",k===1?X.t.volt:null,V3(0,1.26,Z0-.72),-26);if(hid&&r&&r.g!=null&&r.t>.35)X.tag("a",X.t.was[r.c],V3(0,EY-.98,EZ),-4);else X.tag("a",null);
       if(k===0){if(seen.every(Boolean)&&tw>1.1)X.done()}else if(k===1){const m=M.find(m=>!m.c);X.pulse(m?V3(m.g.position.x,.75,m.g.position.z):null);if(!m&&M[4].cv>.85&&M.every(m=>m.cv>.8))X.done()}else if(k===2){const q=acc();if(ga)ga((q-.0)/1,Math.round(100*q)+"\u202f%",q>=.95);if(q>=.95&&(!les||les.j&&les.t>1.1))X.done()}else if(rounds>=3&&r&&(r.g==null||r.t>1.2))X.done()}};return S}
 
-/* ---------- 8. Where such magnets already work, and where laboratories are trying them: a magnifying glass shows the magnet hidden in each object ---------- */
+/* ---------- 9. Where such magnets already work, and where laboratories are trying them: a magnifying glass shows the magnet hidden in each object ---------- */
 function uses(X){const sc=X.scene;lights(sc,4.6);const PX=[-2.4,0,2.4],cr=X.col(.62),mk=[disk(),car(0x3aa7d8),probe(),heart(),mike(),dice()],SCL=[.86,1.02,1.02,1,1,1.05];
   const ped=PX.map(x=>{const g=new THREE.Group();g.position.x=x;mesh(puck(1.08,.12,.035,96),paint(0xfbf6ea,{roughness:.35}),g,[0,.06,0]);const r=mesh(new THREE.TorusGeometry(1.1,.03,14,110),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,toneMapped:false}),g,[0,.07,0],false);r.rotation.x=Math.PI/2;r.receiveShadow=false;sc.add(g);return {g,r}});
   const O=mk.map((o,i)=>{const h=new THREE.Group();h.position.set(PX[i%3],.12,0);h.scale.setScalar(SCL[i]);h.add(o.g);sc.add(h);return {...o,o,h,k:0}}),G=glass(sc,.72,.4),at=V3(0,0,0),sp=V3(0,0,0);G.show(false);
@@ -267,4 +305,4 @@ function uses(X){const sc=X.scene;lights(sc,4.6);const PX=[-2.4,0,2.4],cr=X.col(
         ang+=(to-ang)*smooth(dt,sel===1||sel===4||sel===3?22:11);G.pin.rotation.y=ang;G.nd.material.color.copy(wheel(ang,.76,.15));if(seen[X.step].filter(Boolean).length===3){hold+=dt;if(hold>2.2)X.done()}}
       const nx=[0,1,2].find(j=>!seen[X.step][j]);X.pulse(sel<0&&nx!=null?V3(PX[1],1,.3):null);for(let j=0;j<3;j++)X.tag("n"+j,X.t.names[p+j],V3(PX[j],0,1.12),6)}};return S}
 
-export const ST=[zoom,compasses,gmr,whirl,together,harvest,sense,uses];
+export const ST=[zoom,compasses,gmr,whirl,together,harvest,jobs,sense,uses];
