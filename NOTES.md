@@ -8,7 +8,8 @@ This repository is **public**: never write a password, a share link, a key or an
 
 | Topic | Decision | Since |
 |---|---|---|
-| Editing | **The hub is editable.** Add / Edit buttons, the editor, the device status form and photo upload stay on. Do not make it read-only again unless Tan asks. | 2026-12-06 (a read-only switch on 2026-12-05 was reverted) |
+| Editing | **The hub is editable.** Add / Edit buttons, the editor, the device status form stay on. Do not make it read-only again unless Tan asks. | 2026-12-06 (a read-only switch on 2026-12-05 was reverted) |
+| No Photos page | **Tan removed the Photos tab.** Do not bring it back. The encrypted pictures (`photos/`, `photos.enc.json`, Firestore `pdoc/ph_*`) are kept but nothing shows them; the page is in git before this date. | 2026-12-30 |
 | Access | Two levels. **Team** (admin): Firebase accounts, allowlist = nhat-tan.phan@cnrs-thales.fr, vincent.cros@cnrs-thales.fr, romain.lebrun@cnrs.fr (in `ADMINS` in index.html and in the Firestore rules). The data key is a random AES key kept in Firestore `hub/key`, readable only by the team. **Guest**: no login, Theory, Papers and Exhibit only (`learn.pub.json` is public; PDFs and figures stay encrypted). Self sign-up is OFF in Firebase Auth: accounts are created only by Tan in the Firebase console (Authentication › Users › Add user). To add a team member: add the email to `ADMINS`, to the Firestore rules, and create the account in the console. | 2026-12-07 |
 | Data location | Raw data, slides and code stay on CNRS sDrive (`Tan_STNO_LAF`). The hub stores only an encrypted index of file names, dates and links. Never copy measurement files into this repo. | 2026-11 |
 | sDrive layout | `01_Samples/<die>/<device>/` (with `_info/` per die), `02_Projects/` (EP, Floquet, Spin-diode, PRB), `03_Meetings`, `04_Papers`, `05_Code/<Project>/<script>/`. | 2026-12-01 |
@@ -75,7 +76,7 @@ This repository is **public**: never write a password, a share link, a key or an
 
 ## Where things are
 
-- `index.html`: the whole app (views, styles, editor, PDF reader, die maps, photo album).
+- `index.html`: the whole app (views, styles, editor, PDF reader, die maps).
 - `data.enc.json`: projects, samples, meetings, talks, config (sDrive links). Also holds the key-derivation salt.
 - `devices.enc.json` / `scan.enc.json`: device maps and the sDrive file index from the last rescan.
 - `learn.enc.json`: the Learn and Papers module (topics, 3D scenes, references, figure index).
@@ -84,7 +85,7 @@ This repository is **public**: never write a password, a share link, a key or an
 - `controls.css`: menu, buttons, switches, filters, fields; linked after `glass.css`, also by `theory/index.html` (keep it there when that page is generated again).
 - `glass.css`: the look (see "Look"), also linked by `theory/index.html`. If the Theory page is generated again (`site.mjs`), keep that link after its styles, otherwise it falls back to the old light look.
 - `drive.html`: emergency backup-folder page with its own password.
-- Live edits (Edit button, device status, photos added on the site) are stored in Firestore, encrypted with the same key.
+- Live edits (Edit button, device status) are stored in Firestore, encrypted with the same key.
 
 ## Conventions
 

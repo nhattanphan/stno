@@ -35,7 +35,7 @@ function fall(f,y0){const z=Math.random(),r=(2+z*z*4.2)*1.7,v=24+z*32,x=rnd(4,W-
 const want=()=>Math.round((phone.matches?16:Math.min(40,W*H/42000))*tier);
 function clear(){for(const f of FL){const a=f.a;f.a=null;if(a)a.cancel()}FL=[];sb.textContent=""}
 function snow(){clear();for(let i=want();i>0;i--){const f={e:document.createElement("i")};sb.appendChild(f.e);FL.push(f);fall(f,rnd(-20,H*.92))}}
-const busy=()=>document.hidden||R.classList.contains("stg")||!!document.querySelector("#pv[open],#phv[open]");
+const busy=()=>document.hidden||R.classList.contains("stg")||!!document.querySelector("#pv[open]");
 const can=()=>noel&&motion&&!calm.matches&&tier>0;
 function start(){if(run||!can()||busy()||!W)return;run=true;sb.hidden=false;if(DF)DF.setOn(true);if(FL.length)for(const f of FL)f.a&&f.a.play();else snow();probe()}
 /* a paper, a photo or a full-screen simulation is open: wait; switched off: gone */

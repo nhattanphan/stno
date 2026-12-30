@@ -34,10 +34,10 @@ body.locked>header,body.locked>.tabbar,body.locked>main,body.locked>footer{visib
  .toast{animation:fxrise .22s ease-out}
  dialog{opacity:0;transform:translateY(12px);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),display .24s allow-discrete,overlay .24s allow-discrete}
  dialog[open]{opacity:1;transform:none}
- dialog#pv,dialog#phv{transform:none}
+ dialog#pv{transform:none}
  dialog::backdrop{opacity:0;transition:opacity .2s ease,display .24s allow-discrete,overlay .24s allow-discrete}
  dialog[open]::backdrop{opacity:1}
- @starting-style{dialog[open]{opacity:0;transform:translateY(12px)}dialog#pv[open],dialog#phv[open]{transform:none}dialog[open]::backdrop{opacity:0}}
+ @starting-style{dialog[open]{opacity:0;transform:translateY(12px)}dialog#pv[open]{transform:none}dialog[open]::backdrop{opacity:0}}
  :root{interpolate-size:allow-keywords}
  details::details-content{height:0;overflow:clip;transition:height .24s ease,content-visibility .24s allow-discrete}
  details[open]::details-content{height:auto}

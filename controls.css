@@ -63,7 +63,6 @@
 #view .edit.edit,.ibtn{border-radius:50%;background:none;box-shadow:none}#view .edit.edit{width:34px;min-width:34px;min-height:34px;padding:0;color:var(--muted)}#view .edit.edit .ic{margin:0}#view .edit.edit:hover,.ibtn:hover{background:var(--t12);color:var(--navy);box-shadow:none}
 #pv .pvic{border-radius:50%;width:38px;min-height:38px;padding:0}#pv .pvic .ic{margin:0}#pv .pvic.dl.dl{background:var(--navyg);color:#fff;box-shadow:var(--upn)}
 #pv .pvz{border-radius:99px;padding:3px}#pv .pvz .btn{min-height:32px;padding:0 10px;background:none;box-shadow:none}#pv .pvz .btn:hover{background:#fff;box-shadow:var(--up)}
-#phv .btn{border-radius:99px}
 /* links that act as buttons */
 #view a.more,#view .links>a:not(.btn),#view .lk,#view .psec .note>a,#view .shead a.note,#view .lth>.note>a{display:inline-flex;align-items:center;gap:5px;min-height:33px;padding:0 12px;margin-inline:-4px;border-radius:99px;font-weight:600;font-size:13.5px;text-decoration:none;color:var(--navy)}
 #view a.more:hover,#view .links>a:not(.btn):hover,#view .lk:hover,#view .psec .note>a:hover,#view .shead a.note:hover,#view .lth>.note>a:hover{background:var(--t08);color:var(--accent)}

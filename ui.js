@@ -90,7 +90,7 @@ function flash(e){if(!e)return;e.scrollIntoView({block:"center",behavior:calm.ma
 function goTo(h,then){freshNav=Date.now();if(location.hash===h){then&&then();return}location.hash=h;let n=0;const w=()=>{if(++n>40)return;if($("#view")._k===view()+"|"+baseHash())setTimeout(()=>then&&then(),340);else setTimeout(w,50)};setTimeout(w,60)}
 function build(){const I=[],add=(key,type,t,s,more,o)=>I.push({key,type,t,s,h:norm([t,s,more].join(" ")),...o}),ad=ACCESS==="admin";
   if(ad){
-    const P=[["Overview","#overview","home"],["Samples","#samples","grid"],["Meetings and talks","#meetings","cal"],["Theory and simulations","#theory","book"],["Papers","#papers","doc"],["Photos","#photos","image"],["Meeting room","#meet","video"]];P.forEach(([t,h,ic])=>add("g:"+h,"Go to",t,"","page",{ic,href:h}));
+    const P=[["Overview","#overview","home"],["Samples","#samples","grid"],["Meetings and talks","#meetings","cal"],["Theory and simulations","#theory","book"],["Papers","#papers","doc"],["Meeting room","#meet","video"]];P.forEach(([t,h,ic])=>add("g:"+h,"Go to",t,"","page",{ic,href:h}));
     S.projects.forEach(p=>add("p:"+p.key,"Go to",PJ[p.key]||p.name,"Project",p.name+" "+(p.goal||""),{ic:"slides",href:"#p-"+p.key}));
     [["meetings","Add a meeting"],["talks","Add a talk or poster"],["refs","Add a paper"]].forEach(([c,t])=>add("a:"+c,"Do",t,"","new create",{ic:"plus",go:()=>openEd(c,null)}));
     add("a:upd","Do","Post a result or next step","","note update",{ic:"pen",go:()=>goTo("#overview",()=>{const i=$("#updIn");if(i)i.focus()})});add("a:bk","Do","Download backup","","export save",{ic:"download",go:()=>bkDialog()});
@@ -100,7 +100,6 @@ function build(){const I=[],add=(key,type,t,s,more,o)=>I.push({key,type,t,s,h:no
     for(const m of S.meetings)add("m:"+m._id,"Meetings",m.title,fmtD(m.date)+(m.who?" · "+m.who:""),[m.notes,m.decisions,m.actions].join(" "),{ic:"cal",x:m.slides&&["Slides",m.slides],go:()=>{S.mf=S.my="all";S.mq="";goTo("#meetings",()=>{const b=document.querySelector(`[data-edit="meetings"][data-id="${CSS.escape(m._id)}"]`);flash(b&&b.closest(".mt"))})}});
     for(const t of S.talks)add("t:"+t._id,"Talks",t.title,fmtD(t.date)+(t.conf?" · "+t.conf:""),t.kind,{ic:"mic",x:t.files&&["Open",t.files],go:()=>goTo("#meetings",()=>{const b=document.querySelector(`[data-edit="talks"][data-id="${CSS.escape(t._id)}"]`);flash(b&&(b.closest("article")||b.parentNode))})});
     for(const u of LV.updates)add("u:"+u.id,"Notes",u.text,(u.name||"")+" · "+ago(u.t),u.kind,{ic:"pen",href:"#overview"});
-    try{if(PH.got)for(const p of phList())add("h:"+p.id,"Photos",p.title||"Photo",[p.album,p.date].filter(Boolean).join(" · "),p.caption,{ic:"image",go:()=>{PH.alb="all";goTo("#photos",()=>{const i=PH.list.findIndex(x=>x.id===p.id);if(i>=0)phShow(i)})}})}catch(e){}
     const seen=new Set(),file=(id,n,s)=>{if(!id||seen.has(id)||/^~\$/.test(n))return;seen.add(id);add("f:"+id,"Files on sDrive",n,s,"",{ic:"file",ext:"https://sdrive.cnrs.fr/f/"+id})};
     if(DEV&&DEV.files)for(const [sid,D] of Object.entries(DEV.files))for(const [n,F] of Object.entries(D))for(const f of F){(f.sl||[]).forEach(x=>file(x[1],x[0],sname(sid)+" · "+n));(f.df||[]).forEach(x=>file(x[1],x[0],sname(sid)+" · "+n))}
     ((DEV&&DEV.proj)||[]).forEach(f=>file(f.id,f.p.split("/").pop(),f.p.split("/").slice(0,-1).join(" › ")));((DEV&&DEV.code)||[]).forEach(f=>file(f.id,f.p.split("/").pop(),"Code · "+f.p.split("/").slice(0,-1).join(" › ")))}
@@ -110,7 +109,7 @@ function build(){const I=[],add=(key,type,t,s,more,o)=>I.push({key,type,t,s,h:no
   for(const t of (MOD&&MOD.topics)||[])add("y:"+t.id,"Theory",String(t.t||t.title||t.id).replace(/<[^>]+>/g,""),"Theory page",String(t.lead||"").replace(/<[^>]+>/g,""),{ic:"book",href:"#theory-"+t.id});
   for(const [id,[t,x]] of sims())add("z:"+id,"Theory",t,"Simulation",x,{ic:"layers",go:()=>goTo("#theory",()=>window.__simOpen&&window.__simOpen(id))});
   return I}
-const LIM={"Devices":8,"Samples":5,"Papers":7,"Meetings":5,"Talks":4,"Theory":5,"Files on sDrive":7,"Photos":4,"Notes":4,"Go to":4,"Do":4};
+const LIM={"Devices":8,"Samples":5,"Papers":7,"Meetings":5,"Talks":4,"Theory":5,"Files on sDrive":7,"Notes":4,"Go to":4,"Do":4};
 function find(q){const K=norm(q).split(/[\s,]+/).filter(Boolean);if(!K.length)return null;const O=[];
   for(const it of IDX){let sc=it.b||0,ok=true;const T=norm(it.t);for(const k0 of K){const k=it.dev?k0.replace(/[_\-]/g,"")||k0:k0,i=it.h.indexOf(k);if(i<0){ok=false;break}
       if(it.dev){sc+=it.dev===k?14:it.dev.startsWith(k)?7:1}else{const j=T.indexOf(k);sc+=j===0?8:j>0&&/[^a-z0-9]/.test(T[j-1])?6:j>0?3:i===0||/[^a-z0-9]/.test(it.h[i-1])?1.5:.5}}
@@ -136,7 +135,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-search]"))openS
 const mini=el("div","",`<button type="button" class="mi" data-mback aria-label="Back">${IC("prev")}</button><button type="button" class="mt1" data-mtop aria-label="Back to the top"></button><button type="button" class="mi" data-search aria-label="Search">${IC("search")}</button>`);mini.id="mini";document.body.appendChild(mini);
 const parent=()=>{const v=view();if(v==="res"){const [a,b]=resAt();return devHash(a,b)}if(v==="die"){const s=smp(dieId());return SCR["#p-"+(s&&s.project)]!=null&&lastFrom==="p"?"#p-"+s.project:"#samples"}if(v==="p")return psub()?"#p-"+pkey():"#overview";if(v==="meet"||v==="code"||v==="files")return "#overview";return ""};
 let lastFrom="";
-function title(){const v=view(),T={overview:"LAF STNO Hub",samples:"Samples",meetings:"Meetings & talks",talks:"Meetings & talks",theory:"Theory",papers:"Papers",photos:"Photos",meet:"Meeting room",code:"Code",files:"Files"};return v==="res"?resAt()[1]+" results":v==="die"?sname(dieId()):v==="p"?PJ[pkey()]||"Project":T[v]||"LAF STNO Hub"}
+function title(){const v=view(),T={overview:"LAF STNO Hub",samples:"Samples",meetings:"Meetings & talks",talks:"Meetings & talks",theory:"Theory",papers:"Papers",meet:"Meeting room",code:"Code",files:"Files"};return v==="res"?resAt()[1]+" results":v==="die"?sname(dieId()):v==="p"?PJ[pkey()]||"Project":T[v]||"LAF STNO Hub"}
 let mt="",mp=null;function bar(){const t=title(),p=parent();if(t!==mt){mt=t;mini.querySelector(".mt1").textContent=t}if(p!==mp){mp=p;mini.querySelector("[data-mback]").style.visibility=p?"visible":"hidden"}mini.classList.toggle("on",phoneW.matches&&scrollY>120&&!document.body.classList.contains("locked"))}
 let bq=0;addEventListener("scroll",()=>{if(!bq)bq=requestAnimationFrame(()=>{bq=0;bar()})},{passive:true});
 document.addEventListener("click",e=>{const top=()=>window.scrollTo({top:0,behavior:calm.matches?"auto":"smooth"});

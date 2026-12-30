@@ -181,32 +181,6 @@ dl.info dt{color:var(--muted);font-weight:600}dl.info dd{margin:0;min-width:0;ov
 .edfl li{grid-template-columns:20px minmax(0,1fr) auto auto}
 .chelp{margin:0 0 14px}.chelp summary{cursor:pointer}.chelp ol{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
 .cfl a.cfn{color:var(--ink);text-decoration:none}.cfl a.cfn:hover{text-decoration:underline}
-/* photo album */
-.phbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.phc{margin:0;background:var(--card,#fff);border:1px solid var(--line,#e3e6ee);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.phc button.ph{all:unset;cursor:pointer;display:block;aspect-ratio:4/3;background:#e9ecf3 center/cover no-repeat;position:relative}
-.phc button.ph:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.phc button.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.phc figcaption{padding:10px 12px 12px;display:grid;gap:4px}.phc figcaption b{font-size:14px}
-.phc figcaption .note{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.phc .meta{font-size:11.5px;color:var(--muted,#6b7385);display:flex;gap:6px;flex-wrap:wrap}
-.phup{display:none}.phprog{font-size:13px;color:var(--muted,#6b7385)}
-#phv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0f1522;color:#fff}
-#phv::backdrop{background:rgba(10,20,40,.7)}
-.phvbox{display:grid;grid-template-rows:auto 1fr auto;height:100%}
-.phvbox>header{background:#0f1522;border:0;box-shadow:none;position:static;color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + var(--sat,env(safe-area-inset-top,0px)))}
-.phvbox>header .btn{color:#fff;border-color:rgba(255,255,255,.35);background:transparent;min-height:34px}
-.phvbox .sp{flex:1}#phvN{color:rgba(255,255,255,.75);font-size:13px}
-.phstage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-.phstage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.phstage .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer}
-.phstage .nav.l{left:10px}.phstage .nav.r{right:10px}
-.phinfo{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.05);max-height:40dvh;overflow:auto}
-.phinfo h3{margin:0 0 4px;font-size:16px}.phinfo p{margin:0 0 4px;color:rgba(255,255,255,.85);font-size:14px}.phinfo .note{color:rgba(255,255,255,.6);font-size:12px}
-.phinfo form{display:grid;gap:8px}.phinfo input,.phinfo textarea,.phinfo select{font:inherit;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff}
-.phinfo select option{color:#000}.phinfo .row{display:flex;gap:8px;flex-wrap:wrap}.phinfo .btn{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}
-.phinfo .btn.primary{background:var(--accent);border-color:var(--accent)}
 /* pdf reader — Horizon */
 #pv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#eceef2;color:var(--ink);overflow:hidden}
 #pv::backdrop{background:rgba(21,23,28,.35)}
@@ -470,7 +444,7 @@ body::before{content:none}
 header{background:transparent}
 .tabbar{background:rgba(246,246,247,.55)}
 :root{--glass:#fff;--glass-hi:#fff;--glass-line:var(--line);--glass-shadow:none;--shadow:none}
-.card,.panel,.tile,.feed,.log,ol.tl,.mt,.libnav,.files a,.heat,.dscroll,.help,.empty,.ffold,.fslist,.phc,.btn:not(.primary):not(.pink):not(.ghost),.chip:not([aria-pressed="true"]),.dseg,.minibox,.stk3d{
+.card,.panel,.tile,.feed,.log,ol.tl,.mt,.libnav,.files a,.heat,.dscroll,.help,.empty,.ffold,.fslist,.btn:not(.primary):not(.pink):not(.ghost),.chip:not([aria-pressed="true"]),.dseg,.minibox,.stk3d{
   background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-shadow)}
 .tile:hover,.files a:hover,.btn:not(.primary):not(.pink):not(.ghost):hover{background:var(--glass-hi)}
 .help{background:#fff}
@@ -623,11 +597,11 @@ h1 .brand::after{display:none}
 @media (max-width:600px){body.guest .acct .note{display:none}body.guest .acct{flex:none;margin-right:4px}body.guest .acct .si{white-space:nowrap}}
 .publ{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tnote{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tnote h4{margin:0 0 6px}
 </style>
-<link rel="stylesheet" href="fx.css?v=9">
-<link rel="stylesheet" href="ui.css?v=6">
+<link rel="stylesheet" href="fx.css?v=10">
+<link rel="stylesheet" href="ui.css?v=7">
 <link rel="stylesheet" href="results.css?v=1">
 <link rel="stylesheet" href="glass.css?v=6">
-<link rel="stylesheet" href="controls.css?v=4">
+<link rel="stylesheet" href="controls.css?v=5">
 <script>/* Christmas look, 1 Dec to 6 Jan, unless switched off on this device: set before the first paint */
 (d=>{let s=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);try{if(localStorage.getItem("lafhub_noel")==="0")s=false}catch(e){}if(s){document.documentElement.classList.add("noel")}})(new Date())</script>
 </head><body>
@@ -656,7 +630,6 @@ h1 .brand::after{display:none}
 
 <main><div class="wrap" id="view" tabindex="-1"><div class="skel" role="status" aria-label="Loading"><i style="width:38%;height:26px"></i><i></i><i style="height:180px"></i><i></i></div></div></main>
 
-<dialog id="phv" aria-labelledby="phvT"><div class="phvbox"><header><span id="phvN"></span><span class="sp"></span><button type="button" class="btn sm" data-phedit><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Edit</button><button type="button" class="btn sm" data-phdl aria-label="Download photo"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><button type="button" class="btn sm" data-phclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><div class="phstage" id="phStage"><img id="phImg" alt=""><button type="button" class="nav l" data-phgo="-1" aria-label="Previous photo">‹</button><button type="button" class="nav r" data-phgo="1" aria-label="Next photo">›</button></div><div class="phinfo" id="phInfo"></div></div></dialog>
 <dialog id="pv" aria-labelledby="pvT"><div class="pvbox"><header><button type="button" class="btn pvic" data-pvclose aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button><div class="pvttl"><div class="eyebrow">Paper</div><h3 id="pvT">PDF</h3></div><span class="sp"></span><div class="pvz" role="group" aria-label="Zoom"><button type="button" class="btn" data-pvz="-" aria-label="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><span id="pvZ">100 %</span><button type="button" class="btn" data-pvz="+" aria-label="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="btn" data-pvz="fit" aria-label="Fit width"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button></div><button type="button" class="btn pvtocb" data-pvtoc aria-pressed="true" aria-controls="pvToc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Sections</span></button><button type="button" class="btn primary pvic dl" data-pvdl aria-label="Download PDF"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button><span class="pvprog" id="pvProg" aria-hidden="true"></span></header><p id="pvSt" class="note"></p><div class="pvmain"><div id="pvPages" tabindex="-1" autofocus></div><aside id="pvToc" aria-label="Sections of this document"><div class="tochd"><span class="pvtabs" role="group" aria-label="Sidebar"><button type="button" data-pvtab="toc" aria-pressed="true">Sections <span id="pvTocN" class="note"></span></button><button type="button" data-pvtab="figs" aria-pressed="false">Figures <span id="pvFigN" class="note"></span></button></span><button type="button" class="btn sm tocx" data-pvtoc aria-label="Hide sidebar">✕</button></div><nav id="pvTocL"></nav><div id="pvFigL" hidden></div></aside>
 <div id="pvFigV" hidden role="dialog" aria-label="Figure"><div class="fvbar"><b id="pvFigT"></b><span class="sp"></span><button type="button" class="btn sm" data-pvfdl>⬇ PNG</button><button type="button" class="btn sm" data-pvfgo>Go to page</button><button type="button" class="btn sm" data-pvfx aria-label="Close figure">✕</button></div><div class="fvimg"><img id="pvFigI" alt=""></div><p id="pvFigC"></p></div></div><span id="pvN"></span></div></dialog>
 <dialog id="ed" aria-labelledby="edT"><form id="edF" novalidate>
@@ -690,7 +663,7 @@ function devUndo(sid,n){const id=sid+"__"+n,it=LV.items["dev__"+id],was=it&&!it.
 let ACCESS=null; /* "admin" (team account, sees everything) or "guest" (Theory and Papers only) */
 const ADMINS=["nhat-tan.phan@cnrs-thales.fr","vincent.cros@cnrs-thales.fr","romain.lebrun@cnrs.fr"];
 function view(){if(/^#learn|^#p-[^-]+-learn/.test(location.hash))history.replaceState(null,"",location.hash.replace(/^#learn/,"#theory").replace(/^(#p-[^-]+-)learn/,"$1theory")); /* links saved before the rename */
-  const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");if(ACCESS==="guest")return v==="papers"||v==="exhibit"?v:"theory";return ["exhibit","overview","samples","die","res","meetings","talks","theory","papers","files","p","code","photos","meet"].includes(v)?v:"overview"}
+  const v=(location.hash||"#overview").slice(1).replace(/-.*/,"");if(ACCESS==="guest")return v==="papers"||v==="exhibit"?v:"theory";return ["exhibit","overview","samples","die","res","meetings","talks","theory","papers","files","p","code","meet"].includes(v)?v:"overview"}
 function drive(k){return (S.config&&S.config[k])||""}
 function myName(){try{return localStorage.getItem("lafhub_name")||""}catch(e){return ""}}
 function setName(n){if(n)try{localStorage.setItem("lafhub_name",n)}catch(e){}}
@@ -747,13 +720,13 @@ function render(){
   let act=v==="die"||v==="res"?"samples":v==="talks"?"meetings":(v==="theory"||v==="papers")&&ACCESS!=="guest"?"library":v;if(v==="p")act=MODE==="project"?"p-"+pkey():"overview";
   if(MODE==="project"&&(v==="die"||v==="res")){const s=S.samples.find(x=>x._id===(v==="res"?resAt()[0]:dieId()));if(s)act="p-"+s.project}
   document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===act||t.dataset.v===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
-  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nP2",S.refs.length);cnt("nC",codeGroups().length);cnt("nPh",PH.got||navigator.onLine===false?phList().length:0);cnt("nPh2",PH.got||navigator.onLine===false?phList().length:0);
+  const cnt=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n||""};cnt("nS",S.samples.length);cnt("nM",S.meetings.length);cnt("nP",S.refs.length);cnt("nP2",S.refs.length);cnt("nC",codeGroups().length);
   const r=$("#driveRoot");if(drive("root")){r.href=drive("root");r.hidden=false}else r.hidden=true;const vb=$("#visioBtn");if(vb){if(view()==="meet")vb.setAttribute("aria-current","page");else vb.removeAttribute("aria-current")}
   const el=$("#view");if(!S.base){if(!el.querySelector(".skel"))el.innerHTML=SKEL("list");return}
   const keep={};["chatIn","chatName","dvNote","dvSt","updIn","updKind"].forEach(id=>{const e=document.getElementById(id);if(e)keep[id]=e.value});
   const ae=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.id,sel=ae&&document.activeElement.selectionStart;
   if(v==="die"){const dn=dieDev();S.dsel=dn?[dieId(),dn]:null}
-  document.body.classList.toggle("expoon",v==="exhibit");const html=({exhibit:vExpo,meet:vMeet,photos:vPhotos,code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,res:vRes,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,theory:vLearn,papers:vPapers,files:vFiles})[v](),vk=v+"|"+baseHash(),same=el._k===vk;
+  document.body.classList.toggle("expoon",v==="exhibit");const html=({exhibit:vExpo,meet:vMeet,code:vCode,p:vProject,overview:vOverview,samples:vSamples,die:vDie,res:vRes,timeline:vTimeline,meetings:vMeetings,talks:vMeetings,theory:vLearn,papers:vPapers,files:vFiles})[v](),vk=v+"|"+baseHash(),same=el._k===vk;
   if((SOFT||v==="exhibit")&&same&&el._h===html){if(window.HubUI)HubUI.dev();drawLive();return}
   const opn=SOFT&&same?[...el.querySelectorAll("details")].map(d=>d.open):null,y0=scrollY;
   if(same&&el.offsetHeight>innerHeight){el.style.minHeight=el.offsetHeight+"px";clearTimeout(el._mh);el._mh=setTimeout(()=>{el.style.minHeight=""},900)}
@@ -765,7 +738,6 @@ function render(){
   for(const[id,val] of Object.entries(keep)){const e=document.getElementById(id);if(e)e.value=val}
   if(ae){const e=document.getElementById(ae);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch(x){}}}
   if(v==="talks"){const t=document.getElementById("talks-sec");if(t)setTimeout(()=>t.scrollIntoView(),0)}
-  if(v==="photos")phHydrate(el);
   if(window.HubUI)HubUI.dev();
   if(/^(papers|theory)$/.test(v)||(v==="p"&&/papers|theory/.test(location.hash))){const go=()=>{try{loadPdfjs().catch(()=>{PDFJS=null});fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js").catch(()=>{})}catch(e){}};setTimeout(go,1500)} /* warm up the PDF reader while the list is read */
   drawLive()}
@@ -1430,79 +1402,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(
 document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="pvPages"){pvPage();pgSoon()}},true);
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 window.addEventListener("resize",()=>{const d=$("#pv");if(d&&d.open&&PV.doc)layoutPdf()});
-/* ---------- Photo album: repo photos/<id>.bin (+ .t.bin thumbnail) listed in photos.enc.json; photos added from the site go
-   to Firestore "pdoc" (doc "ph_<id>", encrypted with the hub key, image ≤ ~450 kB). Edits/deletes of any photo = a "ph_<id>" doc. ---------- */
-const PH={base:[],live:{},sub:false,url:{},i:0,list:[],alb:"all",edit:false};
-async function loadPhotos(){try{const r=await fetch("photos.enc.json",{cache:"no-cache"});if(r.ok){PH.base=(await decB(CR.k,await r.json())).photos||[];softRender()}}catch(e){}}
-function phSub(){if(PH.sub||!LV.on)return;PH.sub=true;const fs=LV.fs;
-  /* only the photo records (ph_*): the same collection holds the R(H) curves and die maps, several MB */
-  fs.onSnapshot(fs.where&&fs.documentId?fs.query(fs.collection(LV.db,"pdoc"),fs.where(fs.documentId(),">=","ph_"),fs.where(fs.documentId(),"<","ph`")):fs.collection(LV.db,"pdoc"),async snap=>{const o={};for(const d of snap.docs){if(!d.id.startsWith("ph_"))continue;const x=d.data();try{const v=await decB(CR.k,x);if(v.kind==="photo")o[d.id.slice(3)]={...v,t:tms(x)}}catch(e){}}PH.live=o;PH.got=true;if(view()==="photos")softRender();else{const e=document.getElementById("nPh");if(e)e.textContent=phList().length||""}},()=>{PH.sub=false})}
-function phList(){const L=PH.base.map(p=>({...p,src:"repo"}));
-  for(const[id,v] of Object.entries(PH.live)){const i=L.findIndex(p=>p.id===id);const m={...v};delete m.kind;if(i>=0)L[i]={...L[i],...m,img:L[i].img};else if(v.img)L.push({id,src:"live",...m})}
-  return L.filter(p=>!p.del).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0))}
-async function phSrc(p,big){const key=p.id+(big?"":".t");if(PH.url[key])return PH.url[key];
-  if(p.src==="live"||p.img){return PH.url[key]=(big?p.img:(p.thumb||p.img))}
-  const r=await fetch("photos/"+encodeURIComponent(key)+".bin");if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());
-  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},CR.k,b.subarray(12));return PH.url[key]=URL.createObjectURL(new Blob([pt],{type:"image/webp"}))}
-function phAlbums(L){return [...new Set(L.map(p=>p.album||"Other"))].sort()}
-function vPhotos(){phSub();const all=phList(),al=phAlbums(all);if(PH.alb!=="all"&&!al.includes(PH.alb))PH.alb="all";
-  const L=all.filter(p=>PH.alb==="all"||(p.album||"Other")===PH.alb);PH.list=L;
-  const chip=(v,l,n)=>`<button type="button" class="chip" data-phalb="${esc(v)}" aria-pressed="${PH.alb===v}">${esc(l)} <span class="cn">${n}</span></button>`;
-  return `<section class="ptitle"><div><h2>Photos<span class="cn">${all.length}</span></h2><p>Setups, boards, samples and whiteboards. Photos are encrypted like the rest of the hub; adding one here shares it with Vincent and Romain at once. Location data is stripped and large photos are downsized.</p></div>
-  <div><label class="btn primary" for="phUp" tabindex="0"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add photos</label><input class="phup" id="phUp" type="file" accept="image/*" multiple><div class="phprog" id="phProg" aria-live="polite"></div></div></section>
-  <div class="phbar">${chip("all","All",all.length)}${al.map(a=>chip(a,a,all.filter(p=>(p.album||"Other")===a).length)).join("")}</div>
-  ${L.length?`<div class="phgrid">${L.map((p,i)=>`<figure class="phc"><button type="button" class="ph" data-phopen="${i}" aria-label="Open photo: ${esc(p.title||"untitled")}"><img data-phid="${esc(p.id)}" alt="${esc(p.title||"")}" loading="lazy"></button>
-    <figcaption><b>${esc(p.title||"Untitled")}</b>${p.caption?`<span class="note">${esc(p.caption)}</span>`:""}<span class="meta">${p.date?`<span>${esc(p.date)}</span>`:""}${p.album?`<span>· ${esc(p.album)}</span>`:""}${p.proj&&PJ[p.proj]?`<span>· ${esc(PJ[p.proj])}</span>`:""}${p.by?`<span>· ${esc(p.by)}</span>`:""}</span></figcaption></figure>`).join("")}</div>`:`<div class="empty">No photos yet. Add the first one.</div>`}`}
-function phHydrate(el){el.querySelectorAll("img[data-phid]").forEach(async im=>{const p=PH.list.find(x=>x.id===im.dataset.phid);if(!p)return;try{im.src=await phSrc(p,false)}catch(e){}})}
-async function phShow(i){const L=PH.list;if(!L.length)return;PH.i=(i+L.length)%L.length;PH.edit=false;const p=L[PH.i],d=$("#phv");if(!d.open)d.showModal();
-  $("#phvN").textContent=`${PH.i+1} / ${L.length}`;const im=$("#phImg");im.alt=p.title||"";phInfo();
-  try{im.src=await phSrc(p,false);const big=await phSrc(p,true);if(PH.list[PH.i]===p)im.src=big}catch(e){}
-  d.querySelectorAll("[data-phgo]").forEach(b=>b.hidden=L.length<2)}
-function phInfo(){const p=PH.list[PH.i],I=$("#phInfo");if(!p)return;
-  if(!PH.edit){I.innerHTML=`<h3 id="phvT">${esc(p.title||"Untitled")}</h3>${p.caption?`<p>${esc(p.caption)}</p>`:""}<div class="note">${[p.date,p.album,PJ[p.proj],p.by&&"added by "+p.by].filter(Boolean).map(esc).join(" · ")}</div>`;return}
-  const al=phAlbums(phList());
-  I.innerHTML=`<form id="phF"><h3 id="phvT">Edit photo</h3><input name="title" value="${esc(p.title||"")}" placeholder="Title" aria-label="Title"><textarea name="caption" rows="3" placeholder="Caption" aria-label="Caption">${esc(p.caption||"")}</textarea>
-  <div class="row"><input name="album" value="${esc(p.album||"")}" placeholder="Album (e.g. Setup)" list="phAl" aria-label="Album"><datalist id="phAl">${al.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>
-  <select name="proj" aria-label="Project"><option value="">No project</option>${Object.entries(PJ).map(([k,n])=>`<option value="${k}"${p.proj===k?" selected":""}>${esc(n)}</option>`).join("")}</select><input name="date" type="date" value="${esc(p.date||"")}" aria-label="Date"></div>
-  <div class="row"><button class="btn primary sm" type="submit">Save</button><button class="btn sm" type="button" data-phcancel>Cancel</button><span class="sp" style="flex:1"></span><button class="btn sm" type="button" data-phdel><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Remove photo</button></div></form>`}
-async function phPut(id,obj){if(!LV.on){toast("Not connected yet. Try again in a few seconds.");return false}const {setDoc,doc,serverTimestamp}=LV.fs;
-  try{await setDoc(doc(LV.db,"pdoc","ph_"+id),{t:serverTimestamp(),...(await encB(CR.k,{kind:"photo",...obj}))});return true}catch(e){toast("Could not save the photo ("+(e.code||e.message)+")");return false}}
-function phCur(){const p=PH.list[PH.i];const o={...p};["src","t"].forEach(k=>delete o[k]);if(p.src==="repo")delete o.img;return o}
-async function phEnc(file){const bm=await createImageBitmap(file,{imageOrientation:"from-image"});
-  const shot=(max,q)=>{const s=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/webp",q)};
-  let img,max=2000,q=.82;for(let k=0;k<8;k++){img=shot(max,q);if(img.length<560000)break;if(q>.6)q-=.1;else max=Math.round(max*.8)}
-  return {img,thumb:shot(560,.72)}}
-document.addEventListener("change",async e=>{if(e.target.id!=="phUp")return;const fs=[...e.target.files];e.target.value="";if(!fs.length)return;const pr=$("#phProg");let ok=0;
-  for(const[i,f] of fs.entries()){if(pr)pr.textContent=`Adding ${i+1} / ${fs.length}…`;try{const {img,thumb}=await phEnc(f);const id=new Date().toISOString().slice(0,10)+"-"+Math.random().toString(36).slice(2,8);
-    const d=f.lastModified?new Date(f.lastModified).toISOString().slice(0,10):new Date().toISOString().slice(0,10);
-    if(await phPut(id,{title:f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," "),caption:"",album:PH.alb!=="all"?PH.alb:"",proj:"",date:d,by:myName()||"",img,thumb}))ok++}catch(x){toast("Could not read "+f.name)}}
-  if(pr)pr.textContent=ok?`${ok} photo${ok>1?"s":""} added. Tap one to give it a title and caption.`:""});
-document.addEventListener("click",async e=>{const t=e.target;let b;
-  if(b=t.closest("[data-phalb]")){PH.alb=b.dataset.phalb;render();return}
-  if(b=t.closest("[data-phopen]")){phShow(+b.dataset.phopen);return}
-  if(b=t.closest("[data-phgo]")){phShow(PH.i+ +b.dataset.phgo);return}
-  if(t.closest("[data-phclose]")){$("#phv").close();return}
-  if(t.closest("[data-phedit]")){PH.edit=!PH.edit;phInfo();return}
-  if(t.closest("[data-phcancel]")){PH.edit=false;phInfo();return}
-  if(t.closest("[data-phdl]")){const p=PH.list[PH.i];try{const u=await phSrc(p,true),a=document.createElement("a");a.href=u;a.download=(p.title||p.id).replace(/[^\w\- ]+/g,"").trim()+".webp";document.body.appendChild(a);a.click();a.remove()}catch(x){}return}
-  if(t.closest("[data-phdel]")){const b2=t.closest("[data-phdel]");if(b2.dataset.sure!=="1"){b2.dataset.sure="1";b2.textContent="Tap again to remove";return}
-    if(await phPut(PH.list[PH.i].id,{...phCur(),del:1,img:undefined,thumb:undefined})){$("#phv").close();toast("Photo removed")}return}});
-document.addEventListener("submit",async e=>{if(e.target.id!=="phF")return;e.preventDefault();const f=new FormData(e.target),o={...phCur()};["title","caption","album","proj","date"].forEach(k=>o[k]=(f.get(k)||"").trim());
-  if(await phPut(o.id,o)){const id=o.id;PH.edit=false;setTimeout(()=>{const i=PH.list.findIndex(p=>p.id===id);if(i>=0){PH.i=i;phInfo()}},400);toast("Saved")}});
-document.addEventListener("keydown",e=>{const d=$("#phv");if(!d||!d.open||PH.edit)return;if(e.key==="ArrowRight")phShow(PH.i+1);if(e.key==="ArrowLeft")phShow(PH.i-1)});
-(()=>{let x0=null;document.addEventListener("touchstart",e=>{if(e.target.closest("#phStage"))x0=e.touches[0].clientX},{passive:true});
-  document.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)phShow(PH.i+(dx<0?1:-1))},{passive:true})})();
-
 /* ---------- arrange by project ---------- */
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const t=document.getElementById(j.dataset.jump);if(t&&j.getAttribute("href").startsWith("#theory-")){e.preventDefault();t.scrollIntoView({behavior:"smooth"})}else if(t){setTimeout(()=>{const u=document.getElementById(j.dataset.jump);if(u)u.scrollIntoView()},60)}else{const id=j.dataset.jump;setTimeout(()=>{const u=document.getElementById(id);if(u)u.scrollIntoView()},120)}});
 let MODE="type"; /* single layout; each project has its own page (Open project page) */
 const PSH={ep:"EP",floq:"Floquet",stvo:"STVO",sd:"Diode"};
 const pkey=()=>(location.hash.match(/^#p-([^-]+)/)||[])[1]||"";
-const TI=v=>{const k=v.startsWith("p-")?"slides":{overview:"home",samples:"grid",meetings:"cal",code:"code",library:"book",theory:"book",papers:"doc",photos:"image",meet:"video",exhibit:"expo"}[v]||"file";return `<svg class="ic ti" aria-hidden="true"><use href="#i-${k}"/></svg>`};
+const TI=v=>{const k=v.startsWith("p-")?"slides":{overview:"home",samples:"grid",meetings:"cal",code:"code",library:"book",theory:"book",papers:"doc",meet:"video",exhibit:"expo"}[v]||"file";return `<svg class="ic ti" aria-hidden="true"><use href="#i-${k}"/></svg>`};
 function navHTML(){if(ACCESS==="guest")return `<a class="tab" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP"></span></a><a class="tab" href="#exhibit" data-v="exhibit">${TI("exhibit")}Exhibit</a>`;const lib=`<a class="tab onebar" href="#theory" data-v="library">${TI("library")}Library<span class="n" id="nP"></span></a><span class="tsep" aria-hidden="true"></span><a class="tab side" href="#theory" data-v="theory">${TI("theory")}Theory</a><a class="tab side" href="#papers" data-v="papers">${TI("papers")}Papers<span class="n" id="nP2"></span></a>`;
   if(MODE==="project"){const P=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9));
-    return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}">${TI("p-")}<span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a><a class="tab" href="#exhibit" data-v="exhibit">${TI("exhibit")}Exhibit</a>`}
-  return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">${TI("samples")}Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings">${TI("meetings")}<span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>${codeFiles()>=3?`<a class="tab" href="#code" data-v="code">${TI("code")}Code<span class="n" id="nC"></span></a>`:""}<a class="tab side" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh2"></span></a>${lib}<a class="tab onebar" href="#photos" data-v="photos">${TI("photos")}Photos<span class="n" id="nPh"></span></a><a class="tab" href="#exhibit" data-v="exhibit">${TI("exhibit")}Exhibit</a>`}
+    return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a>${P.map(p=>`<a class="tab" href="#p-${esc(p.key)}" data-v="p-${esc(p.key)}">${TI("p-")}<span class="lg">${esc(PJ[p.key]||p.name)}</span><span class="sm">${esc(PSH[p.key]||p.key)}</span></a>`).join("")}<a class="tab" href="#exhibit" data-v="exhibit">${TI("exhibit")}Exhibit</a>`}
+  return `<a class="tab" href="#overview" data-v="overview">${TI("overview")}<span class="lg">Overview</span><span class="sm">Home</span></a><a class="tab" href="#samples" data-v="samples">${TI("samples")}Samples<span class="n" id="nS"></span></a><a class="tab" href="#meetings" data-v="meetings">${TI("meetings")}<span class="lg">Meetings & talks</span><span class="sm">Meetings</span><span class="n" id="nM"></span></a>${codeFiles()>=3?`<a class="tab" href="#code" data-v="code">${TI("code")}Code<span class="n" id="nC"></span></a>`:""}${lib}<a class="tab" href="#exhibit" data-v="exhibit">${TI("exhibit")}Exhibit</a>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;MODE=b.dataset.mode;try{localStorage.setItem("lafhub_mode",MODE)}catch(x){}
   if(MODE==="project"&&/^#(samples|meetings|talks)?$/.test(location.hash)&&location.hash!==""){const f=[...S.projects].sort((a,b)=>(a.order||9)-(b.order||9))[0];if(f){location.hash="#p-"+f.key;return}}
   render()});
@@ -1658,7 +1567,7 @@ async function itemsSaved(){const c=await KDB.read("items");if(!c||Object.keys(L
   const u=await KDB.read("upd");if(u&&!LV.updates.length){const o=[];for(const x of u)try{o.push({id:x.id,t:x.t,...(await decB(CR.k,x))})}catch(e){}if(!LV.updates.length){LV.updates=o;drawUpd()}}}
 async function startLive(){try{const {fs,auth,db}=await fbInit();
   if(!isAdmin(auth.currentUser)){lockOut();return}drawAcct();
-  LV.fs=fs;LV.db=db;LV.on=true;LV.err="";setTimeout(phSub,1200);
+  LV.fs=fs;LV.db=db;LV.on=true;LV.err="";
   const sub=(col,n,key)=>fs.onSnapshot(fs.query(fs.collection(LV.db,col),fs.orderBy("t","desc"),fs.limit(n)),async snap=>{const out=[];for(const d of snap.docs){const x=d.data();try{out.push({id:d.id,t:tms(x),...(await decB(CR.k,x))})}catch(e){}}if(key==="updates"){if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;KDB.write("upd",snap.docs.map(d=>{const x=d.data();return {id:d.id,t:tms(x),iv:x.iv,ct:x.ct}}))}LV[key]=key==="chat"?out.filter(m=>m.t>=dayStart()):out;drawLive()},()=>{LV.err="offline";drawLive()});
   sub("updates",30,"updates");sub("chat",200,"chat");mtSub();chatPurge();setInterval(chatPurge,10*60e3);
   fs.onSnapshot(fs.collection(LV.db,"items"),async snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return; /* no connection yet: keep the saved copy */
@@ -1779,7 +1688,7 @@ async function openWith(k,remember){const d=await decB(k,ENC);
   for(const x of ENC.extra||[]){try{const m=await decB(k,x);d.meetings=(d.meetings||[]).filter(y=>y._id!==m._id).concat([m])}catch(e){}}
   CR.k=k;ACCESS="admin";document.body.classList.remove("guest");if(remember)await KDB.set({k,v:2});try{localStorage.removeItem("lafhub_pw");localStorage.removeItem("lafhub_guest")}catch(e){}
   S.base={projects:d.projects||[],samples:d.samples||[],runs:d.runs||[],meetings:d.meetings||[],talks:d.talks||[],refs:[]};S.config=d.config||{};merge();
-  document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();itemsSaved().catch(()=>{});startLive();loadLearn();loadDev();loadPhotos()}
+  document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();itemsSaved().catch(()=>{});startLive();loadLearn();loadDev()}
 function openGuest(){ACCESS="guest";document.body.classList.add("guest");try{localStorage.setItem("lafhub_guest","1")}catch(e){}
   S.base={projects:[],samples:[],runs:[],meetings:[],talks:[],refs:[]};S.config={};merge();if(!/^#(theory|papers|exhibit)/.test(location.hash))location.hash="#theory";
   document.body.classList.remove("locked");const L=$("#lock");if(L)L.remove();setFoot();render();loadLearn()}
@@ -2018,6 +1927,6 @@ distSec=(o=>function(sid){if(sdIs(sid))resLoad(sid);return o(sid)})(distSec);
  draw(0,0);setTimeout(go,500);c.closest("a").addEventListener("pointerenter",go)})();
 </script>
 <script src="drift.js?v=2"></script>
-<script src="fx.js?v=10"></script>
-<script src="ui.js?v=10"></script>
+<script src="fx.js?v=11"></script>
+<script src="ui.js?v=11"></script>
 </body></html>

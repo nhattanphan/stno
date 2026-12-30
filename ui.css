@@ -79,7 +79,7 @@ body.sheeton #view{padding-bottom:58vh}
  #srch{width:100vw;margin:0;border-radius:0 0 18px 18px}.srb{max-height:100dvh}.srh{padding-top:calc(6px + var(--sat,env(safe-area-inset-top,0px)))}.sft{display:none}.srr{padding:10px}
 }
 @media (max-width:600px){#netp{top:calc(56px + var(--sat,env(safe-area-inset-top,0px)))}}
-@media (max-width:600px) and (min-width:360px){.phg,.phgrid{grid-template-columns:1fr 1fr!important;gap:10px}}
+@media (max-width:600px) and (min-width:360px){.phg{grid-template-columns:1fr 1fr!important;gap:10px}}
 
 /* ---------- small things ---------- */
 .toast{display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);width:max-content}.toast button{all:unset;cursor:pointer;font-weight:700;color:#9fd0ff;padding:2px 4px}.toast button:focus-visible{outline:2px solid #fff;border-radius:4px}
@@ -100,7 +100,7 @@ html.fit{scroll-padding-top:120px}
 @media (max-width:600px){html.fit .tabbar{transform:translateY(calc(-1*var(--fk,0px)))}
  html.fit .tabbar::before{content:"";position:absolute;left:0;right:0;top:100%;height:80px;background:#0f2a45}}
 html.fit #sheet::after{content:"";position:absolute;left:0;right:0;top:100%;height:80px;background:#fbfcfe}
-html.fit #pv,html.fit #phv{height:var(--fh);box-sizing:border-box;padding-bottom:var(--fk)}
+html.fit #pv{height:var(--fh);box-sizing:border-box;padding-bottom:var(--fk)}
 html.fit dialog#ed,html.fit dialog.pwd{top:var(--sat);bottom:var(--fk);max-height:calc(var(--fh) - var(--sat) - var(--fk) - 24px)}html.fit #edF{max-height:calc(var(--fh) - var(--sat) - var(--fk) - 24px)}
 html.fit .srb{max-height:calc(var(--fh) - var(--fk))}
 html.fit #lock{padding:calc(16px + var(--sat)) 16px calc(16px + var(--fk))}
