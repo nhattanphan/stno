@@ -79,7 +79,7 @@
 :is(.libnav a,.dseg button,.pvtabs button,.rvviews button,#view .seg button):hover{background:none;color:var(--navy)}
 :is(.libnav a[aria-current="page"],.dseg button:is([aria-selected="true"],[aria-pressed="true"]),.pvtabs button[aria-pressed="true"],.rvviews button[aria-selected="true"],#view .seg button:is([aria-selected="true"],[aria-pressed="true"])){background:none;color:var(--navy);box-shadow:none}
 :is(.libnav a[aria-current="page"],.dseg button:is([aria-selected="true"],[aria-pressed="true"]),.pvtabs button[aria-pressed="true"],.rvviews button[aria-selected="true"],#view .seg button:is([aria-selected="true"],[aria-pressed="true"]))::before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;border-radius:99px;background:#fff;box-shadow:0 0 0 .5px rgba(15,42,69,.08),0 1px 2px rgba(15,42,69,.16),0 4px 10px -3px rgba(15,42,69,.24)}
-#view .seg.d3v{position:absolute}#view .seg button[disabled]{opacity:.42}
+#view .seg.d3v{position:absolute;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}#view .seg.d3v button{color:#dce8f5}#view .seg.d3v button:hover{color:#fff}#view .seg.d3v button[aria-pressed="true"]{color:var(--navy)}.d3host .stkload{color:#c6d6e8}#view .seg button[disabled]{opacity:.42}
 .libnav{max-width:460px}#view .libnav a{display:flex;justify-content:center;gap:8px;min-height:40px;padding:0 14px;font:600 15px var(--display)}.libnav a small{display:none}
 #view .libnav.pnav{max-width:760px}
 #view .rvviews,#view .rvviews button,#view .rvviews button::before{border-radius:18px}#view .rvviews button:first-child:last-child{border-radius:16px}.rvviews button[aria-selected="true"] span{color:var(--muted)}
